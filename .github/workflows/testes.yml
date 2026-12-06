@@ -134,12 +134,14 @@ jobs:
         run: |
           $setup = Get-ChildItem dist\TelaDrop-Setup-*.exe | Select-Object -First 1
           $dir = "$env:LOCALAPPDATA\Programs\TelaDrop"
-          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          # -Wait would also wait for TelaDrop.exe, which the installer reopens; wait only for the installer.
+          (Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru).WaitForExit()
           if (-not (Test-Path "$dir\TelaDrop.exe")) { throw "TelaDrop.exe não instalado" }
           if (-not (Test-Path "$dir\vlc\libvlc.dll")) { throw "VLC não instalado" }
           Start-Sleep 8
           if (-not (Get-Process TelaDrop -ErrorAction SilentlyContinue)) { throw "TelaDrop não reabriu após instalação silenciosa" }
-          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          (Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -PassThru).WaitForExit()
+          Start-Sleep 5
           Start-Sleep 3
           if (Test-Path "$dir\TelaDrop.exe") { throw "Desinstalação deixou arquivos" }
       - uses: actions/upload-artifact@v5
