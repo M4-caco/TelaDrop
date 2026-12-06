@@ -9,6 +9,9 @@ class WindowsSetup(unittest.TestCase):
         registry=MagicMock();registry.REG_SZ=1;key=registry.CreateKey.return_value.__enter__.return_value
         with patch.object(sys,'platform','win32'),patch.dict(sys.modules,{'winreg':registry}):
             w.set_startup(True,Path('/TelaDrop/teladrop.py'),'/Python/python.exe');registry.SetValueEx.assert_called_once();w.set_startup(False);deleted=[c.args for c in registry.DeleteValue.call_args_list];self.assertIn((key,'TelaDrop'),deleted);self.assertIn((key,'MultiClean'),deleted);self.assertIn((key,'FlowLink'),deleted)
+    def test_installed_exe_starts_itself(self):
+        with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable','C:/Program Files/TelaDrop/TelaDrop.exe'):
+            self.assertEqual(w.startup_command(),'"C:/Program Files/TelaDrop/TelaDrop.exe"')
     def test_non_windows_does_not_register(self):
         with patch.object(sys,'platform','linux'):
             self.assertFalse(w.startup_enabled())

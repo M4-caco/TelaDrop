@@ -149,16 +149,20 @@ def resolve_isolated(value,mode='auto'):
         if source['backend']!='extract':return source
     import subprocess,sys,json
     try:
-        result=subprocess.run([sys.executable,str(Path(__file__).resolve()),'--resolve'],input=json.dumps({'uri':value,'mode':mode}),capture_output=True,text=True,timeout=65,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        # Installed builds are one executable: it handles --resolve itself.
+        command=[sys.executable,'--resolve'] if getattr(sys,'frozen',False) else [sys.executable,str(Path(__file__).resolve()),'--resolve']
+        result=subprocess.run(command,input=json.dumps({'uri':value,'mode':mode}),capture_output=True,text=True,timeout=65,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     except subprocess.TimeoutExpired: raise SourceError('A plataforma demorou demais. Tente novamente mais tarde.') from None
     try: out=json.loads(result.stdout)
     except (ValueError,TypeError): raise SourceError('Falha ao preparar o link. Execute Instalar.bat.') from None
     if out.get('error'):raise SourceError(out['error'])
     return out['source']
 
-if __name__=='__main__':
+def resolver_main():
     import sys,json
     try:
         d=json.loads(sys.stdin.read()); print(json.dumps({'source':lookup_youtube(d['uri']) if isinstance(d['uri'],dict) else resolve(d['uri'],d.get('mode','auto'))}))
     except SourceError as exc:print(json.dumps({'error':str(exc)}))
     except Exception:print(json.dumps({'error':'Falha ao preparar a plataforma.'}))
+
+if __name__=='__main__':resolver_main()

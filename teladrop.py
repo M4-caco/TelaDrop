@@ -20,6 +20,12 @@ from desktop_keys import DesktopKeys
 import uploads
 
 VERSION='0.7.0-beta.1'
+if getattr(sys,'frozen',False):
+    # The installer ships VLC next to TelaDrop.exe; python-vlc reads these before loading libvlc.
+    _vlc=Path(sys.executable).with_name('vlc')
+    if (_vlc/'libvlc.dll').exists():
+        os.environ.setdefault('PYTHON_VLC_LIB_PATH',str(_vlc/'libvlc.dll'));os.environ.setdefault('PYTHON_VLC_MODULE_PATH',str(_vlc/'plugins'))
+        if hasattr(os,'add_dll_directory'):os.add_dll_directory(str(_vlc))
 BRAND_COLOR='#FF5C4D'
 DEFAULT_VOLUME=20
 OSD_SECONDS=2.0
@@ -1173,6 +1179,9 @@ def main():
 if __name__=='__main__':
     import multiprocessing
     multiprocessing.freeze_support()
+    if '--resolve' in sys.argv:
+        from sources import resolver_main
+        resolver_main(); sys.exit(0)
     try: main()
     except Exception as e:
         import traceback

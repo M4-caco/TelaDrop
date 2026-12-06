@@ -7,6 +7,7 @@ APP_NAME='TelaDrop'
 LEGACY_NAMES=('MultiClean','FlowLink')
 
 def startup_command(script=None,executable=None):
+    if getattr(sys,'frozen',False) and script is None:return subprocess.list2cmdline([sys.executable])
     script=Path(script or Path(__file__).with_name('teladrop.py')).resolve()
     exe=Path(executable or sys.executable)
     candidate=exe.with_name('pythonw.exe')

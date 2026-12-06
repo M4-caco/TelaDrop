@@ -75,3 +75,71 @@ jobs:
           name: TelaDrop-Android
           path: runtime_assets/TelaDrop-Android.apk
           retention-days: 14
+
+  windows:
+    name: Windows (instalador)
+    needs: android
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      VLC_VERSION: 3.0.21
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v5
+        with:
+          name: TelaDrop-Android
+          path: runtime_assets
+      - name: Dependências
+        run: pip install -r requirements.txt pyinstaller
+      - name: Empacotar o app (PyInstaller)
+        run: >
+          pyinstaller --noconfirm --windowed --name TelaDrop --icon brand/teladrop.ico
+          --add-data "control.html;." --add-data "desktop-ui.css;." --add-data "desktop-ui.js;."
+          --add-data "web_player.html;." --add-data "browser_address.ps1;."
+          --add-data "runtime_assets/TelaDrop-Android.apk;runtime_assets"
+          --collect-submodules yt_dlp
+          teladrop.py
+      - name: Teste do executável
+        shell: pwsh
+        run: |
+          $out = '{"uri":"https://example.com/a.mp4"}' | & dist\TelaDrop\TelaDrop.exe --resolve | Out-String
+          Write-Output $out
+          if ($out -notmatch '"backend": "vlc"') { throw "TelaDrop.exe --resolve falhou" }
+      - name: VLC e WebView2
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          Invoke-WebRequest "https://download.videolan.org/pub/videolan/vlc/$env:VLC_VERSION/win64/vlc-$env:VLC_VERSION-win64.zip" -OutFile build\vlc.zip
+          Expand-Archive build\vlc.zip build\vlc-full
+          $src = Get-ChildItem build\vlc-full -Directory | Select-Object -First 1
+          New-Item -ItemType Directory -Force build\vlc | Out-Null
+          Copy-Item "$($src.FullName)\libvlc.dll","$($src.FullName)\libvlccore.dll" build\vlc
+          Copy-Item "$($src.FullName)\plugins" build\vlc -Recurse
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile build\MicrosoftEdgeWebview2Setup.exe
+      - name: Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Compilar instalador
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path teladrop.py -Pattern "^VERSION='(.+)'").Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\TelaDrop.iss
+          if ($LASTEXITCODE) { throw "ISCC falhou" }
+      - name: Teste de instalação silenciosa
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\TelaDrop-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=firewall' -Wait
+          if (-not (Test-Path "$env:ProgramFiles\TelaDrop\TelaDrop.exe")) { throw "TelaDrop.exe não instalado" }
+          if (-not (Test-Path "$env:ProgramFiles\TelaDrop\vlc\libvlc.dll")) { throw "VLC não instalado" }
+          netsh advfirewall firewall show rule name=TelaDrop
+          Start-Process "$env:ProgramFiles\TelaDrop\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$env:ProgramFiles\TelaDrop\TelaDrop.exe") { throw "Desinstalação deixou arquivos" }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: TelaDrop-Setup
+          path: dist/TelaDrop-Setup-*.exe
+          retention-days: 14
