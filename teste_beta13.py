@@ -13,15 +13,15 @@ class LocalControls(TestCase):
     @patch('teladrop.target_rect')
     def test_dlna_route_is_one_shot_and_peer_specific(self,_):
         app=App.__new__(App);app.ms=[];app.occupants=Mock(return_value=[])
-        cmd=dict(action='youcine_destination',ticket='a'*36,monitor='v',area='1')
-        app.route_youcine(cmd,'phone');other={};app.set_dlna_uri(other,'http://v/a','other')
+        cmd=dict(action='cast_destination',ticket='a'*36,monitor='v',area='1')
+        app.route_cast(cmd,'phone');other={};app.set_dlna_uri(other,'http://v/a','other')
         self.assertIsNone(other['route'])
         session={};app.set_dlna_uri(session,'http://v/b','phone')
         self.assertEqual(session['route']['area'],'1')
         app.set_dlna_uri(session,'http://v/c','phone')
         self.assertIsNone(session['route'])
         app.occupants.return_value=['taken']
-        with self.assertRaises(SourceError):app.route_youcine(cmd,'phone')
+        with self.assertRaises(SourceError):app.route_cast(cmd,'phone')
     @patch('teladrop.target_rect')
     def test_automatic_receiver_plays_in_the_dropped_region(self,_):
         app=App.__new__(App);app.ms=[];app.players={}
@@ -32,7 +32,7 @@ class LocalControls(TestCase):
             self.assertEqual((uri,mid,area),('http://media.example/movie','side','1'))
             app.players['new']={};return 'new'
         app.launch=launch
-        app.route_youcine(dict(action='youcine_destination',monitor='side',area='1',ticket='b'*36),'phone')
+        app.route_cast(dict(action='cast_destination',monitor='side',area='1',ticket='b'*36),'phone')
         app.set_dlna_uri(app.slots[1],'http://media.example/movie','phone')
         app.dlna_play(1)
         self.assertEqual(app.players['new']['source_slot'],1)

@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Called only after a user-initiated drop has successfully opened on the PC. */
 final class MediaHandoff {
- static boolean supported(String pkg){return MediaLink.youtube(pkg)||MediaLink.twitch(pkg)||MediaLink.youcine(pkg);}
+ static boolean supported(String pkg){return MediaLink.youtube(pkg)||MediaLink.twitch(pkg)||MediaLink.castApp(pkg);}
  static void open(Context context,String pkg,boolean pausePhone){
   final List<MediaController> local=new ArrayList<>();
   if(pausePhone&&supported(pkg))try{
@@ -36,7 +36,7 @@ final class MediaHandoff {
    boolean playing=false;
    for(MediaController c:local){PlaybackState state=c.getPlaybackState();playing|=state!=null&&state.getState()==PlaybackState.STATE_PLAYING;}
    if(playing&&SystemClock.uptimeMillis()<until){main.postDelayed(this,75);return;}
-   YouCineControls controls=YouCineControls.active;
+   CastControls controls=CastControls.active;
    if(controls!=null&&supported(pkg))controls.guardPictureInPicture(pkg);
    Intent intent=new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP)
      .putExtra("return_pkg",pkg).putExtra("transferred",true);

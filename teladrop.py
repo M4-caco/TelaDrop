@@ -352,7 +352,7 @@ class App:
         pid=secrets.token_hex(6); win=tk.Toplevel(self.root); win.withdraw(); win.title('TelaDrop Player'); win.overrideredirect(True); panel=tk.Frame(win,bg='black'); panel.pack(fill='both',expand=True)
         media=self.media_for(uri,headers,local)
         mp.set_media(media); win.deiconify(); self.geometry(win,rect); panel.update_idletasks(); mp.set_hwnd(panel.winfo_id()); mp.video_set_mouse_input(False); mp.video_set_key_input(False)
-        p={'id':pid,'win':win,'mp':mp,'media':media,'uri':uri,'monitor':mid,'area':area,'volume':DEFAULT_VOLUME,'rate':1,'last_seek':0,'audio_status':None,'source_slot':None,'independent':False,'backend':'vlc','platform':'dlna','title':'YouCine'}; self.players[pid]=p; self.last=pid
+        p={'id':pid,'win':win,'mp':mp,'media':media,'uri':uri,'monitor':mid,'area':area,'volume':DEFAULT_VOLUME,'rate':1,'last_seek':0,'audio_status':None,'source_slot':None,'independent':False,'backend':'vlc','platform':'dlna','title':'Vídeo transmitido'}; self.players[pid]=p; self.last=pid
         from desktop_controls import vlc_bar
         vlc_bar(win,lambda:self.player_controls_state(p),lambda action,value=None:self.command(dict(action=action,value=value,id=pid)),lambda:cfg['preview_color'])
         win.bind('<Escape>',lambda e:self.show_desktop());win.protocol('WM_DELETE_WINDOW',lambda:self.remove(pid));mp.audio_set_volume(0);mp.play();self.audio(pid,feedback=True);return pid
@@ -622,11 +622,11 @@ class App:
         raise ValueError(self.notice)
     def consume_destination(self,mid,area):
         self.default=None; self.notice=None
-    def route_youcine(self,d,peer):
+    def route_cast(self,d,peer):
         now=time.monotonic()
-        routes={ip:r for ip,r in getattr(self,'youcine_routes',{}).items() if r['expires']>now}
-        self.youcine_routes=routes
-        if d['action']=='youcine_cancel':
+        routes={ip:r for ip,r in getattr(self,'cast_routes',{}).items() if r['expires']>now}
+        self.cast_routes=routes
+        if d['action']=='cast_cancel':
             if peer in routes and routes[peer]['ticket']==d.get('ticket'):routes.pop(peer)
             return {}
         ticket=d.get('ticket')
@@ -640,7 +640,7 @@ class App:
         from variants import from_dlna
         if metadata or uri!=session.get('uri'):
             session['variants']=from_dlna(uri,metadata)
-        route=getattr(self,'youcine_routes',{}).pop(peer,None)
+        route=getattr(self,'cast_routes',{}).pop(peer,None)
         if route is None and session.get('uri')==uri and session.get('peer')==peer:
             route=session.get('route')
         session.update(uri=uri,released=False,peer=peer,route=route if route and route['expires']>time.monotonic() else None)
@@ -657,7 +657,7 @@ class App:
         if route:
             mid,area=route['monitor'],route['area']
             if route['expires']<=time.monotonic() or self.occupants(mid,area):
-                raise SourceError('Escolha a região do YouCine novamente.')
+                raise SourceError('Escolha a região novamente.')
         if not route:
             if p:self.remove(p['id'])
             mid,area=self.free_destination()
@@ -905,7 +905,7 @@ class App:
         for c in self.root.winfo_children():
             if not isinstance(c,tk.Toplevel): c.destroy()
         self.root.deiconify(); self.root.geometry('640x700'); self.root.configure(bg='#17232d'); frame=ttk.Frame(self.root,padding=15); frame.pack(fill='both',expand=True)
-        ttk.Label(frame,text='TelaDrop '+VERSION,font=('Segoe UI',20)).pack(anchor='w'); ttk.Label(frame,text='Receptor ativo | YouCine: selecione TelaDrop').pack(anchor='w')
+        ttk.Label(frame,text='TelaDrop '+VERSION,font=('Segoe UI',20)).pack(anchor='w'); ttk.Label(frame,text='Pronto para receber · em apps com Transmitir, escolha TelaDrop').pack(anchor='w')
         ttk.Button(frame,text='Mostrar QR Code para conectar o celular',command=self.show_pairing_qr).pack(anchor='w',pady=8)
         for i,m in enumerate(self.ms):
             line=ttk.Frame(frame); line.pack(fill='x',pady=8); ttk.Label(line,text=f'Monitor {i+1}: {m["rect"][2]} x {m["rect"][3]}').pack(side='left'); v=tk.StringVar(value=grid_for(m)); combo=ttk.Combobox(line,textvariable=v,values=allowed_grids(m),state='readonly',width=8); combo.pack(side='right'); combo.bind('<<ComboboxSelected>>',lambda e,m=m,v=v:self.set_grid(m['id'],v.get(),v))
@@ -1084,8 +1084,8 @@ class Handler(dlna.Handler):
                 d=json.loads(self.rfile.read(n))
                 if not isinstance(d,dict) or not isinstance(d.get('action'),str): raise SourceError('Comando invalido.')
                 if d['action']=='desktop_open' and self.client_address[0] not in ('127.0.0.1','::1'):raise SourceError('Disponível apenas no PC.')
-                if d['action'] in ('youcine_destination','youcine_cancel'):
-                    out=app.call(lambda:app.route_youcine(d,self.client_address[0]))
+                if d['action'] in ('cast_destination','cast_cancel'):
+                    out=app.call(lambda:app.route_cast(d,self.client_address[0]))
                 else:out=app.submit_link(d,prepare=d['action']=='prepare') if d['action'] in ('desktop_open','open','prepare') else app.call(lambda:app.command(d))
                 return self.reply(202 if 'job_id' in out else 200,json.dumps(out),'application/json')
             except Exception as e: return self.reply(400,json.dumps({'error':str(e) if isinstance(e,(ValueError,AssertionError)) and str(e) else 'Comando nao pode ser executado. Confira o video e o destino.'}),'application/json')

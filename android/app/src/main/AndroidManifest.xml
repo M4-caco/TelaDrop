@@ -20,9 +20,9 @@
    <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="https"/><data android:scheme="http"/><data android:mimeType="video/*"/><data android:mimeType="application/vnd.apple.mpegurl"/><data android:mimeType="application/x-mpegURL"/></intent-filter>
    <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
   </activity>
-  <service android:name=".YouCineControls" android:label="TelaDrop — seleção no YouCine" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
+  <service android:name=".CastControls" android:label="TelaDrop — transmitir pela bolha" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
    <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
-   <meta-data android:name="android.accessibilityservice" android:resource="@xml/youcine_controls"/>
+   <meta-data android:name="android.accessibilityservice" android:resource="@xml/cast_controls"/>
   </service>
   <service android:name=".MediaAccessService" android:label="TelaDrop — detectar mídia" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
   <service android:name=".FloatingService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled floating shortcut to the local TelaDrop media controller"/></service>

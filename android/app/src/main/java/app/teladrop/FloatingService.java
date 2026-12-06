@@ -23,7 +23,7 @@ public class FloatingService extends Service implements MediaMonitor.Sink {
  private WindowManager.LayoutParams tokenParams;
  private int rawOffsetY;private float touchRawX,touchRawY;
  private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
- private boolean readyToPick(){return !casting&&!sent&&(youcineUi||preparedId!=null&&SystemClock.elapsedRealtime()-preparedAt<9*60*1000);}
+ private boolean readyToPick(){return !casting&&!sent&&(castUi||preparedId!=null&&SystemClock.elapsedRealtime()-preparedAt<9*60*1000);}
  private float orbX,orbY,aimX,aimY,velocityX,velocityY;
  private long lastFrame;
  private boolean followScheduled;
@@ -171,7 +171,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
      float dx=e.getRawX()-downX,dy=e.getRawY()-downY;
      if(Math.hypot(dx,dy)>ViewConfiguration.get(FloatingService.this).getScaledTouchSlop()){
       showDismissTarget();
-      if((youcineUi||uri!=null&&!sent)&&!casting){
+      if((castUi||uri!=null&&!sent)&&!casting){
        showMap();holding=map!=null;
        if(holding){map.hold(readyToPick());liftToken(e.getRawX(),e.getRawY());map.track(e.getRawX(),e.getRawY());return true;}
       }
@@ -241,10 +241,10 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
  private void fetchState(){Connection c=Connection.saved(this);if(c==null)return;network.execute(()->{try{JSONObject state=c.state();main.post(()->{if(!alive)return;pcState=state;AppTheme.remember(this,state.optString("preview_color"));paintBubble();if(map!=null){map.setState(state);}});}catch(Exception e){main.post(()->{if(map!=null)map.text(title,"PC indisponivel. Confira a conexao.");});}});}
  @Override public void detected(String link,String name,String app){
   if(link==null){unavailable("Aguardando os dados do vídeo.");return;}
-  if(!MediaLink.youcine(app)&&!manual&&YouCineControls.available()){
-   unavailable("YouCine em primeiro plano.");return;
-  }
-  youcineUi=false;String key=app+"\n"+link;
+  // The app on screen wins over a session still playing in the background.
+  String foreground=CastControls.foregroundApp();
+  if(foreground!=null&&!foreground.equals(app)&&!manual){unavailable("Vídeo na tela · arraste para uma região.");return;}
+  castUi=false;String key=app+"\n"+link;
   // Explicit shares win until sent; do not replace them with the old media session.
   if(manual){if(!sent||link.equals(manualBaseline)||link.equals(uri))return;manual=false;}
   sourceApp=app;
@@ -257,16 +257,16 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
   prepare();
  }
  @Override public boolean keepPaused(String link,String app){return link!=null&&(app+"\n"+link).equals(identity);}
- @Override public void unavailable(String reason){if(manual&&!sent)return;youcineUi=(map!=null&&youcineUi)||YouCineControls.available();if(uri!=null){generation.incrementAndGet();uri=null;preparedId=null;identity=null;preparing=false;sent=false;title="Video no celular";}manual=false;prepareFailed=false;prepareFailures=0;status=youcineUi?"YouCine · arraste para uma região.":reason;if(youcineUi)title="Vídeo do YouCine";paintBubble();}
- private boolean youcineUi;private int handoffGeneration;
+ @Override public void unavailable(String reason){if(manual&&!sent)return;castUi=(map!=null&&castUi)||CastControls.available();if(uri!=null){generation.incrementAndGet();uri=null;preparedId=null;identity=null;preparing=false;sent=false;title="Video no celular";}manual=false;prepareFailed=false;prepareFailures=0;status=castUi?"Vídeo na tela · arraste para uma região.":reason;if(castUi)title="Vídeo deste app";paintBubble();}
+ private boolean castUi;private int handoffGeneration;
  private boolean externalVideo;
- private void shared(String link){youcineUi=false;if(link!=null&&link.matches("https?://([^/]+\\.)?twitch\\.tv/.*"))sourceApp="tv.twitch.android.app";if(MediaLink.http(link)==null){toast("Link compartilhado invalido.");return;}prepareFailures=0;prepareFailed=false;manualBaseline=uri;manual=true;sharedAt=SystemClock.elapsedRealtime();identity="shared:"+link;uri=link;title="Video compartilhado";preparedId=null;sent=false;prepare();}
- private void prepare(){Connection c=Connection.saved(this);if(c==null){failed("Conecte ao PC pelo QR Code.");return;}if(uri==null)return;final String link=uri;final boolean directStream=manual?externalVideo:MediaLink.youcine(sourceApp);final int gen=generation.incrementAndGet();preparedId=null;prepareFailed=false;preparing=true;sent=false;status="Preparando video em segundo plano…";paintBubble();network.execute(()->{String jobId=null;try{JSONObject request=new JSONObject().put("action","prepare");
+ private void shared(String link){castUi=false;if(link!=null&&link.matches("https?://([^/]+\\.)?twitch\\.tv/.*"))sourceApp="tv.twitch.android.app";if(MediaLink.http(link)==null){toast("Link compartilhado invalido.");return;}prepareFailures=0;prepareFailed=false;manualBaseline=uri;manual=true;sharedAt=SystemClock.elapsedRealtime();identity="shared:"+link;uri=link;title="Video compartilhado";preparedId=null;sent=false;prepare();}
+ private void prepare(){Connection c=Connection.saved(this);if(c==null){failed("Conecte ao PC pelo QR Code.");return;}if(uri==null)return;final String link=uri;final boolean directStream=manual?externalVideo:MediaLink.castApp(sourceApp);final int gen=generation.incrementAndGet();preparedId=null;prepareFailed=false;preparing=true;sent=false;status="Preparando video em segundo plano…";paintBubble();network.execute(()->{String jobId=null;try{JSONObject request=new JSONObject().put("action","prepare");
    if(link.startsWith("metadata:"))request.put("youtube_metadata",new JSONObject(link.substring(9)));
    else {request.put("uri",link);if(directStream)request.put("mode","direct");}
    JSONObject submit=c.command(request);jobId=submit.getString("job_id");long deadline=SystemClock.elapsedRealtime()+85000;while(alive&&generation.get()==gen&&SystemClock.elapsedRealtime()<deadline){JSONObject j=c.job(jobId);String st=j.optString("status");if("done".equals(st)){final String id=j.getString("prepared_id");main.post(()->{if(!alive||generation.get()!=gen)return;preparedId=id;prepareFailures=0;prepareFailed=false;preparing=false;preparedAt=SystemClock.elapsedRealtime();status="Video detectado · Segure e arraste até a região.";paintBubble();fetchState();});return;}if("error".equals(st)||"cancelled".equals(st))throw new Exception(j.optString("message","Falha ao preparar o vídeo."));Thread.sleep(450);}if(jobId!=null)c.command(new JSONObject().put("action","cancel_job").put("job_id",jobId));main.post(()->{if(alive&&generation.get()==gen){failed("O PC demorou para preparar o vídeo.");}});}catch(Exception e){main.post(()->{if(alive&&generation.get()==gen){if(monitor!=null)monitor.lookupFailed(link);failed(e.getMessage()==null?"Falha ao preparar o vídeo no PC.":e.getMessage());}});}});}
- private void drop(TransferMap.Target t){if(t==null||casting)return;if(youcineUi&&uri==null){castYouCine(t);return;}if(uri==null||sent){toast(sent?"Vídeo já enviado. Escolha outro vídeo.":status);return;}if(t.occupied){String old=null;JSONArray ps=pcState==null?null:pcState.optJSONArray("players");if(ps!=null)for(int i=0;i<ps.length();i++){JSONObject p=ps.optJSONObject(i);if(p!=null&&t.monitor.equals(p.optString("monitor"))&&t.area.equals(p.optString("area")))old=p.optString("id");}if(old==null||old.isEmpty()){toast("Escolha a regiao exata do video que deseja substituir.");return;}final String replace=old;final int gen=generation.get();AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Substituir video?").setMessage("O novo video vai ocupar esta regiao.").setNegativeButton("Cancelar",null).setPositiveButton("Substituir",(d,w)->{if(gen==generation.get())cast(t,replace);else toast("O video mudou. Selecione novamente.");}).create();dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);dialog.show();return;}cast(t,null);}
- private void openAfterYouCine(final TransferMap.Target target,final String pkg){
+ private void drop(TransferMap.Target t){if(t==null||casting)return;if(castUi&&uri==null){castToReceiver(t);return;}if(uri==null||sent){toast(sent?"Vídeo já enviado. Escolha outro vídeo.":status);return;}if(t.occupied){String old=null;JSONArray ps=pcState==null?null:pcState.optJSONArray("players");if(ps!=null)for(int i=0;i<ps.length();i++){JSONObject p=ps.optJSONObject(i);if(p!=null&&t.monitor.equals(p.optString("monitor"))&&t.area.equals(p.optString("area")))old=p.optString("id");}if(old==null||old.isEmpty()){toast("Escolha a regiao exata do video que deseja substituir.");return;}final String replace=old;final int gen=generation.get();AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Substituir video?").setMessage("O novo video vai ocupar esta regiao.").setNegativeButton("Cancelar",null).setPositiveButton("Substituir",(d,w)->{if(gen==generation.get())cast(t,replace);else toast("O video mudou. Selecione novamente.");}).create();dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);dialog.show();return;}cast(t,null);}
+ private void openAfterCast(final TransferMap.Target target,final String pkg){
   final int expected=handoffGeneration;final Connection c=Connection.saved(this);if(c==null)return;
   network.execute(()->{
    long until=SystemClock.uptimeMillis()+12000;
@@ -285,22 +285,22 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
    }
   });
  }
- private void castYouCine(TransferMap.Target target){
+ private void castToReceiver(TransferMap.Target target){
   handoffGeneration++;
-  final String visiblePackage=YouCineControls.active==null?null:YouCineControls.active.sourcePackage();
-  final String transferredPackage=visiblePackage!=null?visiblePackage:MediaLink.youcine(sourceApp)?sourceApp:null;
-  YouCineControls controls=YouCineControls.active;Connection pc=Connection.saved(this);
-  if(controls==null||pc==null){toast("Ative a seleção do YouCine e conecte ao PC.");return;}
+  final String visiblePackage=CastControls.active==null?null:CastControls.active.sourcePackage();
+  final String transferredPackage=visiblePackage!=null?visiblePackage:MediaLink.castApp(sourceApp)?sourceApp:null;
+  CastControls controls=CastControls.active;Connection pc=Connection.saved(this);
+  if(controls==null||pc==null){toast("Ative \"TelaDrop — transmitir pela bolha\" na acessibilidade e conecte ao PC.");return;}
   if(target.occupied){toast("Escolha uma região livre.");return;}
   String ticket=java.util.UUID.randomUUID().toString();casting=true;paintBubble();
-  controls.begin(new YouCineControls.Listener(){
+  controls.begin(new CastControls.Listener(){
    public void failed(String message){casting=false;paintBubble();toast(message);}
    public void receiverReady(){network.execute(()->{
     try{
-     pc.command(new JSONObject().put("action","youcine_destination").put("ticket",ticket).put("monitor",target.monitor).put("area",target.area));
+     pc.command(new JSONObject().put("action","cast_destination").put("ticket",ticket).put("monitor",target.monitor).put("area",target.area));
      main.post(()->{if(!alive)return;casting=false;
-      if(controls.choose()){toast("Receptor selecionado no YouCine.");openAfterYouCine(target,transferredPackage);}
-      else {toast("O seletor do YouCine mudou antes da confirmação.");network.execute(()->{try{pc.command(new JSONObject().put("action","youcine_cancel").put("ticket",ticket));}catch(Exception ignored){}});}
+      if(controls.choose()){toast("Enviando para o PC…");openAfterCast(target,transferredPackage);}
+      else {toast("A lista de transmissão mudou antes da confirmação. Tente de novo.");network.execute(()->{try{pc.command(new JSONObject().put("action","cast_cancel").put("ticket",ticket));}catch(Exception ignored){}});}
       paintBubble();
      });
     }catch(Exception e){main.post(()->{controls.end(null);if(alive)failed(e.getMessage()==null?"Falha ao reservar a região no PC.":e.getMessage());});}
@@ -312,6 +312,6 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
  private void toast(String text){main.post(()->{if(alive)android.widget.Toast.makeText(this,text,android.widget.Toast.LENGTH_LONG).show();});}
  private void clamp(){android.util.DisplayMetrics d=getResources().getDisplayMetrics();params.x=Math.max(0,Math.min(params.x,d.widthPixels-params.width));params.y=Math.max(0,Math.min(params.y,d.heightPixels-params.height-48));}
  @Override public int onStartCommand(Intent i,int flags,int startId){if(i!=null){if("STOP".equals(i.getAction()))stopSelf();else if("PREPARE_SHARED".equals(i.getAction())){externalVideo=i.getBooleanExtra("external_video",false);shared(i.getStringExtra("uri"));}else if("REFRESH_MEDIA".equals(i.getAction())&&monitor!=null)monitor.start();}return START_NOT_STICKY;}
- @Override public void onDestroy(){getSharedPreferences("ui",0).unregisterOnSharedPreferenceChangeListener(themeListener);if(YouCineControls.active!=null)YouCineControls.active.end(null);clearDismiss();alive=false;generation.incrementAndGet();if(active==this)active=null;if(monitor!=null)monitor.stop();main.removeCallbacksAndMessages(null);hideMap();if(manager!=null&&bubble!=null)try{manager.removeView(bubble);}catch(Exception ignored){}network.shutdownNow();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+ @Override public void onDestroy(){getSharedPreferences("ui",0).unregisterOnSharedPreferenceChangeListener(themeListener);if(CastControls.active!=null)CastControls.active.end(null);clearDismiss();alive=false;generation.incrementAndGet();if(active==this)active=null;if(monitor!=null)monitor.stop();main.removeCallbacksAndMessages(null);hideMap();if(manager!=null&&bubble!=null)try{manager.removeView(bubble);}catch(Exception ignored){}network.shutdownNow();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
  @Override public IBinder onBind(Intent i){return null;}
 }

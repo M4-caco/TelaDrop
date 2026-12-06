@@ -36,7 +36,7 @@ O arquivo runtime_assets\TelaDrop-Android.apk contém a atualização. Instale s
 - O × fica centralizado e pode ser acionado também ao soltar a bolha sobre ele.
 - Após a confirmação de envio, o TelaDrop abre no celular.
 - A reprodução local do app de origem é pausada quando existe uma sessão de mídia local acessível.
-- No YouCine por DLNA, o PC assume o vídeo antes de abrir o controle no celular. Sessões remotas não recebem o comando de pausa.
+- Em apps com botão Transmitir (DLNA), o PC assume o vídeo antes de abrir o controle no celular. Sessões remotas não recebem o comando de pausa.
 - Com a acessibilidade do TelaDrop ativa, o app tenta fechar o PiP do app que acabou de transferir o vídeo durante a troca de tela.
 - Se o Redmi ou o app de origem insistir em abrir a miniatura, use Preferências > Bloquear miniatura (PiP) do app de vídeo e desative essa permissão no Android. O TelaDrop não pode alterar essa permissão de outro aplicativo por conta própria.
 

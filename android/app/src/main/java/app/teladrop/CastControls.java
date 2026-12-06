@@ -8,9 +8,9 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.ArrayDeque;
 import java.util.Locale;
 
-/** The service acts only on YouCine controls after the user drops on a PC region. */
-public class YouCineControls extends AccessibilityService {
- static YouCineControls active;
+/** Acts only on the foreground video app, and only after the user drops the bubble on a PC region. */
+public class CastControls extends AccessibilityService {
+ static CastControls active;
  private final Handler handler=new Handler();
  private long deadline;
  private int stage;
@@ -18,7 +18,7 @@ public class YouCineControls extends AccessibilityService {
  private Listener listener;
  private String pipPackage;private long pipDeadline;
  interface Listener {void receiverReady();void failed(String message);}
- private static final int CAST=1, DEVICE=2, VIDEO=3, SURFACE=4;
+ private static final int CAST=1, DEVICE=2, VIDEO=3, SURFACE=4, PLAYER=5;
  @Override protected void onServiceConnected(){active=this;}
  @Override public void onAccessibilityEvent(AccessibilityEvent event){}
  @Override public void onInterrupt(){end("Seleção interrompida.");}
@@ -41,7 +41,7 @@ public class YouCineControls extends AccessibilityService {
  }};
  private AccessibilityNodeInfo root(){
   AccessibilityNodeInfo r=getRootInActiveWindow();
-  return r!=null&&MediaLink.youcine(String.valueOf(r.getPackageName()))?r:null;
+  return r!=null&&MediaLink.castApp(String.valueOf(r.getPackageName()))?r:null;
  }
  private static String norm(CharSequence s){return s==null?"":s.toString().trim().toLowerCase(Locale.ROOT);}
  private AccessibilityNodeInfo find(int type){
@@ -55,7 +55,7 @@ public class YouCineControls extends AccessibilityService {
     id=id.substring(id.lastIndexOf('/')+1);
     boolean match=type==CAST?(label.matches("transmitir( para.*)?|cast( to.*)?|dlna")||text.matches("transmitir|cast|dlna")||id.matches("(btn_|iv_|ic_)?(dlna|cast|screen_cast|tv_cast)(_button|_btn)?")):
      type==DEVICE?(label.equals("teladrop")||text.equals("teladrop")):
-     ((type==VIDEO&&label.matches("pause|pausar|pausa"))||id.matches("(video_view|video_surface|player_view|exo_content_frame|surface_view|video_player)")||norm(n.getClassName()).equals("android.view.surfaceview"));
+     ((type!=SURFACE&&label.matches("pause|pausar|pausa"))||id.matches("(video_view|video_surface|player_view|exo_content_frame|surface_view|video_player)")||(type==SURFACE||type==VIDEO)&&norm(n.getClassName()).equals("android.view.surfaceview"));
     if(match){
      if(type!=DEVICE)return n;
      AccessibilityNodeInfo click=clickable(n);
@@ -75,7 +75,8 @@ public class YouCineControls extends AccessibilityService {
   n=clickable(n);return n!=null&&n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
  }
  String sourcePackage(){AccessibilityNodeInfo n=root();return n==null?null:String.valueOf(n.getPackageName());}
- static boolean available(){return active!=null&&(active.find(CAST)!=null||active.find(VIDEO)!=null);}
+ static boolean available(){return active!=null&&(active.find(CAST)!=null||active.find(PLAYER)!=null);}
+ static String foregroundApp(){return available()?active.sourcePackage():null;}
  private void reveal(){
   AccessibilityNodeInfo surface=find(SURFACE);if(surface==null)return;
   android.graphics.Rect box=new android.graphics.Rect();surface.getBoundsInScreen(box);
@@ -90,7 +91,7 @@ public class YouCineControls extends AccessibilityService {
  }
  private final Runnable step=new Runnable(){public void run(){
   if(listener==null)return;
-  if(SystemClock.uptimeMillis()>=deadline){end(stage==0?"O botão Transmitir não ficou acessível no YouCine.":"O receptor TelaDrop não apareceu no YouCine.");return;}
+  if(SystemClock.uptimeMillis()>=deadline){end(stage==0?"Este app não mostrou um botão Transmitir. Use Compartilhar → TelaDrop.":"O TelaDrop não apareceu na lista de transmissão deste app. Ele só transmite para Chromecast? Use Compartilhar → TelaDrop.");return;}
   if(stage==0){if(click(CAST))stage=1;else if(!revealed&&root()!=null){revealed=true;reveal();}}
   if(stage==1&&find(DEVICE)!=null){stage=2;listener.receiverReady();return;}
   handler.postDelayed(this,350);

@@ -18,7 +18,11 @@ final class MediaLink {
   return result;
  }
  static boolean twitch(String pkg){return "tv.twitch.android.app".equals(pkg);}
- static boolean youcine(String pkg){return pkg!=null&&pkg.toLowerCase(java.util.Locale.ROOT).contains("youcine");}
+ /** Video apps without a dedicated adapter: the bubble reads their published address or uses their Transmitir button. */
+ static boolean castApp(String pkg){
+  if(pkg==null||youtube(pkg)||twitch(pkg))return false;
+  return !(pkg.equals("app.teladrop")||pkg.equals("android")||pkg.startsWith("com.android.")||pkg.contains("launcher")||pkg.equals("com.google.android.apps.nexuslauncher")||pkg.startsWith("com.miui.home")||pkg.startsWith("com.sec.android.app.launcher"));
+ }
  static String twitchAddress(String raw){
   if(raw==null)return null;
   try{

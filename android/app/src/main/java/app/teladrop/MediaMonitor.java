@@ -31,22 +31,22 @@ final class MediaMonitor {
    for(MediaController registered:ordered)if(registered.getSessionToken().equals(token)){known=true;break;}
    if(!known){
     MediaController extra=new MediaController(context,token);
-    if(MediaLink.twitch(extra.getPackageName())||MediaLink.youcine(extra.getPackageName()))ordered.add(extra);
+    if(MediaLink.twitch(extra.getPackageName())||MediaLink.castApp(extra.getPackageName()))ordered.add(extra);
    }
   }
-  String youcineReason=null;boolean inactiveYoucine=false;
-  ordered.sort((a,b)->Integer.compare(playing(b),playing(a)));for(MediaController c:ordered){int playback=playing(c);if(MediaLink.youcine(c.getPackageName())&&playback!=2){
+  String castReason=null;boolean inactiveCast=false;
+  ordered.sort((a,b)->Integer.compare(playing(b),playing(a)));for(MediaController c:ordered){int playback=playing(c);if(MediaLink.castApp(c.getPackageName())&&playback!=2){
    PlaybackState state=c.getPlaybackState();
    if(state==null||state.getState()==PlaybackState.STATE_NONE){
     MediaMetadata data=c.getMetadata();MediaDescription desc=data==null?null:data.getDescription();
     String address=additionalSource(c,desc,data);
-    if(address!=null){sink.detected(address,desc!=null&&desc.getTitle()!=null?desc.getTitle().toString():"YouCine",c.getPackageName());return;}
-    youcineReason="YouCine visível ao Android, sem estado de reprodução ou endereço de vídeo.";
-   }else{inactiveYoucine=true;youcineReason="A sessão do YouCine não indica reprodução ativa.";}
+    if(address!=null){sink.detected(address,desc!=null&&desc.getTitle()!=null?desc.getTitle().toString():"Vídeo",c.getPackageName());return;}
+    castReason="Vídeo aberto, mas o app não informou o endereço. Arraste a bolha para usar Transmitir.";
+   }else{inactiveCast=true;castReason="O vídeo deste app está pausado.";}
   }
   if(playback==0)continue;MediaMetadata m=c.getMetadata();if(m==null){
-   if(playback==2&&(MediaLink.twitch(c.getPackageName())||MediaLink.youcine(c.getPackageName()))){
-    if(MediaLink.youcine(c.getPackageName()))youcineReason="O YouCine está reproduzindo, mas a sessão não publicou o endereço do vídeo.";
+   if(playback==2&&(MediaLink.twitch(c.getPackageName())||MediaLink.castApp(c.getPackageName()))){
+    if(MediaLink.castApp(c.getPackageName()))castReason="Vídeo tocando, mas o app não informou o endereço. Arraste a bolha para usar Transmitir.";
     String source=additionalSource(c,null,null);
     if(source!=null){sink.detected(source,"Vídeo",c.getPackageName());return;}
    }
@@ -61,12 +61,12 @@ final class MediaMonitor {
     }
     link=sources.computeIfAbsent(c.getPackageName(),pkg->new TrackSource()).resolve(link,title+"\n"+(channel==null?"":channel),metadata);
    }
-   boolean isTwitch=MediaLink.twitch(c.getPackageName()),isYoucine=MediaLink.youcine(c.getPackageName());
-   if(link==null&&(isTwitch||isYoucine))link=additionalSource(c,d,m);
-   if(playback==1){if(sink.keepPaused(link,c.getPackageName()))return;continue;}if(link==null&&isYoucine){youcineReason="YouCine detectado. A sessão não publicou o endereço do vídeo.";continue;}if(link==null){sink.unavailable(isTwitch?"Aguardando o canal ou endereço da Twitch.":isYoucine?"O YouCine não publicou o endereço deste vídeo. Use Transmitir → TelaDrop.":"Aguardando o endereço do vídeo ou o título e canal do YouTube.");return;}sink.detected(link,title==null?"Video detectado":title,c.getPackageName());return;}String[] notice=MediaAccessService.youcineNotification();
-  if(!inactiveYoucine&&notice[1]!=null){sink.detected(notice[1],"YouCine",notice[0]);return;}
-  if(youcineReason!=null){sink.unavailable(youcineReason);return;}
-  if(notice[0]!=null){sink.unavailable("Notificação de mídia do YouCine encontrada sem endereço reproduzível.");return;}
+   boolean isTwitch=MediaLink.twitch(c.getPackageName()),isCastApp=MediaLink.castApp(c.getPackageName());
+   if(link==null&&(isTwitch||isCastApp))link=additionalSource(c,d,m);
+   if(playback==1){if(sink.keepPaused(link,c.getPackageName()))return;continue;}if(link==null&&isCastApp){castReason="Vídeo detectado, sem endereço. Arraste a bolha para usar Transmitir.";continue;}if(link==null){sink.unavailable(isTwitch?"Aguardando o canal ou endereço da Twitch.":isCastApp?"O app não informou o endereço deste vídeo. Arraste a bolha para usar Transmitir.":"Aguardando o endereço do vídeo ou o título e canal do YouTube.");return;}sink.detected(link,title==null?"Video detectado":title,c.getPackageName());return;}String[] notice=MediaAccessService.castNotification();
+  if(!inactiveCast&&notice[1]!=null){sink.detected(notice[1],"Vídeo",notice[0]);return;}
+  if(castReason!=null){sink.unavailable(castReason);return;}
+  if(notice[0]!=null){sink.unavailable("O app de vídeo não informou um endereço reproduzível. Arraste a bolha para usar Transmitir.");return;}
   sink.unavailable(ordered.isEmpty()?"Nenhuma sessão de mídia visível ao TelaDrop.":"Nenhuma sessão ativa com vídeo identificável.");
  }
  private static String playbackAddress(MediaDescription item,Bundle extra,boolean twitch){
@@ -101,7 +101,7 @@ final class MediaMonitor {
    }
    link=playbackAddress(null,playback.getExtras(),twitch);if(link!=null)return link;
   }
-  if(MediaLink.youcine(c.getPackageName())){
+  if(MediaLink.castApp(c.getPackageName())){
    link=MediaAccessService.stream(c.getExtras());if(link!=null)return link;
    if(desc!=null){link=MediaAccessService.stream(desc.getExtras());if(link!=null)return link;}
    if(playback!=null){link=MediaAccessService.stream(playback.getExtras());if(link!=null)return link;}
