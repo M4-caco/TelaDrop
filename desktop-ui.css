@@ -1,5 +1,5 @@
 /* Windows home. Phone styles continue to live in control.html. */
-body.desktop{background:radial-gradient(ellipse at 75% -20%,rgba(var(--rgb),.21),transparent 48%),radial-gradient(ellipse at 38% 70%,rgba(var(--rgb),.08),transparent 52%),#0d0c17;min-height:100vh;overflow-x:hidden}
+body.desktop{background:radial-gradient(ellipse at 75% -20%,rgba(var(--rgb),.21),transparent 48%),radial-gradient(ellipse at 38% 70%,rgba(var(--rgb),.08),transparent 52%),#0E1116;min-height:100vh;overflow-x:hidden}
 body.desktop .shell{max-width:none;width:100%;padding:0;margin:0;min-height:100vh}
 body.desktop .topbar{height:65px;margin:0;padding:0 25px;border-bottom:1px solid #ffffff0d;background:linear-gradient(110deg,#ffffff06,rgba(var(--rgb),.08));display:flex;align-items:center;justify-content:space-between}
 body.desktop .brand{font-size:24px;font-weight:500;gap:13px;letter-spacing:-.4px}body.desktop .brand svg{width:34px;height:34px;border:0;padding:0;background:none;box-shadow:none;border-radius:0}
