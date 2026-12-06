@@ -21,7 +21,7 @@ import uploads
 
 VERSION='0.7.0-beta.5'
 BUNDLED_VLC=False
-ANDROID_VERSION_CODE=702
+ANDROID_VERSION_CODE=703
 if getattr(sys,'frozen',False):
     # The installer ships VLC next to TelaDrop.exe; python-vlc reads these before loading libvlc.
     _vlc=Path(sys.executable).with_name('vlc')
