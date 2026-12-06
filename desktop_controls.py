@@ -1,6 +1,7 @@
 """Controls placed over the native VLC surface, all actions use App.command."""
 import time
 import tkinter as tk
+import tkinter.font as tkfont
 
 
 class Hover:
@@ -22,7 +23,21 @@ def tones(hex_color):
     channels = [int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]
     def mix(base, weight):
         return '#' + ''.join(f'{round(base * (1 - weight) + n * weight):02x}' for n in channels)
-    return mix(14, .24), mix(20, .35), mix(255, .58)
+    # Near-neutral bar with a hint of the theme; light tint of the theme for text accents.
+    return mix(16, .05), mix(36, .14), mix(255, .58)
+
+
+# Windows 11 ships Segoe Fluent Icons, Windows 10 Segoe MDL2 Assets; both share these code points.
+GLYPHS = {'play': '\ue768', 'pause': '\ue769', 'volume': '\ue767', 'mute': '\ue74f', 'close': '\ue8bb'}
+FALLBACK = {'play': '▶', 'pause': 'Ⅱ', 'volume': '♪', 'mute': '♪̸', 'close': '×'}
+
+
+def icon_font(root):
+    try:
+        families = set(tkfont.families(root))
+    except tk.TclError:
+        return None
+    return next((f for f in ('Segoe Fluent Icons', 'Segoe MDL2 Assets') if f in families), None)
 
 
 def clock(seconds):
@@ -33,8 +48,11 @@ def clock(seconds):
 
 
 class VlcControls:
-    def __init__(self, win, state, command, theme):
+    def __init__(self, win, state, command, theme, destinations=lambda: [], everyone=lambda action: None):
         self.win, self.state, self.command, self.theme = win, state, command, theme
+        self.destinations, self.everyone = destinations, everyone
+        self.icons = icon_font(win)
+        self.flash_until = 0
         self.hover = Hover()
         self.editing = False
         self.syncing = False
@@ -51,13 +69,13 @@ class VlcControls:
         self.seek.bind('<ButtonRelease-1>', self.commit_seek)
         self.row = tk.Frame(self.bar, bg=self.bg)
         self.row.pack(fill='x', pady=(4, 0))
-        self.play = self.button(self.row, 'Ⅱ', self.toggle)
+        self.play = self.button(self.row, self.glyph('pause'), self.toggle, icon=True)
         self.back = self.button(self.row, '−10', lambda: self.act('jump', -10))
         self.forward = self.button(self.row, '+10', lambda: self.act('jump', 10))
         self.live = tk.Label(self.row, text='● AO VIVO', fg='#ff6473', bg=self.bg, font=('Segoe UI', 9))
         self.time = tk.Label(self.row, text='0:00', fg=self.ink, bg=self.bg, font=('Segoe UI', 9))
         self.time.pack(side='left', padx=7)
-        self.volume = self.button(self.row, '♪', self.show_volume, side='right')
+        self.volume = self.button(self.row, self.glyph('volume'), self.show_volume, side='right', icon=True)
         self.quality = tk.Menubutton(self.row, text='Original ⌄', bg=self.bg, fg='white', relief='flat', padx=9)
         self.quality.pack(side='right', padx=2)
         self.quality_menu = tk.Menu(self.quality, tearoff=False)
@@ -68,9 +86,9 @@ class VlcControls:
         for value in (.5, .75, 1, 1.25, 1.5, 2, 4, 8, 16):
             rate_menu.add_command(label=f'{value:g}×', command=lambda v=value: self.act('rate', v))
         self.rate.configure(menu=rate_menu)
-        self.close = self.button(win, '×', lambda: self.act('close'), pack=False)
-        self.close.configure(font=('Segoe UI', 20), padx=7, pady=0)
-        self.brand = tk.Label(win, text='TelaDrop', bg=self.bg, fg=self.ink, font=('Segoe UI', 11))
+        self.close = self.button(win, self.glyph('close'), lambda: self.act('close'), pack=False, icon=True)
+        self.close.configure(padx=10, pady=6)
+        self.brand = tk.Label(win, text='TelaDrop', bg=self.bg, fg=self.ink, font=('Segoe UI Semibold', 10), padx=8, pady=3)
         self.popup = tk.Frame(win, bg=self.bg, padx=8, pady=8, highlightthickness=1, highlightbackground=self.face)
         self.percent = tk.Label(self.popup, text='20%', fg='white', bg=self.bg)
         self.percent.pack()
@@ -78,23 +96,72 @@ class VlcControls:
                                showvalue=False, width=5, sliderlength=14, bg=self.bg, troughcolor=self.face,
                                highlightthickness=0, bd=0, command=self.set_volume)
         self.slider.pack()
-        self.feedback = tk.Label(win, bg=self.face, fg='white', font=('Segoe UI', 23), padx=22, pady=22)
+        self.feedback = tk.Label(win, bg=self.face, fg='white', font=('Segoe UI Semibold', 20), padx=24, pady=18)
+        self.flash = tk.Label(win, bg=self.face, fg='white', font=(self.icons or 'Segoe UI', 30), padx=26, pady=22)
+        self.menu = tk.Menu(win, tearoff=False)
         self.error = tk.Label(win, bg=self.bg, fg='#ffd4dd', wraplength=350)
         self.win.bind('<Button-1>',self.surface_click,add='+')
+        self.win.bind('<Button-3>',self.open_menu,add='+')
+        self.win.bind('<MouseWheel>',lambda e:self.act('volume_delta',5 if e.delta>0 else -5),add='+')
+        for key,action in (('<space>',self.toggle),('<Left>',lambda:self.jump(-10)),('<Right>',lambda:self.jump(10)),
+                           ('<Up>',lambda:self.act('volume_delta',5)),('<Down>',lambda:self.act('volume_delta',-5)),('<m>',self.toggle_audio)):
+            self.win.bind(key,lambda e,a=action:a(),add='+')
         self.win.after(120, self.update)
+
+    def glyph(self, name):
+        return GLYPHS[name] if self.icons else FALLBACK[name]
 
     def surface_click(self,event):
         if event.widget is not self.win and getattr(event.widget,'master',None) is not self.win:return
-        if event.widget in (self.bar,self.close,self.brand,self.popup,self.feedback,self.error):return
+        if event.widget in (self.bar,self.close,self.brand,self.popup,self.feedback,self.error,self.flash):return
+        try:self.win.focus_force()
+        except tk.TclError:pass
         fraction=(event.x_root-self.win.winfo_rootx())/max(1,self.win.winfo_width())
-        if fraction<.33 or fraction>.67:
-            if self.state().get('seekable'):self.act('jump',-10 if fraction<.33 else 10)
-        else:self.toggle()
+        if fraction<.33 or fraction>.67:self.jump(-10 if fraction<.33 else 10)
+        else:
+            playing=self.state().get('playing')
+            self.toggle();self.show_flash('pause' if playing else 'play')
 
-    def button(self, parent, text, callback, side='left', pack=True):
+    def jump(self, seconds):
+        if self.state().get('seekable'):self.act('jump',seconds)
+        else:
+            self.feedback.configure(text='Ao vivo\nnão dá para avançar')
+            self.feedback.place(relx=.5, rely=.45, anchor='center');self.feedback.lift()
+            self.win.after(1400,self.feedback.place_forget)
+
+    def show_flash(self, name):
+        self.flash.configure(text=self.glyph(name))
+        self.flash.place(relx=.5, rely=.45, anchor='center');self.flash.lift()
+        self.flash_until = time.monotonic() + .6
+
+    def toggle_audio(self):
+        data=self.state()
+        self.act('volume',0 if data.get('volume') else 20)
+
+    def open_menu(self, event):
+        data=self.state();menu=self.menu;menu.delete(0,'end')
+        menu.add_command(label='Pausar' if data.get('playing') else 'Continuar',command=self.toggle)
+        menu.add_command(label='Ouvir este vídeo',command=lambda:self.act('select'))
+        menu.add_command(label='Silenciar' if data.get('volume') else 'Ativar som',command=self.toggle_audio)
+        targets=tk.Menu(menu,tearoff=False)
+        for label,(monitor,area),busy in self.destinations():
+            targets.add_command(label=label+(' (ocupada)' if busy else ''),state='disabled' if busy else 'normal',
+                                command=lambda m=monitor,a=area:self.command('move',{'monitor':m,'area':a}))
+        menu.add_cascade(label='Mover para',menu=targets)
+        menu.add_command(label='Fechar este vídeo',command=lambda:self.act('close'))
+        menu.add_separator()
+        menu.add_command(label='Pausar todos',command=lambda:self.everyone('pause'))
+        menu.add_command(label='Continuar todos',command=lambda:self.everyone('play'))
+        menu.add_command(label='Fechar todos',command=lambda:self.everyone('close_all'))
+        menu.add_command(label='Abrir painel do TelaDrop',command=lambda:self.everyone('show_menu'))
+        try:menu.tk_popup(event.x_root,event.y_root)
+        finally:menu.grab_release()
+
+    def button(self, parent, text, callback, side='left', pack=True, icon=False):
+        font = (self.icons, 13) if icon and self.icons else ('Segoe UI Semibold', 10)
         button = tk.Button(parent, text=text, command=callback, bg=self.bg, fg='white',
                            activebackground=self.face, activeforeground='white', relief='flat',
-                           bd=0, padx=7, pady=3, font=('Segoe UI', 11), takefocus=True)
+                           bd=0, padx=9, pady=4, font=font, cursor='hand2', takefocus=True)
         if pack:
             button.pack(side=side, padx=2)
         return button
@@ -163,7 +230,7 @@ class VlcControls:
                     self.close.place(relx=1, x=-12, y=10, anchor='ne')
                     self.brand.place(x=14, y=14)
                     for widget in (self.bar, self.close, self.brand):widget.lift()
-                self.play.configure(text='Ⅱ' if data['playing'] else '▶')
+                self.play.configure(text=self.glyph('pause' if data['playing'] else 'play'))
                 for widget in (self.seek, self.back, self.forward, self.rate):
                     widget.configure(state='normal' if data['seekable'] else 'disabled')
                 self.seek.configure(to=max(1, data['duration']))
@@ -200,7 +267,8 @@ class VlcControls:
                 self.slider.set(data['volume'])
                 self.syncing = False
                 self.percent.configure(text=f'{data["volume"]}%')
-            self.volume.configure(text='♪' if data['audio_active'] else '♪̸')
+            self.volume.configure(text=self.glyph('volume' if data['audio_active'] and data.get('volume') else 'mute'))
+            if now > self.flash_until:self.flash.place_forget()
             jump = data['jump_total']
             if jump:
                 self.feedback.configure(text=('≪' if jump < 0 else '≫')+f'\n{jump:+g} s')
@@ -212,5 +280,5 @@ class VlcControls:
         self.win.after(120, self.update)
 
 
-def vlc_bar(win, state, command, theme=lambda:'#FF5C4D'):
-    return VlcControls(win, state, command, theme)
+def vlc_bar(win, state, command, theme=lambda:'#FF5C4D', destinations=lambda: [], everyone=lambda action: None):
+    return VlcControls(win, state, command, theme, destinations, everyone)

@@ -19,7 +19,7 @@ from player_state import seek_player, is_live, controls_state
 from desktop_keys import DesktopKeys
 import uploads
 
-VERSION='0.7.0-beta.2'
+VERSION='0.7.0-beta.3'
 if getattr(sys,'frozen',False):
     # The installer ships VLC next to TelaDrop.exe; python-vlc reads these before loading libvlc.
     _vlc=Path(sys.executable).with_name('vlc')
@@ -277,6 +277,22 @@ class App:
         if event is not None:event.set()
         return {'presentation':True}
 
+    def destinations(self,pid):
+        """Regions a video can move to, for the player's right-click menu."""
+        out=[]
+        for i,m in enumerate(active_displays(self.ms)):
+            grid=grid_for(m)
+            areas=['full'] if grid=='full' else [str(j) for j in range(len(regions(m['rect'],grid)))]+['full']
+            for area in areas:
+                label=f'Tela {i+1} · '+('tela inteira' if area=='full' else f'região {int(area)+1}')
+                out.append((label,(m['id'],area),bool(self.occupants(m['id'],area,exclude={pid}))))
+        return out
+    def everyone(self,action):
+        if action in ('pause','play'):
+            for pid in list(self.players):
+                try:self.command(dict(action=action,id=pid))
+                except (ValueError,KeyError):pass
+        else:self.command(dict(action=action))
     def toggle_presentation(self):
         if getattr(self,'presentation',False) or not self.players:
             self.show_desktop();return {'presentation':False}
@@ -360,7 +376,8 @@ class App:
         mp.set_media(media); win.deiconify(); self.geometry(win,rect); panel.update_idletasks(); mp.set_hwnd(panel.winfo_id()); mp.video_set_mouse_input(False); mp.video_set_key_input(False)
         p={'id':pid,'win':win,'mp':mp,'media':media,'uri':uri,'monitor':mid,'area':area,'volume':DEFAULT_VOLUME,'rate':1,'last_seek':0,'audio_status':None,'source_slot':None,'independent':False,'backend':'vlc','platform':'dlna','title':'Vídeo transmitido'}; self.players[pid]=p; self.last=pid
         from desktop_controls import vlc_bar
-        vlc_bar(win,lambda:self.player_controls_state(p),lambda action,value=None:self.command(dict(action=action,value=value,id=pid)),lambda:cfg['preview_color'])
+        vlc_bar(win,lambda:self.player_controls_state(p),lambda action,value=None:self.command(dict(action=action,value=value,id=pid,**(value if isinstance(value,dict) else {}))),lambda:cfg['preview_color'],
+                lambda:self.destinations(pid),self.everyone)
         win.bind('<Escape>',lambda e:self.show_desktop());win.protocol('WM_DELETE_WINDOW',lambda:self.remove(pid));mp.audio_set_volume(0);mp.play();self.audio(pid,feedback=True);return pid
     def open_source(self,source,mid=None,area=None,replace_id=None):
         if source.get('platform')=='mirror':raise SourceError('Espelhamento removido. Compartilhe o link do vídeo.')
