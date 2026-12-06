@@ -84,17 +84,18 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/f /im TelaDrop.exe"; Flags: runhid
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""TelaDrop"""; Flags: runhidden; RunOnceId: "Firewall"
 
 [Code]
+const
+  WebView2Key = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  WebView2UserKey = 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+
 var
   StepLabel: TNewStaticText;
 
 function NeedsWebView2: Boolean;
 var
   Version: String;
-const
-  Key = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
-  UserKey = 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
 begin
-  Result := not ((RegQueryStringValue(HKLM, Key, 'pv', Version) or RegQueryStringValue(HKCU, UserKey, 'pv', Version))
+  Result := not ((RegQueryStringValue(HKLM, WebView2Key, 'pv', Version) or RegQueryStringValue(HKCU, WebView2UserKey, 'pv', Version))
     and (Version <> '') and (Version <> '0.0.0.0'));
 end;
 
