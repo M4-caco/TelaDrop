@@ -22,6 +22,7 @@ dialog{{border-radius:28px;color:var(--lg-text)}} dialog::backdrop{{background:r
 html body.desktop .topbar{{border:0;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0;box-shadow:inset 0 -1px 0 rgba(255,255,255,.04)}}
 html body.desktop #desktop-rail{{background:rgba(255,255,255,.03);border-right:1px solid rgba(255,255,255,.08)}}
 .eyebrow,.pref-title{{color:var(--lg-muted);letter-spacing:.08em;font-weight:600}}
+.pref-title{{font-size:12px;text-transform:uppercase;margin:4px 0 12px}}
 small,.muted,.hint,.footer,#time,#audio-info,#ownership{{color:var(--lg-muted)}}
 button,.button-link,html body.desktop .monitor-actions button{{{PILL};border-radius:14px;color:var(--lg-text)}}
 button:hover,.button-link:hover{{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08))}}
@@ -45,6 +46,14 @@ body:not(.desktop) #map-wrap{{background:rgba(0,0,0,.18);border:1px solid rgba(2
 .brand svg{{color:var(--accent);filter:drop-shadow(0 0 12px rgba(var(--rgb),.55))}}
 input[type=checkbox]{{accent-color:var(--accent);width:18px;height:18px}} input[type=range]{{accent-color:var(--accent)}}
 .td-art{{background:linear-gradient(135deg,rgba(var(--rgb),.45),rgba(var(--rgb),.12));color:#fff;border:1px solid rgba(255,255,255,.2)}}
+'''
+
+PANEL += '''
+/* Phone-only actions: a settings list, one full-width row each. */
+html body.native .native-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px}
+.native-actions button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:14px 18px;text-align:left;font-size:15px;border-radius:16px}
+.native-actions button::after{content:"›";font-size:22px;line-height:1;color:var(--lg-muted)}
+#preferences > button:last-child{width:100%;min-height:52px;color:#FFB3AB;border-color:rgba(255,92,77,.35)}
 '''
 
 PLAYER = f'''
