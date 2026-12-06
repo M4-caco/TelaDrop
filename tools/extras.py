@@ -63,6 +63,7 @@ PLAYER = f'''
 #status,#jump-feedback{{{GLASS};border-radius:18px}}
 #play{{{DROP};width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;-webkit-backdrop-filter:none;backdrop-filter:url(#lg-refract) blur(6px)}}
 #play svg{{width:18px;height:18px}}
+#volume-button svg{{width:20px;height:20px;display:block}}
 #row button:not(#play),#row select{{border-radius:12px;padding:5px 10px}}
 #row button:not(#play):hover,#row select:hover{{{PILL}}}
 '''
