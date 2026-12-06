@@ -19,13 +19,16 @@ from player_state import seek_player, is_live, controls_state
 from desktop_keys import DesktopKeys
 import uploads
 
-VERSION='0.7.0-beta.3'
+VERSION='0.7.0-beta.4'
+BUNDLED_VLC=False
+ANDROID_VERSION_CODE=702
 if getattr(sys,'frozen',False):
     # The installer ships VLC next to TelaDrop.exe; python-vlc reads these before loading libvlc.
     _vlc=Path(sys.executable).with_name('vlc')
     if (_vlc/'libvlc.dll').exists():
-        os.environ.setdefault('PYTHON_VLC_LIB_PATH',str(_vlc/'libvlc.dll'));os.environ.setdefault('PYTHON_VLC_MODULE_PATH',str(_vlc/'plugins'))
-        if hasattr(os,'add_dll_directory'):os.add_dll_directory(str(_vlc))
+        os.environ.setdefault('PYTHON_VLC_LIB_PATH',str(_vlc/'libvlc.dll'));os.environ.setdefault('PYTHON_VLC_MODULE_PATH',str(_vlc/'plugins'));os.environ.setdefault('VLC_PLUGIN_PATH',str(_vlc/'plugins'))
+        if hasattr(os,'add_dll_directory'):_vlc_dll=os.add_dll_directory(str(_vlc))
+        BUNDLED_VLC=True
 BRAND_COLOR='#FF5C4D'
 DEFAULT_VOLUME=20
 OSD_SECONDS=2.0
@@ -881,7 +884,7 @@ class App:
 
     def snapshot(self):
         from windows_setup import startup_enabled
-        return {'startup':startup_enabled(),'apk_available':(Path(__file__).with_name('runtime_assets')/'TelaDrop-Android.apk').exists(),**(self.pairing.snapshot() if hasattr(self,'pairing') else {'paired':True,'phone_online':False}),'version':VERSION,'presentation':getattr(self,'presentation',False),'jobs':self.jobs.snapshot() if hasattr(self,'jobs') else [],'notice':getattr(self,'notice',None),'main_area':self.get_main_area(),'auto_takeover':cfg['auto_takeover'],'preview_color':cfg['preview_color'],'display_profile':display_profile(self.ms),'detected_monitors':[monitor_layout(m) for m in self.ms],'monitors':[monitor_layout(m) for m in active_displays(self.ms)],'default':self.default,'selected':self.selected,'players':[dict(id=p['id'],is_live=is_live(p),thumbnail=p.get('thumbnail'),**self.quality_state(p),backend=p.get('backend','vlc'),platform=p.get('platform','dlna'),title=p.get('title','Video'),error=self.player_error(p),independent=p.get('independent',False),source_slot=p.get('source_slot'),monitor=p['monitor'],area=p['area'],volume=p['volume'],audio_active=not self.audio_target(p)[1],audio_status=p.get('audio_status'),rate=p['rate'],time=max(0,p['mp'].get_time())//1000,duration=max(0,p['mp'].get_length())//1000,playing=p['mp'].is_playing()==1,seekable=bool(p['mp'].is_seekable())) for p in self.players.values()]}
+        return {'startup':startup_enabled(),'apk_available':(Path(__file__).with_name('runtime_assets')/'TelaDrop-Android.apk').exists(),**(self.pairing.snapshot() if hasattr(self,'pairing') else {'paired':True,'phone_online':False}),'version':VERSION,'android_version_code':ANDROID_VERSION_CODE,'presentation':getattr(self,'presentation',False),'jobs':self.jobs.snapshot() if hasattr(self,'jobs') else [],'notice':getattr(self,'notice',None),'main_area':self.get_main_area(),'auto_takeover':cfg['auto_takeover'],'preview_color':cfg['preview_color'],'display_profile':display_profile(self.ms),'detected_monitors':[monitor_layout(m) for m in self.ms],'monitors':[monitor_layout(m) for m in active_displays(self.ms)],'default':self.default,'selected':self.selected,'players':[dict(id=p['id'],is_live=is_live(p),thumbnail=p.get('thumbnail'),**self.quality_state(p),backend=p.get('backend','vlc'),platform=p.get('platform','dlna'),title=p.get('title','Video'),error=self.player_error(p),independent=p.get('independent',False),source_slot=p.get('source_slot'),monitor=p['monitor'],area=p['area'],volume=p['volume'],audio_active=not self.audio_target(p)[1],audio_status=p.get('audio_status'),rate=p['rate'],time=max(0,p['mp'].get_time())//1000,duration=max(0,p['mp'].get_length())//1000,playing=p['mp'].is_playing()==1,seekable=bool(p['mp'].is_seekable())) for p in self.players.values()]}
     def set_grid(self,mid,value,var):
         m=next(m for m in self.ms if m['id']==mid); old=grid_for(m)
         if value not in allowed_grids(m):raise SourceError('Grade inválida para este monitor.')
@@ -1166,6 +1169,17 @@ def activation_event():
         return None
     return kernel,handle
 
+def update_loop():
+    import updater
+    time.sleep(30)
+    while not getattr(app,'closing',False):
+        try:
+            path=updater.download(VERSION)
+            if path:
+                app.notice='Atualizando o TelaDrop… ele reabre sozinho em instantes.'
+                time.sleep(3);updater.install(path);return
+        except Exception:logger.info('Atualização adiada',exc_info=True)
+        time.sleep(6*3600)
 def main():
     global app
     if sys.platform!='win32': raise RuntimeError('Esta versao requer Windows')
@@ -1175,9 +1189,11 @@ def main():
     save()
     try: ctypes.windll.shcore.SetProcessDpiAwareness(2)
     except Exception: pass
-    exe=dlna.vlc_path()
-    if not exe: raise RuntimeError('Instale VLC 64 bits')
-    os.environ['PYTHON_VLC_LIB_PATH']=str(Path(exe).with_name('libvlc.dll')); os.environ['VLC_PLUGIN_PATH']=str(Path(exe).with_name('plugins')); dll_dir=os.add_dll_directory(str(Path(exe).parent))
+    if not BUNDLED_VLC:
+        # Running from source: use the VLC installed on Windows.
+        exe=dlna.vlc_path()
+        if not exe: raise RuntimeError('Instale VLC 64 bits')
+        os.environ['PYTHON_VLC_LIB_PATH']=str(Path(exe).with_name('libvlc.dll')); os.environ['VLC_PLUGIN_PATH']=str(Path(exe).with_name('plugins')); dll_dir=os.add_dll_directory(str(Path(exe).parent))
     dlna.ACTIONS['AVTransport'].update({'Pause':[('InstanceID','in','A_ARG_TYPE_InstanceID')],'Seek':[('InstanceID','in','A_ARG_TYPE_InstanceID'),('Unit','in','A_ARG_TYPE_SeekMode'),('Target','in','A_ARG_TYPE_SeekTarget')]})
     dlna.ACTIONS['RenderingControl']['SetVolume']=[('InstanceID','in','A_ARG_TYPE_InstanceID'),('Channel','in','A_ARG_TYPE_Channel'),('DesiredVolume','in','Volume')]
     server=http.server.ThreadingHTTPServer(('0.0.0.0',dlna.PORT),Handler)
@@ -1191,6 +1207,7 @@ def main():
         if not getattr(app,'closing',False):app.root.after(200,check_activation)
     app.root.after(200,check_activation)
     app.root.after(350,app.show_desktop)
+    if getattr(sys,'frozen',False):threading.Thread(target=update_loop,daemon=True).start()
     try: app.root.mainloop()
     finally: server.shutdown(); server.server_close(); kernel.CloseHandle(handle)
 if __name__=='__main__':

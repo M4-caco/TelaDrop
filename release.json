@@ -1,5 +1,5 @@
 {
   "name": "TelaDrop",
-  "version": "0.7.0-beta.2",
-  "android": {"version": "0.7.0-beta.2", "version_code": 701, "package": "app.teladrop"}
+  "version": "0.7.0-beta.4",
+  "android": {"version": "0.7.0-beta.4", "version_code": 702, "package": "app.teladrop"}
 }

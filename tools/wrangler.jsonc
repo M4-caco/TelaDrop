@@ -1,0 +1,6 @@
+// Deployed by Cloudflare Workers Builds from the "builds" branch: static update files only, no paid bindings.
+{
+  "name": "teladrop",
+  "compatibility_date": "2026-12-06",
+  "assets": { "directory": "./public", "not_found_handling": "none" }
+}

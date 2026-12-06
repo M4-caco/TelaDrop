@@ -34,6 +34,12 @@ public class MainActivity extends Activity {
  }
  public final class NativeBridge {
   @JavascriptInterface public void rememberTheme(String value){AppTheme.remember(MainActivity.this,value);}
+  @JavascriptInterface public long versionCode(){try{android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);return Build.VERSION.SDK_INT>=28?info.getLongVersionCode():info.versionCode;}catch(Exception e){return 0;}}
+  @JavascriptInterface public void openUrl(String url){
+   // Only the paired PC's own download link; the browser downloads it and Android offers to install.
+   if(connection==null||url==null||!url.startsWith(connection.base+"/download/android"))return;
+   main.post(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){toast("Não foi possível abrir o download.");}});
+  }
   @JavascriptInterface public String savedTheme(){return getSharedPreferences("ui",0).getString("theme",AppTheme.BRAND);}
 @JavascriptInterface public void returnToVideoApp(){main.post(MainActivity.this::returnToVideo);}@JavascriptInterface public void scanQr(){main.post(()->scan());}@JavascriptInterface public void floating(){main.post(MainActivity.this::floating);}@JavascriptInterface public void settings(){main.post(()->options());}@JavascriptInterface public void pipSettings(){main.post(MainActivity.this::pipSettings);}}
  private void toast(String text){main.post(()->{if(!isFinishing()&&!isDestroyed())Toast.makeText(this,text,Toast.LENGTH_LONG).show();});}

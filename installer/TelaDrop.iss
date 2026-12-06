@@ -29,8 +29,8 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-; Administrador só para instalar em Arquivos de Programas e liberar o firewall da rede local.
-PrivilegesRequired=admin
+; Por usuário (como o Precifica3D): atualizações automáticas sem pedir administrador.
+PrivilegesRequired=lowest
 CloseApplications=force
 CloseApplicationsFilter=TelaDrop.exe
 RestartApplications=no
@@ -45,20 +45,18 @@ SelectDirLabel3=O TelaDrop será instalado nesta pasta.
 SelectTasksLabel2=Escolha como o TelaDrop deve funcionar neste PC.
 ReadyLabel1=Tudo pronto para instalar o TelaDrop.
 FinishedHeadingLabel=O TelaDrop está pronto
-FinishedLabelNoIcons=Abra o TelaDrop, instale o app no celular pelo QR Code que aparece na tela e arraste seu primeiro vídeo.
-FinishedLabel=Abra o TelaDrop, instale o app no celular pelo QR Code que aparece na tela e arraste seu primeiro vídeo.
+FinishedLabelNoIcons=Abra o TelaDrop, instale o app no celular pelo QR Code que aparece na tela e arraste seu primeiro vídeo.%n%nSe o Windows perguntar sobre acesso à rede, clique em Permitir: é assim que o celular encontra o PC. Daqui para frente o TelaDrop se atualiza sozinho.
+FinishedLabel=Abra o TelaDrop, instale o app no celular pelo QR Code que aparece na tela e arraste seu primeiro vídeo.%n%nSe o Windows perguntar sobre acesso à rede, clique em Permitir: é assim que o celular encontra o PC. Daqui para frente o TelaDrop se atualiza sozinho.
 ClickFinish=Clique em Concluir para fechar o assistente.
 
 [CustomMessages]
 StepOf=Etapa %1 de 5
 StepNames=Boas-vindas|Local|Opções|Confirmar|Instalação
 WebView2=Instalando o componente de vídeo da Microsoft (WebView2)…
-Firewall=Liberando o TelaDrop na rede local…
 
 [Tasks]
 Name: "desktopicon"; Description: "Criar atalho na área de trabalho"; GroupDescription: "Atalhos:"
 Name: "startup"; Description: "Iniciar o TelaDrop junto com o Windows (recomendado: o celular encontra o PC na hora)"; GroupDescription: "Funcionamento:"
-Name: "firewall"; Description: "Permitir que o celular encontre este PC na rede Wi-Fi (recomendado)"; GroupDescription: "Funcionamento:"
 
 [Files]
 Source: "..\dist\TelaDrop\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -75,13 +73,12 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "{cm:WebView2}"; Flags: waituntilterminated; Check: NeedsWebView2
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""TelaDrop"""; Flags: runhidden; Tasks: firewall
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""TelaDrop"" dir=in action=allow program=""{app}\TelaDrop.exe"" enable=yes profile=private,domain"; StatusMsg: "{cm:Firewall}"; Flags: runhidden; Tasks: firewall
 Filename: "{app}\TelaDrop.exe"; Description: "Abrir o TelaDrop agora"; Flags: nowait postinstall skipifsilent
+; Atualização automática (silenciosa): reabre o app sozinho.
+Filename: "{app}\TelaDrop.exe"; Flags: nowait skipifnotsilent
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im TelaDrop.exe"; Flags: runhidden; RunOnceId: "StopApp"
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""TelaDrop"""; Flags: runhidden; RunOnceId: "Firewall"
 
 [Code]
 const
