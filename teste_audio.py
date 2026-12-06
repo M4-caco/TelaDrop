@@ -1,7 +1,7 @@
 """Teste de logica sem VLC/Windows. Execute: python teste_audio.py"""
 import os, tempfile, unittest
 _temp=tempfile.TemporaryDirectory(); os.environ['LOCALAPPDATA']=_temp.name
-from flowlink import App, cfg, DEFAULT_VOLUME
+from teladrop import App, cfg, DEFAULT_VOLUME
 class Player:
     def __init__(self,volume=20,mute=0,refuse_zero=False):
         self.volume=volume; self.mute=mute; self.refuse_zero=refuse_zero; self.events=[]

@@ -31,7 +31,7 @@ def play():
     stop(); player=subprocess.Popen([exe,'--no-one-instance','--no-video-title-show','--fullscreen','--play-and-exit','--',u]); state['transport']='PLAYING'
 def descriptor():
     services=''.join(f'<service><serviceType>urn:schemas-upnp-org:service:{s}:1</serviceType><serviceId>urn:upnp-org:serviceId:{s}</serviceId><SCPDURL>/{s}/scpd.xml</SCPDURL><controlURL>/{s}/control</controlURL><eventSubURL>/{s}/event</eventSubURL></service>' for s in SERVICES)
-    return f'<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><specVersion><major>1</major><minor>0</minor></specVersion><device><deviceType>{TYPES[2]}</deviceType><friendlyName>MultiClean</friendlyName><manufacturer>MultiClean</manufacturer><modelName>MultiClean Receiver</modelName><UDN>{UID}</UDN><serviceList>{services}</serviceList></device></root>'
+    return f'<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><specVersion><major>1</major><minor>0</minor></specVersion><device><deviceType>{TYPES[2]}</deviceType><friendlyName>TelaDrop</friendlyName><manufacturer>TelaDrop</manufacturer><modelName>TelaDrop Receiver</modelName><UDN>{UID}</UDN><serviceList>{services}</serviceList></device></root>'
 def scpd(s):
     actions=ACTIONS[s]; variables={v for args in actions.values() for _,_,v in args}
     a=''.join(f'<action><name>{name}</name><argumentList>'+''.join(f'<argument><name>{n}</name><direction>{d}</direction><relatedStateVariable>{v}</relatedStateVariable></argument>' for n,d,v in args)+'</argumentList></action>' for name,args in actions.items())
@@ -42,7 +42,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         data=body.encode(); self.send_response(code); self.send_header('Content-Type',kind); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
     def do_GET(self):
         if self.path=='/description.xml': self.reply(200,descriptor())
-        elif self.path=='/': self.reply(200,'FlowLink ativo','text/plain')
+        elif self.path=='/': self.reply(200,'TelaDrop ativo','text/plain')
         elif self.path.split('/')[1] in SERVICES and self.path.endswith('/scpd.xml'): self.reply(200,scpd(self.path.split('/')[1]))
         else: self.reply(404,'')
     def do_POST(self):
@@ -72,11 +72,11 @@ def discover():
         for t in TYPES:
             if headers.get('st') not in (t,'ssdp:all'): continue
             usn=UID if t==UID else UID+'::'+t
-            response=f'HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nEXT:\r\nLOCATION: http://{ip_for(addr[0])}:{PORT}/description.xml\r\nSERVER: Windows UPnP/1.0 FlowLink/0.1\r\nST: {t}\r\nUSN: {usn}\r\n\r\n'; sock.sendto(response.encode(),addr)
+            response=f'HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nEXT:\r\nLOCATION: http://{ip_for(addr[0])}:{PORT}/description.xml\r\nSERVER: Windows UPnP/1.0 TelaDrop/0.1\r\nST: {t}\r\nUSN: {usn}\r\n\r\n'; sock.sendto(response.encode(),addr)
 if __name__=='__main__':
     if not vlc_path(): print('VLC nao encontrado. Instale VLC antes de testar.'); sys.exit(1)
     server=http.server.ThreadingHTTPServer(('0.0.0.0',PORT),Handler)
-    threading.Thread(target=discover,daemon=True).start(); print(f'FlowLink ativo: http://{ip_for()}:{PORT} | Ctrl+C encerra',flush=True)
+    threading.Thread(target=discover,daemon=True).start(); print(f'TelaDrop ativo: http://{ip_for()}:{PORT} | Ctrl+C encerra',flush=True)
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally: stop(); server.server_close()

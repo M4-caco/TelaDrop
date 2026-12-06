@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import Mock,patch
 from desktop_controls import Hover
-from flowlink import App,SourceError
+from teladrop import App,SourceError
 class LocalControls(TestCase):
     def test_hover_reentry_and_hide(self):
         hover=Hover()
@@ -10,7 +10,7 @@ class LocalControls(TestCase):
         self.assertTrue(hover.visible((1,2),True,True,4))
         self.assertFalse(hover.visible((1,2),False,False,5))
         self.assertTrue(hover.visible((1,2),True,False,6))
-    @patch('flowlink.target_rect')
+    @patch('teladrop.target_rect')
     def test_dlna_route_is_one_shot_and_peer_specific(self,_):
         app=App.__new__(App);app.ms=[];app.occupants=Mock(return_value=[])
         cmd=dict(action='youcine_destination',ticket='a'*36,monitor='v',area='1')
@@ -22,7 +22,7 @@ class LocalControls(TestCase):
         self.assertIsNone(session['route'])
         app.occupants.return_value=['taken']
         with self.assertRaises(SourceError):app.route_youcine(cmd,'phone')
-    @patch('flowlink.target_rect')
+    @patch('teladrop.target_rect')
     def test_automatic_receiver_plays_in_the_dropped_region(self,_):
         app=App.__new__(App);app.ms=[];app.players={}
         app.slots={1:{'pid':None,'uri':''}}

@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import java.net.URI;
 import java.net.URLDecoder;
 final class PairingUrl {

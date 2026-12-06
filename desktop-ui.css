@@ -2,7 +2,7 @@
 body.desktop{background:radial-gradient(ellipse at 75% -20%,rgba(var(--rgb),.21),transparent 48%),radial-gradient(ellipse at 38% 70%,rgba(var(--rgb),.08),transparent 52%),#0d0c17;min-height:100vh;overflow-x:hidden}
 body.desktop .shell{max-width:none;width:100%;padding:0;margin:0;min-height:100vh}
 body.desktop .topbar{height:65px;margin:0;padding:0 25px;border-bottom:1px solid #ffffff0d;background:linear-gradient(110deg,#ffffff06,rgba(var(--rgb),.08));display:flex;align-items:center;justify-content:space-between}
-body.desktop .brand{font-size:24px;font-weight:500;gap:13px;letter-spacing:-.4px}body.desktop .brand svg{width:34px;height:34px;border:0;padding:0;background:none;box-shadow:none;border-radius:0}body.desktop .brand svg *{stroke:var(--accent)}
+body.desktop .brand{font-size:24px;font-weight:500;gap:13px;letter-spacing:-.4px}body.desktop .brand svg{width:34px;height:34px;border:0;padding:0;background:none;box-shadow:none;border-radius:0}
 body.desktop .top-actions{display:flex;align-items:center}body.desktop #device-state{font-size:12px;opacity:.65}
 #desktop-rail{position:absolute;left:0;top:65px;bottom:0;width:78px;min-height:475px;padding-top:130px;background:#ffffff03;border-right:1px solid #ffffff08;display:flex;flex-direction:column;gap:22px;align-items:center}
 body.desktop #desktop-rail button{width:48px;height:48px;border:0;background:transparent;border-radius:12px;box-shadow:none;color:#efebf8}body.desktop #desktop-rail button:hover{background:rgba(var(--rgb),.15)}body.desktop #desktop-rail svg{width:29px;height:29px}

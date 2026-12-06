@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import android.content.*;
 import android.media.*;
 import android.media.session.*;
@@ -14,13 +14,13 @@ final class MediaMonitor {
   public void run(){
    if(!listening)return;
    try{choose(manager.getActiveSessions(component));}
-   catch(SecurityException denied){stop();sink.unavailable("Ative a detecção de mídia no MultiClean.");return;}
+   catch(SecurityException denied){stop();sink.unavailable("Ative a detecção de mídia no TelaDrop.");return;}
    handler.postDelayed(this,1500);
   }
  };
  private final MediaSessionManager.OnActiveSessionsChangedListener changed=this::setControllers;
  MediaMonitor(Context c,Sink s){context=c;sink=s;manager=(MediaSessionManager)c.getSystemService(Context.MEDIA_SESSION_SERVICE);}
- void start(){stop();try{component=new ComponentName(context,MediaAccessService.class);manager.addOnActiveSessionsChangedListener(changed,component,handler);listening=true;setControllers(manager.getActiveSessions(component));handler.postDelayed(poll,1500);}catch(SecurityException e){sink.unavailable("Ative Detectar midia nas opcoes do MultiClean.");}}
+ void start(){stop();try{component=new ComponentName(context,MediaAccessService.class);manager.addOnActiveSessionsChangedListener(changed,component,handler);listening=true;setControllers(manager.getActiveSessions(component));handler.postDelayed(poll,1500);}catch(SecurityException e){sink.unavailable("Ative Detectar midia nas opcoes do TelaDrop.");}}
  void stop(){handler.removeCallbacks(poll);if(listening){try{manager.removeOnActiveSessionsChangedListener(changed);}catch(Exception ignored){}listening=false;}for(Map.Entry<MediaController,MediaController.Callback> e:controllers.entrySet())e.getKey().unregisterCallback(e.getValue());controllers.clear();}
  private void setControllers(List<MediaController> list){for(Map.Entry<MediaController,MediaController.Callback> e:controllers.entrySet())e.getKey().unregisterCallback(e.getValue());controllers.clear();if(list!=null)for(MediaController c:list){MediaController.Callback cb=new MediaController.Callback(){@Override public void onMetadataChanged(MediaMetadata m){choose();}@Override public void onPlaybackStateChanged(PlaybackState s){choose();}@Override public void onSessionDestroyed(){choose();}};controllers.put(c,cb);c.registerCallback(cb,handler);}choose();}
  void lookupFailed(String source){for(TrackSource tracker:sources.values())tracker.lookupFailed(source);}
@@ -63,11 +63,11 @@ final class MediaMonitor {
    }
    boolean isTwitch=MediaLink.twitch(c.getPackageName()),isYoucine=MediaLink.youcine(c.getPackageName());
    if(link==null&&(isTwitch||isYoucine))link=additionalSource(c,d,m);
-   if(playback==1){if(sink.keepPaused(link,c.getPackageName()))return;continue;}if(link==null&&isYoucine){youcineReason="YouCine detectado. A sessão não publicou o endereço do vídeo.";continue;}if(link==null){sink.unavailable(isTwitch?"Aguardando o canal ou endereço da Twitch.":isYoucine?"O YouCine não publicou o endereço deste vídeo. Use Transmitir → MultiClean.":"Aguardando o endereço do vídeo ou o título e canal do YouTube.");return;}sink.detected(link,title==null?"Video detectado":title,c.getPackageName());return;}String[] notice=MediaAccessService.youcineNotification();
+   if(playback==1){if(sink.keepPaused(link,c.getPackageName()))return;continue;}if(link==null&&isYoucine){youcineReason="YouCine detectado. A sessão não publicou o endereço do vídeo.";continue;}if(link==null){sink.unavailable(isTwitch?"Aguardando o canal ou endereço da Twitch.":isYoucine?"O YouCine não publicou o endereço deste vídeo. Use Transmitir → TelaDrop.":"Aguardando o endereço do vídeo ou o título e canal do YouTube.");return;}sink.detected(link,title==null?"Video detectado":title,c.getPackageName());return;}String[] notice=MediaAccessService.youcineNotification();
   if(!inactiveYoucine&&notice[1]!=null){sink.detected(notice[1],"YouCine",notice[0]);return;}
   if(youcineReason!=null){sink.unavailable(youcineReason);return;}
   if(notice[0]!=null){sink.unavailable("Notificação de mídia do YouCine encontrada sem endereço reproduzível.");return;}
-  sink.unavailable(ordered.isEmpty()?"Nenhuma sessão de mídia visível ao MultiClean.":"Nenhuma sessão ativa com vídeo identificável.");
+  sink.unavailable(ordered.isEmpty()?"Nenhuma sessão de mídia visível ao TelaDrop.":"Nenhuma sessão ativa com vídeo identificável.");
  }
  private static String playbackAddress(MediaDescription item,Bundle extra,boolean twitch){
   if(item!=null){

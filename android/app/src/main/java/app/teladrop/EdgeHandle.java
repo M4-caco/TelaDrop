@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 
 import android.animation.ValueAnimator;
 import android.content.Context;

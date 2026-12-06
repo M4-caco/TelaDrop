@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import java.net.URI;
 /** Only explicit media URIs/IDs; titles and artwork are never used as video IDs. */
 final class MediaLink {

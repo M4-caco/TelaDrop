@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 48" role="img" aria-label="TelaDrop">
+  <g transform="translate(0 0) scale(2)" fill="none" stroke="#FF5C4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/>
+    <path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="#FF5C4D" stroke="none"/>
+    <path d="M9.5 22h5"/>
+  </g>
+  <text x="58" y="35" font-family="'Segoe UI Variable Display','Segoe UI',Inter,system-ui,sans-serif" font-size="32" letter-spacing="-1" fill="currentColor"><tspan font-weight="400">Tela</tspan><tspan font-weight="700">Drop</tspan></text>
+</svg>

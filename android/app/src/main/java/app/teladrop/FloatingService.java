@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import android.app.*;
 import android.os.*;
 import android.content.*;
@@ -122,7 +122,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
  @Override public void onCreate(){super.onCreate();if(!Settings.canDrawOverlays(this)){stopSelf();return;}active=this;getSharedPreferences("ui",0).registerOnSharedPreferenceChangeListener(themeListener);
   NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("floating","Controle flutuante",NotificationManager.IMPORTANCE_LOW));
   Intent open=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);PendingIntent content=PendingIntent.getActivity(this,1,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,FloatingService.class).setAction("STOP"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-  Notification n=new Notification.Builder(this,"floating").setSmallIcon(R.drawable.ic_notification).setContentTitle("MultiClean — celular para PC").setContentText("Segure a bolha para escolher a tela do PC.").setContentIntent(content).setOngoing(true).addAction(new Notification.Action.Builder(null,"Ocultar botao",stop).build()).build();
+  Notification n=new Notification.Builder(this,"floating").setSmallIcon(R.drawable.ic_notification).setContentTitle("TelaDrop — celular para PC").setContentText("Segure a bolha para escolher a tela do PC.").setContentIntent(content).setOngoing(true).addAction(new Notification.Action.Builder(null,"Ocultar botao",stop).build()).build();
   if(Build.VERSION.SDK_INT>=34)startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);else startForeground(1,n);
   manager=(WindowManager)getSystemService(WINDOW_SERVICE);params=new WindowManager.LayoutParams(dp(57),dp(64),WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);params.gravity=Gravity.TOP|Gravity.LEFT;params.x=0;params.y=160;
   bubble=new EdgeHandle(this);paintBubble();
@@ -193,7 +193,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
  private void paintBubble(){if(bubble==null)return;int stage=currentStage();
   bubble.stage(token==null?stage:EdgeHandle.IDLE);
   if(holding&&map!=null&&stage==EdgeHandle.READY&&token==null){map.hold(true);liftToken(touchRawX,touchRawY);}
-  bubble.setContentDescription("MultiClean. "+status+". Segure para escolher o destino. Toque duas vezes para abrir o app.");
+  bubble.setContentDescription("TelaDrop. "+status+". Segure para escolher o destino. Toque duas vezes para abrir o app.");
   if(map!=null)map.text(title,status);}
  private void showMap(){if(map!=null)return;map=new TransferMap(this);map.text(title,status);if(pcState!=null)map.setState(pcState);map.setListener(new TransferMap.Listener(){public void onPreview(TransferMap.Target t){preview(t);dragging=t!=null;main.removeCallbacks(previewHeartbeat);if(dragging)main.postDelayed(previewHeartbeat,1000);}public void onDrop(TransferMap.Target t){if(preparing){toast("Preparando o vídeo. Aguarde o ✓.");return;}hideMap();queuePreview(null);drop(t);}public void onClose(){hideMap();queuePreview(null);}public void onCancel(){hideMap();queuePreview(null);}});android.util.DisplayMetrics screen=getResources().getDisplayMetrics();
   int gap=Math.round(8*screen.density);

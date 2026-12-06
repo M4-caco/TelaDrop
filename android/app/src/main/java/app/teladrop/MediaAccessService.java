@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 
 import android.app.Notification;
 import android.media.session.MediaSession;

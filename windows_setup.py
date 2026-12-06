@@ -2,10 +2,12 @@
 import os,sys,subprocess,shutil,secrets,json
 from pathlib import Path
 from datetime import datetime
-APP_NAME='MultiClean'
+APP_NAME='TelaDrop'
+# Startup entries written by the app under its earlier names.
+LEGACY_NAMES=('MultiClean','FlowLink')
 
 def startup_command(script=None,executable=None):
-    script=Path(script or Path(__file__).with_name('flowlink.py')).resolve()
+    script=Path(script or Path(__file__).with_name('teladrop.py')).resolve()
     exe=Path(executable or sys.executable)
     candidate=exe.with_name('pythonw.exe')
     if candidate.exists():exe=candidate
@@ -17,13 +19,13 @@ def set_startup(enabled,script=None,executable=None):
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Run') as key:
         if enabled:
             winreg.SetValueEx(key,APP_NAME,0,winreg.REG_SZ,startup_command(script,executable))
-            try:winreg.DeleteValue(key,'FlowLink')
-            except FileNotFoundError:pass
+            for name in LEGACY_NAMES:
+                try:winreg.DeleteValue(key,name)
+                except FileNotFoundError:pass
         else:
-            try:winreg.DeleteValue(key,APP_NAME)
-            except FileNotFoundError:pass
-            try:winreg.DeleteValue(key,'FlowLink')
-            except FileNotFoundError:pass
+            for name in (APP_NAME,*LEGACY_NAMES):
+                try:winreg.DeleteValue(key,name)
+                except FileNotFoundError:pass
 
 def startup_enabled():
     if sys.platform!='win32':return False
@@ -35,8 +37,8 @@ def startup_enabled():
 
 def install():
     if sys.platform!='win32':raise RuntimeError('Instalador destinado ao Windows.')
-    base=Path(os.environ['LOCALAPPDATA'])/'FlowLink';versions=base/'versions';versions.mkdir(parents=True,exist_ok=True)
-    from flowlink import VERSION
+    from teladrop import VERSION,BASE as base
+    versions=base/'versions';versions.mkdir(parents=True,exist_ok=True)
     target=versions/(VERSION+'-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+secrets.token_hex(2));target.mkdir()
     source=Path(__file__).parent
     allowed={'.py','.html','.css','.js','.txt','.bat','.mp4','.md','.ps1'}
@@ -47,16 +49,16 @@ def install():
     subprocess.run([sys.executable,'-m','venv',str(target/'.venv')],check=True)
     python=target/'.venv'/'Scripts'/'python.exe'
     subprocess.run([str(python),'-m','pip','install','-r',str(target/'requirements.txt')],check=True)
-    command=startup_command(target/'flowlink.py',python)
-    programs=Path(os.environ['APPDATA'])/'Microsoft'/'Windows'/'Start Menu'/'Programs'/'MultiClean';programs.mkdir(parents=True,exist_ok=True)
+    command=startup_command(target/'teladrop.py',python)
+    programs=Path(os.environ['APPDATA'])/'Microsoft'/'Windows'/'Start Menu'/'Programs'/'TelaDrop';programs.mkdir(parents=True,exist_ok=True)
     # A PowerShell literal is escaped before constructing the shortcut command.
     def literal(s):return "'"+str(s).replace("'","''")+"'"
-    code="$s=(New-Object -ComObject WScript.Shell).CreateShortcut("+literal(programs/'MultiClean.lnk')+");$s.TargetPath="+literal(python.with_name('pythonw.exe'))+";$s.Arguments="+literal(subprocess.list2cmdline([str(target/'flowlink.py')]))+";$s.WorkingDirectory="+literal(target)+";$s.Save()"
+    code="$s=(New-Object -ComObject WScript.Shell).CreateShortcut("+literal(programs/'TelaDrop.lnk')+");$s.TargetPath="+literal(python.with_name('pythonw.exe'))+";$s.Arguments="+literal(subprocess.list2cmdline([str(target/'teladrop.py')]))+";$s.WorkingDirectory="+literal(target)+";$s.Save()"
     subprocess.run(['powershell','-NoProfile','-NonInteractive','-Command',code],check=True)
     receipt={'version':VERSION,'path':str(target),'python':str(python)}
     (base/'installation.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
-    print('Instalado no seu usuario. Abra MultiClean pelo menu Iniciar. Versoes anteriores e configuracoes foram preservadas.')
-    print('Para iniciar com o Windows, ative a opcao nas preferencias do MultiClean instalado.')
+    print('Instalado no seu usuario. Abra TelaDrop pelo menu Iniciar. Versoes anteriores e configuracoes foram preservadas.')
+    print('Para iniciar com o Windows, ative a opcao nas preferencias do TelaDrop instalado.')
     return target
 
 if __name__=='__main__':
@@ -69,13 +71,14 @@ if __name__=='__main__':
         print('Nao foi possivel concluir. A versao anterior permanece disponivel. Execute novamente com Python 64 bits e internet.');sys.exit(1)
 
 def migrate_legacy_startup():
-    """Keep the user's existing startup choice when FlowLink becomes MultiClean."""
+    """Keep the user's startup choice from the FlowLink/MultiClean versions."""
     if sys.platform!='win32':return False
     import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Run') as key:
-            command=winreg.QueryValueEx(key,'FlowLink')[0]
-        if isinstance(command,str) and 'flowlink.py' in command.lower():
-            set_startup(True);return True
-    except OSError:pass
+    for name in LEGACY_NAMES:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Run') as key:
+                command=winreg.QueryValueEx(key,name)[0]
+            if isinstance(command,str) and 'flowlink.py' in command.lower():
+                set_startup(True);return True
+        except OSError:pass
     return False

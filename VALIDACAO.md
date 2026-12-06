@@ -1,9 +1,9 @@
-# MultiClean 0.6.0-beta.32 (PC)
+# TelaDrop 0.6.0-beta.32 (PC)
 
-Base recuperada: beta 31. APK mantido byte a byte na beta 31, que já inclui tentativa de abrir MultiClean sem PiP após envio confirmado. Não foi recompilado nesta execução.
+Base recuperada: beta 31. APK mantido byte a byte na beta 31, que já inclui tentativa de abrir TelaDrop sem PiP após envio confirmado. Não foi recompilado nesta execução.
 
 ## Alterações
-- Lista do desktop agora recebe o último link detectado pela bolha, mesmo antes de abrir o player. Cache local de 90 segundos permite trocar a janela ativa para o MultiClean; não confirma que o vídeo esteja reproduzindo. O link só é retornado para requisições locais autenticadas, com parâmetro desktop.
+- Lista do desktop agora recebe o último link detectado pela bolha, mesmo antes de abrir o player. Cache local de 90 segundos permite trocar a janela ativa para o TelaDrop; não confirma que o vídeo esteja reproduzindo. O link só é retornado para requisições locais autenticadas, com parâmetro desktop.
 - Monitores lado a lado têm bases alinhadas, escala uniforme e proporções baseadas nas diagonais do perfil. Disposição empilhada ou livre preservada.
 - Controles web não ficam visíveis indefinidamente por foco no iframe. Ocultação após 2,5 s de inatividade, exceto edição ou interação sobre a barra. Botão de fechar centralizado.
 - Clique nas áreas acessíveis da superfície esquerda/direita: salto de 10 s; centro: pausa/play. Não há interceptação de eventos dentro de iframe externo.

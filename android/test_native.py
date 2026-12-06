@@ -5,6 +5,6 @@ import qrcode
 ap=argparse.ArgumentParser();ap.add_argument('--ecj',required=True);a=ap.parse_args();root=Path(__file__).resolve().parent;jar=root/'libs/zxing-core-3.5.3.jar'
 with tempfile.TemporaryDirectory() as tmp:
     tmp=Path(tmp);image=tmp/'pairing.png';qrcode.make('http://192.168.1.10:8765/control-ui?token=abcdefghijklmnopqrstuvwxyz_12345',box_size=6,border=4).save(image)
-    source=root/'app/src/main/java/app/flowlink/companion'
+    source=root/'app/src/main/java/app/teladrop'
     subprocess.run(['java','-jar',a.ecj,'-source','1.8','-target','1.8','-proc:none','-classpath',str(jar),'-d',str(tmp),str(source/'TrackSource.java'),str(source/'MediaLink.java'),str(source/'PairingUrl.java'),str(source/'OverlayGeometry.java'),str(source/'HandoffPolicy.java'),str(root/'tests/NativeLogicTest.java')],check=True)
-    subprocess.run(['java','-cp',os.pathsep.join([str(tmp),str(jar)]),'app.flowlink.companion.NativeLogicTest',str(image)],check=True)
+    subprocess.run(['java','-cp',os.pathsep.join([str(tmp),str(jar)]),'app.teladrop.NativeLogicTest',str(image)],check=True)

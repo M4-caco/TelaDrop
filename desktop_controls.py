@@ -70,7 +70,7 @@ class VlcControls:
         self.rate.configure(menu=rate_menu)
         self.close = self.button(win, '×', lambda: self.act('close'), pack=False)
         self.close.configure(font=('Segoe UI', 20), padx=7, pady=0)
-        self.brand = tk.Label(win, text='▶  MultiClean', bg=self.bg, fg=self.ink, font=('Segoe UI', 11))
+        self.brand = tk.Label(win, text='TelaDrop', bg=self.bg, fg=self.ink, font=('Segoe UI', 11))
         self.popup = tk.Frame(win, bg=self.bg, padx=8, pady=8, highlightthickness=1, highlightbackground=self.face)
         self.percent = tk.Label(self.popup, text='20%', fg='white', bg=self.bg)
         self.percent.pack()
@@ -212,5 +212,5 @@ class VlcControls:
         self.win.after(120, self.update)
 
 
-def vlc_bar(win, state, command, theme=lambda:'#22cc88'):
+def vlc_bar(win, state, command, theme=lambda:'#FF5C4D'):
     return VlcControls(win, state, command, theme)

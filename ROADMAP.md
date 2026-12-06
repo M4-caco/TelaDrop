@@ -1,4 +1,4 @@
-# MultiClean — direção atual
+# TelaDrop — direção atual
 
 - DLNA/YouCine: preservar o receptor único, tomada automática e múltiplos players.
 - YouTube: fonte independente com player oficial, ID verificável e compartilhamento explícito quando a detecção não for possível.

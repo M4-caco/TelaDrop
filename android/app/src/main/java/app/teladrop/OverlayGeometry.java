@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 
 /** The drawn close glyph and its touch target always share one center. */
 final class OverlayGeometry {

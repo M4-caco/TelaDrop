@@ -1,6 +1,6 @@
 """Browser integration checks; Windows devices and WebView2 need a Windows run.
 Install playwright and its Chromium browser, then run python test_browser.py.
-MULTICLEAN_CHROMIUM can point to an existing compatible browser executable.
+TELADROP_CHROMIUM can point to an existing compatible browser executable.
 """
 import json
 import os
@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import Mock
 from playwright.sync_api import sync_playwright
 from player_state import seek_player
-import flowlink as f
+import teladrop as f
 from jobs import Jobs
 from prepared import Prepared
 from teste_audio import Player
@@ -56,7 +56,7 @@ class Browser(unittest.TestCase):
     def setUpClass(cls):
         cls.pw=sync_playwright().start()
         options=dict(headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required'])
-        if os.environ.get('MULTICLEAN_CHROMIUM'):options['executable_path']=os.environ['MULTICLEAN_CHROMIUM']
+        if os.environ.get('TELADROP_CHROMIUM'):options['executable_path']=os.environ['TELADROP_CHROMIUM']
         cls.browser=cls.pw.chromium.launch(**options)
     @classmethod
     def tearDownClass(cls):
@@ -67,7 +67,7 @@ class Browser(unittest.TestCase):
         a.call=lambda fn:fn();a.jobs=Jobs();a.prepared=Prepared();a.web_tickets={};a.slots={1:dict(uri='',pid=None)};a.default=None;a.main_area=None;a.last=None;a.selected=None;a.notice=None;a.osd_pid=None
         a.vlc=Mock();a.hide_preview=Mock();a.show_preview=Mock();a.show_audio_osd=Mock();a.hide_audio_osd=Mock();a.geometry=Mock()
         a.presentation=False;a.desktop_process=Mock();a.desktop_process.is_alive.return_value=True;a.desktop_focus=Mock();a.desktop_watch=Mock()
-        self.ip_patch=__import__('unittest.mock',fromlist=['patch']).patch('flowlink.dlna.ip_for',return_value='192.168.1.10');self.ip_patch.start()
+        self.ip_patch=__import__('unittest.mock',fromlist=['patch']).patch('teladrop.dlna.ip_for',return_value='192.168.1.10');self.ip_patch.start()
         self.config=json.loads(json.dumps(f.cfg));f.cfg.update(screens={},display_profile={},exclusive=True,preview_color='#a879ff')
         self.server=f.http.server.ThreadingHTTPServer(('127.0.0.1',0),f.Handler);self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
         self.base='http://localhost:'+str(self.server.server_port)
@@ -100,9 +100,9 @@ class Browser(unittest.TestCase):
             state=self.a.player_controls_state(p)
             return {'queued':True,'ui_state':state}
         self.page.expose_function('testBridge',bridge)
-        self.page.add_init_script("window.pywebview={api:{command:(action,value)=>window.testBridge({action,value}).then(r=>{if(r.ui_state)flowlinkCommand('ui_state',r.ui_state);return r})}}")
+        self.page.add_init_script("window.pywebview={api:{command:(action,value)=>window.testBridge({action,value}).then(r=>{if(r.ui_state)teladropCommand('ui_state',r.ui_state);return r})}}")
         self.page.goto(self.base+'/web-player?t=test')
-        self.page.wait_for_function('flowlinkState.ready')
+        self.page.wait_for_function('teladropState.ready')
     def test_responsive_menu_keeps_right_column_and_compact_centered_button(self):
         self.add();self.desktop()
         for width,height in [(1672,941),(1040,720),(740,540),(2560,1440)]:
@@ -122,11 +122,11 @@ class Browser(unittest.TestCase):
         self.assertEqual(len(self.a.players),0)
         bases=self.page.evaluate('boxes.map(b=>b.y+b.h)')
         self.assertLess(max(bases)-min(bases),.01)
-        remote=self.context.request.get(self.base+'/api/state',headers={'X-FlowLink-Token':f.cfg['token']}).json()
+        remote=self.context.request.get(self.base+'/api/state',headers={'X-TelaDrop-Token':f.cfg['token']}).json()
         self.assertNotIn('detected_video',remote)
     def test_player_controls_hide_after_click_and_surface_gestures(self):
         p=self.add();self.web()
-        self.page.wait_for_function('flowlinkState.duration>0')
+        self.page.wait_for_function('teladropState.duration>0')
         self.page.mouse.click(1400,380)
         self.page.wait_for_function("document.querySelector('#jump-feedback span').textContent==='+10 s'")
         self.assertEqual(p['mp'].targets[-1],60000)
@@ -153,7 +153,7 @@ class Browser(unittest.TestCase):
     def test_drag_from_captured_list_moves_existing_player_to_empty_cell(self):
         p=self.add();self.desktop()
         target=self.page.evaluate("(()=>{const b=boxes.find(b=>b.m.id==='v'),s=document.querySelector('#map'),pt=s.createSVGPoint();pt.x=b.x+b.w*.5;pt.y=b.y+b.h*.25;const p=pt.matrixTransform(s.getScreenCTM());return {x:p.x,y:p.y}})()")
-        data=self.page.evaluate_handle("(()=>{const d=new DataTransfer();d.setData('application/x-multiclean-player','v1');return d})()")
+        data=self.page.evaluate_handle("(()=>{const d=new DataTransfer();d.setData('application/x-teladrop-player','v1');return d})()")
         self.page.dispatch_event('#map','drop',dict(dataTransfer=data,clientX=target['x'],clientY=target['y']))
         self.page.wait_for_function("state.players[0].monitor==='v'")
         self.assertEqual(p['area'],'0')
@@ -175,20 +175,20 @@ class Browser(unittest.TestCase):
         p=self.add();p.update(backend='web',platform='twitch');p['mp'].status={'is_live':True,'qualities':[dict(id='auto',label='Automática'),dict(id='720p60',label='720p60')],'quality':'auto'}
         p['mp'].send=Mock()
         self.web('twitch',True)
-        self.page.evaluate('flowlinkCommand("ui_state",{is_live:true,seekable:false,qualities:[{id:"auto",label:"Automática"},{id:"720p60",label:"720p60"}],quality:"auto"})')
+        self.page.evaluate('teladropCommand("ui_state",{is_live:true,seekable:false,qualities:[{id:"auto",label:"Automática"},{id:"720p60",label:"720p60"}],quality:"auto"})')
         self.page.wait_for_function("!document.querySelector('#live').hidden")
         self.assertTrue(self.page.locator('#jump-forward').is_disabled())
         self.page.select_option('#quality','720p60')
         p['mp'].send.assert_called_with('quality','720p60')
         self.page.evaluate("testTwitch.events.offline()")
-        self.page.evaluate('flowlinkCommand("ui_state",{is_live:false,seekable:false})')
+        self.page.evaluate('teladropCommand("ui_state",{is_live:false,seekable:false})')
         self.assertTrue(self.page.locator('#live').is_hidden())
     def test_unknown_duration_during_loading_does_not_show_live(self):
         self.a.web_tickets['test']={'platform':'youtube','media_id':'M7lc1UVf-VE'}
         self.page.route('https://www.youtube.com/iframe_api',lambda r:r.abort())
         self.page.goto(self.base+'/web-player?t=test')
         self.assertTrue(self.page.locator('#live').is_hidden())
-        self.assertFalse(self.page.evaluate('flowlinkState.is_live'))
+        self.assertFalse(self.page.evaluate('teladropState.is_live'))
 
 
 if __name__=='__main__':unittest.main()

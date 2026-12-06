@@ -4,7 +4,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-import flowlink as f
+import teladrop as f
 from desktop_keys import DesktopKeys
 from player_state import seek_player, is_live, controls_state
 from web_backend import WebPlayer

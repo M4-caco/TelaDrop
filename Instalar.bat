@@ -4,7 +4,7 @@ cd /d "%~dp0"
 call "%~dp0Ambiente.bat"
 if errorlevel 1 goto falha
 if not exist "%~dp0.venv\Scripts\python.exe" (
- "%MULTICLEAN_PYTHON%" -m venv "%~dp0.venv"
+ "%TELADROP_PYTHON%" -m venv "%~dp0.venv"
  if errorlevel 1 goto falha
 )
 "%~dp0.venv\Scripts\python.exe" -m pip install -r "%~dp0requirements.txt"

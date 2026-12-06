@@ -2,7 +2,7 @@ import os,tempfile,threading,unittest,json,urllib.request,urllib.error
 from pathlib import Path
 from unittest.mock import Mock,patch
 _tmp=tempfile.TemporaryDirectory();os.environ['LOCALAPPDATA']=_tmp.name
-import flowlink as f
+import teladrop as f
 from jobs import Jobs
 
 class HTTP(unittest.TestCase):
@@ -13,21 +13,21 @@ class HTTP(unittest.TestCase):
         self.server=f.http.server.ThreadingHTTPServer(('127.0.0.1',0),f.Handler);self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start();self.base='http://127.0.0.1:'+str(self.server.server_port)
     def tearDown(self):self.server.shutdown();self.server.server_close();self.thread.join();self.a.jobs.close()
     def request(self,path,data=None,token=True,headers=None):
-        h={'X-FlowLink-Token':f.cfg['token']} if token else {};h.update(headers or {})
+        h={'X-TelaDrop-Token':f.cfg['token']} if token else {};h.update(headers or {})
         return urllib.request.urlopen(urllib.request.Request(self.base+path,data=data,headers=h),timeout=5)
     def test_auth(self):
         for path,data in [('/control-ui',None),('/api/state',None),('/api/command',b'{}'),('/api/upload',b'x')]:
             with self.assertRaises(urllib.error.HTTPError) as c:self.request(path,data,token=False)
             self.assertEqual(c.exception.code,403)
     def test_control_headers_and_token_not_in_html(self):
-        r=self.request('/control-ui');page=r.read().decode();self.assertIn('MultiClean',page);self.assertNotIn('id="media-url"',page);self.assertNotIn('id="media-file"',page);self.assertEqual(r.headers['Cache-Control'],'no-store');self.assertEqual(r.headers['Referrer-Policy'],'strict-origin');self.assertNotIn(f.cfg['token'],page)
+        r=self.request('/control-ui');page=r.read().decode();self.assertIn('TelaDrop',page);self.assertNotIn('id="media-url"',page);self.assertNotIn('id="media-file"',page);self.assertEqual(r.headers['Cache-Control'],'no-store');self.assertEqual(r.headers['Referrer-Policy'],'strict-origin');self.assertNotIn(f.cfg['token'],page)
     def test_bad_command(self):
         for body in (b'null',b'[]',b'{}',b'{'):
             with self.assertRaises(urllib.error.HTTPError) as c:self.request('/api/command',body)
             self.assertEqual(c.exception.code,400)
     def test_open_async(self):
         self.a.call=lambda fn:fn()
-        with patch('flowlink.resolve_isolated',return_value={'backend':'web'}):
+        with patch('teladrop.resolve_isolated',return_value={'backend':'web'}):
             r=self.request('/api/command',json.dumps({'action':'open','uri':'https://youtu.be/M7lc1UVf-VE'}).encode());self.assertEqual(r.status,202);self.assertIn('job_id',json.load(r))
     def test_invalid_open(self):
         with self.assertRaises(urllib.error.HTTPError):self.request('/api/command',b'{"action":"open","uri":"file:///secret"}')
@@ -53,7 +53,7 @@ class HTTP(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as c:self.request('/api/command',b'{}',token=False,headers={'Cookie':cookie})
         self.assertEqual(c.exception.code,403)
     def test_non_ascii_token_is_rejected(self):
-        with self.assertRaises(urllib.error.HTTPError) as c:self.request('/api/state',token=False,headers={'X-FlowLink-Token':'\xe9'})
+        with self.assertRaises(urllib.error.HTTPError) as c:self.request('/api/state',token=False,headers={'X-TelaDrop-Token':'\xe9'})
         self.assertEqual(c.exception.code,403)
 
     def test_mirroring_removed(self):
@@ -69,7 +69,7 @@ class HTTP(unittest.TestCase):
 
     def test_prepare_http_never_opens_player(self):
         import time
-        with patch('flowlink.resolve_isolated',return_value={'backend':'web','uri':'https://youtu.be/M7lc1UVf-VE','title':'Video'}):
+        with patch('teladrop.resolve_isolated',return_value={'backend':'web','uri':'https://youtu.be/M7lc1UVf-VE','title':'Video'}):
             response=self.request('/api/command',b'{"action":"prepare","uri":"https://youtu.be/M7lc1UVf-VE"}');self.assertEqual(response.status,202);jid=json.load(response)['job_id'];deadline=time.monotonic()+3
             while time.monotonic()<deadline:
                 job=json.load(self.request('/api/job?id='+jid))
@@ -90,7 +90,7 @@ class HTTP(unittest.TestCase):
         page=self.request('/desktop').read().decode();self.assertIn('id="onboarding"',page);self.assertIn('pair-qr',page);self.assertIn('Baixar APK Android',page)
     def test_qr_is_protected_and_contains_png(self):
         with self.assertRaises(urllib.error.HTTPError):self.request('/api/pair/qr',token=False)
-        with patch('flowlink.dlna.ip_for',return_value='192.168.1.10'):
+        with patch('teladrop.dlna.ip_for',return_value='192.168.1.10'):
             r=self.request('/api/pair/qr');self.assertEqual(r.headers['Content-Type'],'image/png');self.assertTrue(r.read().startswith(b'\x89PNG'))
     def test_apk_download_is_protected(self):
         with self.assertRaises(urllib.error.HTTPError) as c:self.request('/download/android',token=False)

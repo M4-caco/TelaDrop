@@ -1,8 +1,7 @@
 /* Extends the shared controller only in the Windows desktop document. */
 if(desktopPanel){
  document.body.classList.add('desktop');
- const brand=document.querySelector('.brand svg');brand.innerHTML='<defs><linearGradient id="logo-fill" x2="1" y2="1"><stop stop-color="var(--glint)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path d="M9 5Q5 3 5 9v23q0 6 5 3l23-13q5-3 0-6Z" fill="url(#logo-fill)" stroke-width="1"/><path d="m14 13 13 8-13 8Z" fill="#20142f" stroke="none"/>';
- const rail=document.createElement('nav');rail.id='desktop-rail';rail.setAttribute('aria-label','MultiClean');
+ const rail=document.createElement('nav');rail.id='desktop-rail';rail.setAttribute('aria-label','TelaDrop');
  for(const button of document.querySelectorAll('.top-actions > button'))rail.append(button);
  document.querySelector('.shell').append(rail);
  const watch=document.createElement('div');watch.id='watch-wrap';watch.innerHTML='<button id="watch-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>Tela cheia</button><small>F11 · alternar menu e reprodução</small>';
@@ -17,7 +16,7 @@ if(desktopPanel){
   if(thumbs.has(p.id))return thumbs.get(p.id);
   if(!fetching.has(p.id)&&(attempts.get(p.id)||0)<5){
    fetching.add(p.id);attempts.set(p.id,(attempts.get(p.id)||0)+1);
-   fetch('/api/thumbnail?id='+encodeURIComponent(p.id),{headers:{'X-FlowLink-Token':token}}).then(r=>r.ok?r.blob():null).then(blob=>{if(blob&&state.players.some(v=>v.id===p.id)){thumbs.set(p.id,URL.createObjectURL(blob));lastDraw='';draw();listKey='';renderCaptures()}else setTimeout(()=>{fetching.delete(p.id);lastDraw='';draw()},2500)}).catch(()=>{fetching.delete(p.id)});
+   fetch('/api/thumbnail?id='+encodeURIComponent(p.id),{headers:{'X-TelaDrop-Token':token}}).then(r=>r.ok?r.blob():null).then(blob=>{if(blob&&state.players.some(v=>v.id===p.id)){thumbs.set(p.id,URL.createObjectURL(blob));lastDraw='';draw();listKey='';renderCaptures()}else setTimeout(()=>{fetching.delete(p.id);lastDraw='';draw()},2500)}).catch(()=>{fetching.delete(p.id)});
   }
   return '';
  }
@@ -46,7 +45,7 @@ if(desktopPanel){
    const meta=document.createElement('span');meta.className='capture-meta';meta.textContent=describeArea([p.monitor,p.area])+(p.is_live?' · AO VIVO':'');label.append(title,meta);
    const handle=document.createElement('span');handle.className='capture-handle';handle.textContent='⠿';handle.setAttribute('aria-hidden','true');card.append(picture,label,handle);
    card.onclick=()=>cmd('select',null,p.id);
-   card.ondragstart=e=>{e.dataTransfer.setData('application/x-multiclean-player',p.id);e.dataTransfer.effectAllowed='move'};
+   card.ondragstart=e=>{e.dataTransfer.setData('application/x-teladrop-player',p.id);e.dataTransfer.effectAllowed='move'};
    host.append(card);
   }
  }
@@ -81,7 +80,7 @@ if(desktopPanel){
  };
  // A captured video can be moved directly from the right-hand list to a cell.
  map.addEventListener('drop',async e=>{
-  const id=e.dataTransfer?.getData('application/x-multiclean-player');if(!id)return;
+  const id=e.dataTransfer?.getData('application/x-teladrop-player');if(!id)return;
   e.preventDefault();e.stopImmediatePropagation();$('pc-highlight')?.remove();
   const t=hit(e);if(!t)return;
   try{await send({action:'move',id,monitor:t.monitor,area:t.area});await refresh()}catch(error){$('pc-drop-status').textContent=error.message}

@@ -2,7 +2,7 @@ import unittest,threading,time
 from unittest.mock import Mock,patch
 from prepared import Prepared
 from sources import SourceError
-import flowlink as f
+import teladrop as f
 from jobs import Jobs
 class PreparedCache(unittest.TestCase):
     def setUp(self):self.now=0;self.cache=Prepared(ttl=10,limit=2,clock=lambda:self.now)
@@ -20,7 +20,7 @@ class PreparedCache(unittest.TestCase):
         self.assertEqual(set(result),{'prepared_id','title','expires_in'});self.assertNotIn('private',str(result))
     def test_background_preparation_creates_no_player(self):
         a=f.App.__new__(f.App);a.jobs=Jobs();self.addCleanup(a.jobs.close);a.prepared=self.cache;a.call=lambda fn:fn();a.open_source=Mock()
-        with patch('flowlink.resolve_isolated',return_value={'backend':'web','uri':'https://youtu.be/M7lc1UVf-VE','title':'A'}):
+        with patch('teladrop.resolve_isolated',return_value={'backend':'web','uri':'https://youtu.be/M7lc1UVf-VE','title':'A'}):
             result=a.submit_link({'uri':'https://youtu.be/M7lc1UVf-VE'},prepare=True);deadline=time.monotonic()+2
             while time.monotonic()<deadline:
                 job=a.jobs.get(result['job_id'])

@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 
 import android.accessibilityservice.AccessibilityService;
 import android.os.Handler;
@@ -54,7 +54,7 @@ public class YouCineControls extends AccessibilityService {
     String label=norm(n.getContentDescription()),text=norm(n.getText()),id=norm(n.getViewIdResourceName());
     id=id.substring(id.lastIndexOf('/')+1);
     boolean match=type==CAST?(label.matches("transmitir( para.*)?|cast( to.*)?|dlna")||text.matches("transmitir|cast|dlna")||id.matches("(btn_|iv_|ic_)?(dlna|cast|screen_cast|tv_cast)(_button|_btn)?")):
-     type==DEVICE?(label.equals("multiclean")||text.equals("multiclean")):
+     type==DEVICE?(label.equals("teladrop")||text.equals("teladrop")):
      ((type==VIDEO&&label.matches("pause|pausar|pausa"))||id.matches("(video_view|video_surface|player_view|exo_content_frame|surface_view|video_player)")||norm(n.getClassName()).equals("android.view.surfaceview"));
     if(match){
      if(type!=DEVICE)return n;
@@ -90,7 +90,7 @@ public class YouCineControls extends AccessibilityService {
  }
  private final Runnable step=new Runnable(){public void run(){
   if(listener==null)return;
-  if(SystemClock.uptimeMillis()>=deadline){end(stage==0?"O botão Transmitir não ficou acessível no YouCine.":"O receptor MultiClean não apareceu no YouCine.");return;}
+  if(SystemClock.uptimeMillis()>=deadline){end(stage==0?"O botão Transmitir não ficou acessível no YouCine.":"O receptor TelaDrop não apareceu no YouCine.");return;}
   if(stage==0){if(click(CAST))stage=1;else if(!revealed&&root()!=null){revealed=true;reveal();}}
   if(stage==1&&find(DEVICE)!=null){stage=2;listener.receiverReady();return;}
   handler.postDelayed(this,350);

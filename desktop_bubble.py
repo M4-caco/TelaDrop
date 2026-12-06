@@ -66,7 +66,7 @@ class DesktopBubble:
         self.canvas.pack()
         self.menu = tk.Menu(self.window, tearoff=False)
         self.menu.add_command(label='Usar link copiado', command=self.use_clipboard)
-        self.menu.add_command(label='Abrir MultiClean', command=app.show_desktop)
+        self.menu.add_command(label='Abrir TelaDrop', command=app.show_desktop)
         self.menu.add_command(label='Ocultar bolha', command=self.hide)
         self.canvas.bind('<ButtonPress-1>', self.press)
         self.canvas.bind('<B1-Motion>', self.move)
@@ -118,7 +118,7 @@ class DesktopBubble:
             uri = self.app.root.clipboard_get().strip()
             self.manual = classify(uri)['uri']
         except (ValueError, tk.TclError):
-            messagebox.showinfo('MultiClean','Copie o link de um vídeo e tente novamente.',parent=self.window)
+            messagebox.showinfo('TelaDrop','Copie o link de um vídeo e tente novamente.',parent=self.window)
 
     def place(self, x, y):
         xy = int(x), int(y)
@@ -192,7 +192,7 @@ class DesktopBubble:
                     self.job = self.app.submit_link(dict(action='desktop_open',uri=uri,monitor=target[0],area=target[1]))['job_id']
                     self.manual = None
                 except ValueError as exc:
-                    messagebox.showinfo('MultiClean',str(exc),parent=self.window)
+                    messagebox.showinfo('TelaDrop',str(exc),parent=self.window)
         self.dragging = False
         self.pressed = None
         self.dock()
@@ -206,7 +206,7 @@ class DesktopBubble:
             c.create_oval(7,8,47,48,fill=self.theme(),outline='white')
             c.create_text(27,28,text='×' if self.blocked else '✓',font=('Segoe UI',16,'bold'))
         elif self.phase < .035:
-            c.create_line(3,12,3,44,width=5,fill='#cccccc',capstyle='round')
+            c.create_line(3,12,3,44,width=5,fill=self.theme(),capstyle='round')
         else:
             r = 3+15*self.phase
             x = 4+22*self.phase
@@ -224,7 +224,7 @@ class DesktopBubble:
             if job['status'] in ('done','error','cancelled'):
                 self.job = None
                 if job['status']=='error':
-                    messagebox.showinfo('MultiClean',job['message'],parent=self.window)
+                    messagebox.showinfo('TelaDrop',job['message'],parent=self.window)
         if not self.hidden:
             if not self.dragging:
                 self.dock()

@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 from desktop_bubble import DesktopBubble, destination, video_address
-from flowlink import regions
+from teladrop import regions
 
 class Bubble(unittest.TestCase):
     def test_identifies_video_address_and_rejects_channel_page(self):

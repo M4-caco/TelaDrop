@@ -18,10 +18,10 @@ if not exist "%ANDROID_SDK_ROOT%\build-tools\35.0.0\aapt.exe" (
  goto fail
 )
 if not exist runtime_assets mkdir runtime_assets
-python android\build_apk.py --platform-jar "%ANDROID_SDK_ROOT%\platforms\android-35\android.jar" --build-tools-dir "%ANDROID_SDK_ROOT%\build-tools\35.0.0" --output runtime_assets\MultiClean-Android.apk
+python android\build_apk.py --platform-jar "%ANDROID_SDK_ROOT%\platforms\android-35\android.jar" --build-tools-dir "%ANDROID_SDK_ROOT%\build-tools\35.0.0" --output runtime_assets\TelaDrop-Android.apk
 if errorlevel 1 goto fail
-echo APK beta.31 compilado em runtime_assets\MultiClean-Android.apk.
-echo Reinicie o MultiClean e instale por cima do APK anterior.
+echo APK compilado em runtime_assets\TelaDrop-Android.apk.
+echo Reinicie o TelaDrop e instale o APK no celular.
 pause
 exit /b 0
 :fail

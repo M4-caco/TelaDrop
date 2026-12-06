@@ -1,5 +1,5 @@
 {
-  "name": "multiclean-interface-tests",
+  "name": "teladrop-interface-tests",
   "version": "0.6.0-beta.32",
   "private": true,
   "scripts": {

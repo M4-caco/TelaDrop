@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 /** A phone pause must never propagate to a remote (cast) player. */
 final class HandoffPolicy {
  static boolean canPause(String target,String owner,boolean remote){

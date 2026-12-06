@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import android.app.*;
 import android.os.*;
 import android.content.*;
@@ -38,7 +38,7 @@ public class QrActivity extends Activity {
  Button back=new Button(this);back.setText("Voltar");back.setAllCaps(false);back.setTextColor(Color.WHITE);back.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff312c3c));back.setOnClickListener(v->finish());
  FrameLayout.LayoutParams button=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);button.bottomMargin=Math.round(32*getResources().getDisplayMetrics().density);frame.addView(back,button);
  setContentView(frame);Map<DecodeHintType,Object> hints=new EnumMap<>(DecodeHintType.class);hints.put(DecodeHintType.POSSIBLE_FORMATS,Collections.singletonList(BarcodeFormat.QR_CODE));hints.put(DecodeHintType.TRY_HARDER,Boolean.TRUE);decoder.setHints(hints);preview.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){public void onSurfaceTextureAvailable(SurfaceTexture t,int w,int h){open();}public void onSurfaceTextureSizeChanged(SurfaceTexture t,int w,int h){}public boolean onSurfaceTextureDestroyed(SurfaceTexture t){close();return true;}public void onSurfaceTextureUpdated(SurfaceTexture t){}});}
- @Override protected void onResume(){super.onResume();worker=new HandlerThread("MultiClean-QR");worker.start();handler=new Handler(worker.getLooper());if(preview.isAvailable())open();}
+ @Override protected void onResume(){super.onResume();worker=new HandlerThread("TelaDrop-QR");worker.start();handler=new Handler(worker.getLooper());if(preview.isAvailable())open();}
  private void fitPreview(){
   View frame=(View)preview.getParent();
   int w=frame.getWidth(),h=frame.getHeight();

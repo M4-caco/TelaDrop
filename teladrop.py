@@ -19,15 +19,22 @@ from player_state import seek_player, is_live, controls_state
 from desktop_keys import DesktopKeys
 import uploads
 
-VERSION='0.6.0-beta.32'
+VERSION='0.7.0-beta.1'
+BRAND_COLOR='#FF5C4D'
 DEFAULT_VOLUME=20
 OSD_SECONDS=2.0
 AUTO_TAKEOVER_DELAY=1.0
 
-BASE=Path(os.getenv('LOCALAPPDATA',str(Path.home())))/'FlowLink'
+BASE=Path(os.getenv('LOCALAPPDATA',str(Path.home())))/'TelaDrop'
+LEGACY_BASE=BASE.with_name('FlowLink')
+if not BASE.exists() and LEGACY_BASE.is_dir():
+    # Earlier versions kept settings, the pairing token and installs here; keep phones paired.
+    try:LEGACY_BASE.rename(BASE)
+    except OSError:
+        import shutil;shutil.copytree(LEGACY_BASE,BASE)
 BASE.mkdir(parents=True,exist_ok=True)
 CONFIG=BASE/'settings.json'
-logger=logging.getLogger('flowlink.http')
+logger=logging.getLogger('teladrop.http')
 logger.setLevel(logging.INFO)
 logger.propagate=False
 try:
@@ -44,13 +51,34 @@ def load():
         except (OSError,ValueError):pass
     return {}
 cfg=load(); cfg.setdefault('token',secrets.token_urlsafe(24)); cfg.setdefault('screens',{}); cfg.setdefault('exclusive',True); cfg.setdefault('auto_takeover',True)
+def brand_icon(size=64):
+    """TelaDrop app icon (coral tile, screen with a falling drop), drawn at 4x and downsampled."""
+    from PIL import Image,ImageDraw
+    k=size*4/24; big=int(size*4)
+    tile=Image.new('RGBA',(big,big))
+    top,bottom=(0xFF,0x7A,0x45),(0xF2,0x3D,0x5C)
+    for y in range(big):
+        t=y/big; ImageDraw.Draw(tile).line((0,y,big,y),fill=tuple(round(a+(b-a)*t) for a,b in zip(top,bottom))+(255,))
+    mask=Image.new('L',(big,big)); ImageDraw.Draw(mask).rounded_rectangle((0,0,big-1,big-1),radius=int(big*.22),fill=255)
+    icon=Image.new('RGBA',(big,big)); icon.paste(tile,mask=mask)
+    ink=(0xFF,0xF7,0xF3,255); pad=big*.125; u=(big-2*pad)/24; w=max(1,round(1.9*u))
+    P=lambda x,y:(pad+x*u,pad+y*u)
+    d=ImageDraw.Draw(icon)
+    d.rounded_rectangle((*P(3,6),*P(21,19)),radius=3.5*u,outline=ink,width=w)
+    # Reopen the gap in the screen's top edge where the drop falls through.
+    gap=Image.new('L',(big,big)); ImageDraw.Draw(gap).rectangle((*P(9.6,4.5),*P(14.4,7.4)),fill=255)
+    icon.paste(tile,mask=Image.composite(gap,Image.new('L',(big,big)),mask))
+    d.ellipse((*P(8.9,6.4),*P(15.1,12.6)),fill=ink)
+    d.polygon([P(12,2.6),P(9.15,8.6),P(14.85,8.6)],fill=ink)
+    d.line((*P(9.5,22),*P(14.5,22)),fill=ink,width=w); d.ellipse((*P(9.5-.95,22-.95),*P(9.5+.95,22+.95)),fill=ink); d.ellipse((*P(14.5-.95,22-.95),*P(14.5+.95,22+.95)),fill=ink)
+    return icon.resize((size,size),Image.LANCZOS)
 def valid_color(value):
     return isinstance(value,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',value) is not None
 if not isinstance(cfg.get('token'),str) or not cfg['token'].isascii() or not cfg['token']:cfg['token']=secrets.token_urlsafe(24)
 if not isinstance(cfg.get('screens'),dict):cfg['screens']={}
 for setting in ('exclusive','auto_takeover'):
     if not isinstance(cfg.get(setting),bool):cfg[setting]=True
-if not valid_color(cfg.get('preview_color')): cfg['preview_color']='#22cc88'
+if not valid_color(cfg.get('preview_color')): cfg['preview_color']=BRAND_COLOR
 def save():
     import shutil
     if CONFIG.exists(): shutil.copy2(CONFIG,CONFIG.with_suffix('.json.bak'))
@@ -172,16 +200,20 @@ class App:
     def __init__(self):
         import vlc, pystray
         from PIL import Image,ImageDraw
-        self.vlc=vlc; self.instance=vlc.Instance('--no-video-title-show','--quiet','--aout=directsound','--no-volume-save'); self.root=tk.Tk(); self.root.withdraw(); self.root.title('MultiClean '+VERSION); self.root.protocol('WM_DELETE_WINDOW',self.root.withdraw)
+        self.vlc=vlc; self.instance=vlc.Instance('--no-video-title-show','--quiet','--aout=directsound','--no-volume-save'); self.root=tk.Tk(); self.root.withdraw(); self.root.title('TelaDrop '+VERSION); self.root.protocol('WM_DELETE_WINDOW',self.root.withdraw)
         self.presentation=False;self.desktop_watch=None;self.keys=DesktopKeys()
         if sys.platform!='win32':self.root.bind_all('<F11>',lambda e:self.toggle_presentation())
         self.q=queue.Queue(); self.players={}; self.last=None; self.preview=None; self.preview_visible=False; self.preview_rect=None; self.preview_at=0; self.slots={i:{'uri':'','pid':None} for i in (1,2,3)}; self.ms=monitors(); self.default=None; self.notice=None; self.main_area=cfg.get('main_area'); self.selected=None; self.audio_check_at=0; self.osd=None; self.osd_timer=None; self.osd_pid=None
         self.dark_windows={};self.dark_session=False;self.jobs=Jobs(); self.prepared=Prepared(); self.pairing=Pairing(cfg.get('devices',{})); self.desktop_process=None; self.web_tickets={}; self.upload_dir=BASE/'uploads'
         self.root.after(60,self.tick); self.root.after(500,self.refresh_monitors)
-        img=Image.new('RGBA',(64,64),(0,0,0,0)); d=ImageDraw.Draw(img); d.rounded_rectangle((3,3,61,61),radius=16,fill='#49325d'); d.rounded_rectangle((11,12,53,44),radius=5,fill='#77658f',outline='#e4dbf3',width=2); d.line((32,17,32,39),fill='#e4dbf3',width=2); d.line((16,28,48,28),fill='#e4dbf3',width=2); d.line((32,44,32,51),fill='#e4dbf3',width=2); d.line((23,52,41,52),fill='#e4dbf3',width=2)
+        img=brand_icon(64)
+        try:
+            from PIL import ImageTk
+            self.root.iconphoto(True,ImageTk.PhotoImage(brand_icon(256)))
+        except Exception:pass
         from desktop_bubble import DesktopBubble
         self.bubble=DesktopBubble(self,lambda:active_displays(self.ms),regions,grid_for,lambda:cfg['preview_color'])
-        self.tray=pystray.Icon('MultiClean',img,'MultiClean '+VERSION,menu=pystray.Menu(pystray.MenuItem('Abrir MultiClean',lambda *_:self.q.put((self.show_desktop,None)),default=True),pystray.MenuItem('Mostrar bolha',lambda *_:self.q.put((self.bubble.show,None))),pystray.MenuItem('Preferencias',lambda *_:self.q.put((self.show_desktop,None))),pystray.MenuItem('Encerrar',lambda *_:self.q.put((self.close,None)))))
+        self.tray=pystray.Icon('TelaDrop',img,'TelaDrop '+VERSION,menu=pystray.Menu(pystray.MenuItem('Abrir TelaDrop',lambda *_:self.q.put((self.show_desktop,None)),default=True),pystray.MenuItem('Mostrar bolha',lambda *_:self.q.put((self.bubble.show,None))),pystray.MenuItem('Preferencias',lambda *_:self.q.put((self.show_desktop,None))),pystray.MenuItem('Encerrar',lambda *_:self.q.put((self.close,None)))))
         threading.Thread(target=self.tray.run,daemon=True).start()
     def call(self,fn):
         ev=threading.Event(); cancelled=threading.Event(); result=[]
@@ -317,7 +349,7 @@ class App:
         area=str(area); rect=target_rect(self.ms,mid,area)
         if self.occupants(mid,area): raise ValueError('Regiao ocupada. Escolha outra area.')
         mp=self.instance.media_player_new(); self.configure_audio_output(mp)
-        pid=secrets.token_hex(6); win=tk.Toplevel(self.root); win.withdraw(); win.title('MultiClean Player'); win.overrideredirect(True); panel=tk.Frame(win,bg='black'); panel.pack(fill='both',expand=True)
+        pid=secrets.token_hex(6); win=tk.Toplevel(self.root); win.withdraw(); win.title('TelaDrop Player'); win.overrideredirect(True); panel=tk.Frame(win,bg='black'); panel.pack(fill='both',expand=True)
         media=self.media_for(uri,headers,local)
         mp.set_media(media); win.deiconify(); self.geometry(win,rect); panel.update_idletasks(); mp.set_hwnd(panel.winfo_id()); mp.video_set_mouse_input(False); mp.video_set_key_input(False)
         p={'id':pid,'win':win,'mp':mp,'media':media,'uri':uri,'monitor':mid,'area':area,'volume':DEFAULT_VOLUME,'rate':1,'last_seek':0,'audio_status':None,'source_slot':None,'independent':False,'backend':'vlc','platform':'dlna','title':'YouCine'}; self.players[pid]=p; self.last=pid
@@ -373,7 +405,7 @@ class App:
             return self.call(on_gui)
         return self.jobs.submit(lambda:resolve_isolated(uri,mode),commit,prepare=prepare)
     def choose_files(self):
-        paths=filedialog.askopenfilenames(parent=self.root,title='Abrir videos ou audios no FlowLink',filetypes=[('Videos e audios',' '.join('*'+e for e in sorted(uploads.MEDIA_EXTENSIONS))),('Todos','*.*')])
+        paths=filedialog.askopenfilenames(parent=self.root,title='Abrir videos ou audios no TelaDrop',filetypes=[('Videos e audios',' '.join('*'+e for e in sorted(uploads.MEDIA_EXTENSIONS))),('Todos','*.*')])
         for path in paths:
             try:self.open_source(dict(backend='vlc',uri=path,local=True,title=Path(path).name,platform='arquivo'))
             except Exception:
@@ -826,7 +858,7 @@ class App:
 
     def snapshot(self):
         from windows_setup import startup_enabled
-        return {'startup':startup_enabled(),'apk_available':(Path(__file__).with_name('runtime_assets')/'MultiClean-Android.apk').exists(),**(self.pairing.snapshot() if hasattr(self,'pairing') else {'paired':True,'phone_online':False}),'version':VERSION,'presentation':getattr(self,'presentation',False),'jobs':self.jobs.snapshot() if hasattr(self,'jobs') else [],'notice':getattr(self,'notice',None),'main_area':self.get_main_area(),'auto_takeover':cfg['auto_takeover'],'preview_color':cfg['preview_color'],'display_profile':display_profile(self.ms),'detected_monitors':[monitor_layout(m) for m in self.ms],'monitors':[monitor_layout(m) for m in active_displays(self.ms)],'default':self.default,'selected':self.selected,'players':[dict(id=p['id'],is_live=is_live(p),thumbnail=p.get('thumbnail'),**self.quality_state(p),backend=p.get('backend','vlc'),platform=p.get('platform','dlna'),title=p.get('title','Video'),error=self.player_error(p),independent=p.get('independent',False),source_slot=p.get('source_slot'),monitor=p['monitor'],area=p['area'],volume=p['volume'],audio_active=not self.audio_target(p)[1],audio_status=p.get('audio_status'),rate=p['rate'],time=max(0,p['mp'].get_time())//1000,duration=max(0,p['mp'].get_length())//1000,playing=p['mp'].is_playing()==1,seekable=bool(p['mp'].is_seekable())) for p in self.players.values()]}
+        return {'startup':startup_enabled(),'apk_available':(Path(__file__).with_name('runtime_assets')/'TelaDrop-Android.apk').exists(),**(self.pairing.snapshot() if hasattr(self,'pairing') else {'paired':True,'phone_online':False}),'version':VERSION,'presentation':getattr(self,'presentation',False),'jobs':self.jobs.snapshot() if hasattr(self,'jobs') else [],'notice':getattr(self,'notice',None),'main_area':self.get_main_area(),'auto_takeover':cfg['auto_takeover'],'preview_color':cfg['preview_color'],'display_profile':display_profile(self.ms),'detected_monitors':[monitor_layout(m) for m in self.ms],'monitors':[monitor_layout(m) for m in active_displays(self.ms)],'default':self.default,'selected':self.selected,'players':[dict(id=p['id'],is_live=is_live(p),thumbnail=p.get('thumbnail'),**self.quality_state(p),backend=p.get('backend','vlc'),platform=p.get('platform','dlna'),title=p.get('title','Video'),error=self.player_error(p),independent=p.get('independent',False),source_slot=p.get('source_slot'),monitor=p['monitor'],area=p['area'],volume=p['volume'],audio_active=not self.audio_target(p)[1],audio_status=p.get('audio_status'),rate=p['rate'],time=max(0,p['mp'].get_time())//1000,duration=max(0,p['mp'].get_length())//1000,playing=p['mp'].is_playing()==1,seekable=bool(p['mp'].is_seekable())) for p in self.players.values()]}
     def set_grid(self,mid,value,var):
         m=next(m for m in self.ms if m['id']==mid); old=grid_for(m)
         if value not in allowed_grids(m):raise SourceError('Grade invalida para este monitor.')
@@ -860,8 +892,8 @@ class App:
         except ImportError:
             self.notice='Execute Instalar.bat para instalar o suporte a QR Code.'
             from tkinter import messagebox
-            messagebox.showinfo('FlowLink','Execute Instalar.bat para instalar o suporte a QR Code.',parent=self.root);return
-        window=tk.Toplevel(self.root);window.title('MultiClean — conectar celular');window.resizable(False,False)
+            messagebox.showinfo('TelaDrop','Execute Instalar.bat para instalar o suporte a QR Code.',parent=self.root);return
+        window=tk.Toplevel(self.root);window.title('TelaDrop — conectar celular');window.resizable(False,False)
         frame=ttk.Frame(window,padding=18);frame.pack()
         ttk.Label(frame,text='No APK, toque QR Code',font=('Segoe UI',16)).pack(pady=(0,10))
         url=f'http://{dlna.ip_for()}:{dlna.PORT}/control-ui?token={cfg["token"]}'
@@ -873,7 +905,7 @@ class App:
         for c in self.root.winfo_children():
             if not isinstance(c,tk.Toplevel): c.destroy()
         self.root.deiconify(); self.root.geometry('640x700'); self.root.configure(bg='#17232d'); frame=ttk.Frame(self.root,padding=15); frame.pack(fill='both',expand=True)
-        ttk.Label(frame,text='MultiClean '+VERSION,font=('Segoe UI',20)).pack(anchor='w'); ttk.Label(frame,text='Receptor ativo | YouCine: selecione MultiClean').pack(anchor='w')
+        ttk.Label(frame,text='TelaDrop '+VERSION,font=('Segoe UI',20)).pack(anchor='w'); ttk.Label(frame,text='Receptor ativo | YouCine: selecione TelaDrop').pack(anchor='w')
         ttk.Button(frame,text='Mostrar QR Code para conectar o celular',command=self.show_pairing_qr).pack(anchor='w',pady=8)
         for i,m in enumerate(self.ms):
             line=ttk.Frame(frame); line.pack(fill='x',pady=8); ttk.Label(line,text=f'Monitor {i+1}: {m["rect"][2]} x {m["rect"][3]}').pack(side='left'); v=tk.StringVar(value=grid_for(m)); combo=ttk.Combobox(line,textvariable=v,values=allowed_grids(m),state='readonly',width=8); combo.pack(side='right'); combo.bind('<<ComboboxSelected>>',lambda e,m=m,v=v:self.set_grid(m['id'],v.get(),v))
@@ -899,7 +931,7 @@ def slot_uid(slot):
 def slot_prefix(slot): return '' if slot==1 else f'/slot{slot}'
 def slot_descriptor(slot):
     prefix=slot_prefix(slot)
-    return dlna.descriptor().replace(dlna.UID,slot_uid(slot)).replace('<friendlyName>MultiClean</friendlyName>',f'<friendlyName>MultiClean{ "" if slot==1 else " "+str(slot)}</friendlyName>').replace('URL>/','URL>'+prefix+'/')
+    return dlna.descriptor().replace(dlna.UID,slot_uid(slot)).replace('<friendlyName>TelaDrop</friendlyName>',f'<friendlyName>TelaDrop{ "" if slot==1 else " "+str(slot)}</friendlyName>').replace('URL>/','URL>'+prefix+'/')
 def discover_slots():
     group='239.255.255.250'
     try:
@@ -915,7 +947,7 @@ def discover_slots():
                 for t in [uid if t==dlna.UID else t for t in dlna.TYPES]:
                     if headers.get('st') not in (t,'ssdp:all'): continue
                     usn=uid if t==uid else uid+'::'+t
-                    response=f'HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nEXT:\r\nLOCATION: http://{dlna.ip_for(addr[0])}:{dlna.PORT}{slot_prefix(slot)}/description.xml\r\nSERVER: Windows UPnP/1.0 MultiClean/0.6.0-beta.4\r\nST: {t}\r\nUSN: {usn}\r\n\r\n'
+                    response=f'HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nEXT:\r\nLOCATION: http://{dlna.ip_for(addr[0])}:{dlna.PORT}{slot_prefix(slot)}/description.xml\r\nSERVER: Windows UPnP/1.0 TelaDrop/0.6.0-beta.4\r\nST: {t}\r\nUSN: {usn}\r\n\r\n'
                     sock.sendto(response.encode(),addr)
     except Exception: logger.exception('Falha SSDP')
 
@@ -932,7 +964,7 @@ class Handler(dlna.Handler):
         self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','strict-origin')
         if urlsplit(self.path).path=='/web-player':self.send_header('Permissions-Policy','fullscreen=()')
-        if getattr(self,'_control_cookie',False):self.send_header('Set-Cookie','FlowLink-Control='+cfg['token']+'; Path=/; HttpOnly; SameSite=Strict')
+        if getattr(self,'_control_cookie',False):self.send_header('Set-Cookie','TelaDrop-Control='+cfg['token']+'; Path=/; HttpOnly; SameSite=Strict')
         self.end_headers(); self.wfile.write(data)
     def slot_path(self):
         path=urlsplit(self.path).path
@@ -947,11 +979,11 @@ class Handler(dlna.Handler):
 
     def authorized(self,allow_cookie=False):
         from urllib.parse import parse_qs
-        token=self.headers.get('X-FlowLink-Token','') or parse_qs(urlsplit(self.path).query).get('token',[''])[0]
+        token=self.headers.get('X-TelaDrop-Token','') or parse_qs(urlsplit(self.path).query).get('token',[''])[0]
         if not token and allow_cookie:
             from http.cookies import SimpleCookie
             try:
-                cookies=SimpleCookie(self.headers.get('Cookie','')); token=cookies['FlowLink-Control'].value if 'FlowLink-Control' in cookies else ''
+                cookies=SimpleCookie(self.headers.get('Cookie','')); token=cookies['TelaDrop-Control'].value if 'TelaDrop-Control' in cookies else ''
             except Exception:token=''
         return secrets.compare_digest(token.encode('utf-8'),cfg['token'].encode('utf-8'))
     def do_GET(self):
@@ -963,7 +995,7 @@ class Handler(dlna.Handler):
             except Exception: return self.reply(503,'Player indisponivel','text/plain')
             if source is None or source.get('platform')=='mirror':return self.reply(403,'Player invalido','text/plain')
             payload=json.dumps(source).replace('<',r'\u003c')
-            page=Path(__file__).with_name('web_player.html').read_text(encoding='utf-8').replace('__FLOWLINK_SOURCE__',payload)
+            page=Path(__file__).with_name('web_player.html').read_text(encoding='utf-8').replace('__TELADROP_SOURCE__',payload)
             return self.reply(200,page,'text/html; charset=utf-8')
         if path=='/api/thumbnail':
             if not self.authorized(allow_cookie=True):return self.reply(403,'','text/plain')
@@ -979,9 +1011,9 @@ class Handler(dlna.Handler):
             except Exception:return self.reply(503,'QR Code indisponivel. Execute Instalar.bat.','text/plain')
         if path=='/download/android':
             if not self.authorized():return self.reply(403,'','text/plain')
-            apk=Path(__file__).with_name('runtime_assets')/'MultiClean-Android.apk'
+            apk=Path(__file__).with_name('runtime_assets')/'TelaDrop-Android.apk'
             if not apk.exists():return self.reply(404,'APK indisponivel neste PC. Consulte LEIA-ME.txt.','text/plain')
-            return self.reply_bytes(200,apk.read_bytes(),'application/vnd.android.package-archive',attachment='MultiClean-Android.apk')
+            return self.reply_bytes(200,apk.read_bytes(),'application/vnd.android.package-archive',attachment='TelaDrop-Android.apk')
         if path=='/api/job':
             if not self.authorized():return self.reply(403,'{}','application/json')
             try:
@@ -1007,7 +1039,7 @@ class Handler(dlna.Handler):
                 return
             except Exception:
                 logger.exception('Falha ao atender %s',path)
-                return self.reply(500,'Erro interno do MultiClean. Consulte http.log.','text/plain; charset=utf-8')
+                return self.reply(500,'Erro interno do TelaDrop. Consulte http.log.','text/plain; charset=utf-8')
         slot,path=self.slot_path()
         if slot!=1: return self.reply(404,'Receptor desativado','text/plain')
         if path=='/description.xml': return self.reply(200,slot_descriptor(slot))
@@ -1103,7 +1135,7 @@ def activation_event():
     kernel.WaitForSingleObject.argtypes=(wt.HANDLE,wt.DWORD)
     kernel.WaitForSingleObject.restype=wt.DWORD
     ctypes.set_last_error(0)
-    handle=kernel.CreateEventW(None,False,False,r'Local\MultiClean.Controller.Activate')
+    handle=kernel.CreateEventW(None,False,False,r'Local\TelaDrop.Controller.Activate')
     if not handle:raise ctypes.WinError(ctypes.get_last_error())
     if ctypes.get_last_error()==183:
         kernel.SetEvent(handle)
@@ -1144,4 +1176,4 @@ if __name__=='__main__':
     try: main()
     except Exception as e:
         import traceback
-        (BASE/'error.log').write_text(traceback.format_exc()); ctypes.windll.user32.MessageBoxW(None,str(e)+'\nLog: '+str(BASE/'error.log'),'MultiClean',0x10); raise
+        (BASE/'error.log').write_text(traceback.format_exc()); ctypes.windll.user32.MessageBoxW(None,str(e)+'\nLog: '+str(BASE/'error.log'),'TelaDrop',0x10); raise

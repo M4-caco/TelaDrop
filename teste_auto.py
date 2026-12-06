@@ -1,7 +1,7 @@
 """Teste de tomada de controle sem Windows/VLC."""
 import os,tempfile,unittest
 _temp=tempfile.TemporaryDirectory(); os.environ['LOCALAPPDATA']=_temp.name
-from flowlink import App,cfg
+from teladrop import App,cfg
 class Player:
     def __init__(self): self.playing=True
     def is_playing(self): return self.playing

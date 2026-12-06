@@ -1,4 +1,4 @@
-MULTICLEAN 0.6.0-beta.32 — Windows (Android beta 31 incluído)
+TELADROP 0.7.0-beta.1 — Windows + Android
 
 WINDOWS
 1. Encerre a versão anterior pela bandeja do Windows.
@@ -31,14 +31,14 @@ PLAYERS
 - Somente o vídeo selecionado emite áudio quando o modo de áudio exclusivo está ativo. Cada vídeo conserva seu volume.
 
 ANDROID — APK beta 31
-O arquivo runtime_assets\MultiClean-Android.apk contém a atualização. Instale sobre a versão anterior e conecte pelo QR Code, na mesma rede do PC.
+O arquivo runtime_assets\TelaDrop-Android.apk contém a atualização. Instale sobre a versão anterior e conecte pelo QR Code, na mesma rede do PC.
 - O menu de regiões abre e fecha com transição suave ao segurar a bolha.
 - O × fica centralizado e pode ser acionado também ao soltar a bolha sobre ele.
-- Após a confirmação de envio, o MultiClean abre no celular.
+- Após a confirmação de envio, o TelaDrop abre no celular.
 - A reprodução local do app de origem é pausada quando existe uma sessão de mídia local acessível.
 - No YouCine por DLNA, o PC assume o vídeo antes de abrir o controle no celular. Sessões remotas não recebem o comando de pausa.
-- Com a acessibilidade do MultiClean ativa, o app tenta fechar o PiP do app que acabou de transferir o vídeo durante a troca de tela.
-- Se o Redmi ou o app de origem insistir em abrir a miniatura, use Preferências > Bloquear miniatura (PiP) do app de vídeo e desative essa permissão no Android. O MultiClean não pode alterar essa permissão de outro aplicativo por conta própria.
+- Com a acessibilidade do TelaDrop ativa, o app tenta fechar o PiP do app que acabou de transferir o vídeo durante a troca de tela.
+- Se o Redmi ou o app de origem insistir em abrir a miniatura, use Preferências > Bloquear miniatura (PiP) do app de vídeo e desative essa permissão no Android. O TelaDrop não pode alterar essa permissão de outro aplicativo por conta própria.
 
 TESTES
 Os resultados desta versão estão em VALIDACAO.md e tests\beta31. Testes de lógica e de navegador não substituem a confirmação em um PC Windows e no celular físico.

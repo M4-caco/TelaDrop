@@ -2,7 +2,7 @@
 import tempfile,os,unittest,threading,urllib.request,urllib.error
 from unittest.mock import Mock,patch
 _tmp=tempfile.TemporaryDirectory(); os.environ['LOCALAPPDATA']=_tmp.name
-import flowlink as f
+import teladrop as f
 class Layout(unittest.TestCase):
     def setUp(self):
         f.cfg['screens']={}; f.cfg['auto_takeover']=True
@@ -44,7 +44,7 @@ class Layout(unittest.TestCase):
     def test_http_only_one_receiver(self):
         server=f.http.server.ThreadingHTTPServer(('127.0.0.1',0),f.Handler); t=threading.Thread(target=server.serve_forever,daemon=True); t.start(); base='http://127.0.0.1:'+str(server.server_port)
         try:
-            self.assertIn(b'<friendlyName>MultiClean</friendlyName>',urllib.request.urlopen(base+'/description.xml').read())
+            self.assertIn(b'<friendlyName>TelaDrop</friendlyName>',urllib.request.urlopen(base+'/description.xml').read())
             for n in (2,3):
                 with self.assertRaises(urllib.error.HTTPError) as e: urllib.request.urlopen(base+f'/slot{n}/description.xml')
                 self.assertEqual(e.exception.code,404)

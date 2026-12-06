@@ -131,7 +131,7 @@ def web_worker(pipe,url,rect,remember_twitch=False):
                 if action=='volume':local_commands.put({'action':'select'})
                 local_commands.put({'action':action,'value':value})
                 return {'queued':True}
-        window=webview.create_window('MultiClean · vídeo',url,js_api=PlayerActions(),width=w,height=h,x=x,y=y,frameless=True,easy_drag=False,background_color='#000000',min_size=(1,1))
+        window=webview.create_window('TelaDrop · vídeo',url,js_api=PlayerActions(),width=w,height=h,x=x,y=y,frameless=True,easy_drag=False,background_color='#000000',min_size=(1,1))
         loaded=threading.Event(); stopped=threading.Event()
         def page_loaded():
             if remember_twitch and sys.platform=='win32' and not loaded.is_set():
@@ -156,7 +156,7 @@ def web_worker(pipe,url,rect,remember_twitch=False):
                             pending['transport' if action in ('play','pause') else action]=(action,value)
                     while not local_commands.empty():pipe.send({'ui_command':local_commands.get()})
                     if loaded.is_set():
-                        for action,value in pending.values():window.evaluate_js('window.flowlinkCommand('+json.dumps(action)+','+json.dumps(value)+')')
+                        for action,value in pending.values():window.evaluate_js('window.teladropCommand('+json.dumps(action)+','+json.dumps(value)+')')
                         pending.clear()
                         if sys.platform=='win32':
                             import ctypes
@@ -164,9 +164,9 @@ def web_worker(pipe,url,rect,remember_twitch=False):
                             point=wt.POINT();ctypes.windll.user32.GetCursorPos(ctypes.byref(point))
                             position=(point.x,point.y)
                             if position!=last_pointer and rect[0]<=point.x<rect[0]+rect[2] and rect[1]<=point.y<rect[1]+rect[3]:
-                                window.evaluate_js('window.flowlinkHover?.('+str(point.x-rect[0])+','+str(point.y-rect[1])+')')
+                                window.evaluate_js('window.teladropHover?.('+str(point.x-rect[0])+','+str(point.y-rect[1])+')')
                             last_pointer=position
-                        status=window.evaluate_js('window.flowlinkState || {}')
+                        status=window.evaluate_js('window.teladropState || {}')
                         if isinstance(status,dict):
                             window._mc_playing=status.get('playing',False);pipe.send(status)
                     time.sleep(.2)
@@ -178,7 +178,7 @@ def web_worker(pipe,url,rect,remember_twitch=False):
         window.events.shown+=lambda:position_native(window,rect)
         profile={}
         if remember_twitch:
-            location=os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~'),'MultiClean','TwitchPlayer')
+            location=os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~'),'TelaDrop','TwitchPlayer')
             os.makedirs(location,exist_ok=True)
             profile['storage_path']=location
         webview.start(loop,gui='edgechromium' if sys.platform=='win32' else None,private_mode=not remember_twitch,**profile)
@@ -194,7 +194,7 @@ def desktop_worker(url,focus=None,watch=None):
     try:
         import webview
         webview.settings['ALLOW_DOWNLOADS']=True
-        window=webview.create_window('MultiClean',url,width=1440,height=900,min_size=(740,540),background_color='#100e19')
+        window=webview.create_window('TelaDrop',url,width=1440,height=900,min_size=(740,540),background_color='#100e19')
         def handle_focus():
             if focus is None:return
             from System import Action

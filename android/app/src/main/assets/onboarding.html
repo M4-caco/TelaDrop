@@ -1,1 +1,39 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:dark;font:15px/1.6 system-ui}*{box-sizing:border-box}html,body{margin:0;min-height:100%;color:#f2ecfa}body{min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#aa355e77,transparent 50%),radial-gradient(ellipse at 100% 92%,#9fb7ffbb,transparent 60%),linear-gradient(150deg,#21102f,#32213d);padding:27px 24px}.brand{font-size:22px;letter-spacing:-.7px;font-weight:600}.glass{margin:65px auto 20px;max-width:420px;padding:36px 28px;border:1px solid #ffffff25;border-radius:36px;background:linear-gradient(145deg,#ffffff17,#d6d3ff0c);box-shadow:inset 0 1px #ffffff10,0 30px 80px #180d2530;backdrop-filter:blur(30px)}.orb{width:86px;height:86px;display:grid;place-items:center;margin:0 0 33px;border:1px solid #ffffff25;border-radius:30px;background:linear-gradient(140deg,#e9a2c12a,#d0e1ff33)}svg{width:44px;height:44px}small{text-transform:uppercase;letter-spacing:2px;font-size:9px;color:#d0bfdc}h1{font-weight:450;letter-spacing:-1.3px;font-size:34px;line-height:1.17;margin:15px 0 22px}p{color:#d4c8df;font-size:13px;margin:0 0 23px}.steps{font-size:12px;color:#d8cee3;display:grid;gap:14px;margin-bottom:32px}.steps div{display:flex;gap:12px;align-items:center}.steps span{display:grid;place-items:center;border:1px solid #ffffff35;border-radius:50%;width:24px;height:24px;flex-shrink:0}button{width:100%;padding:15px;border:1px solid #ffffff38;border-radius:17px;color:white;background:linear-gradient(110deg,#c281b737,#9ab7ff58);font:inherit;box-shadow:inset 0 1px #ffffff20}.foot{text-align:center;font-size:10px;color:#c4b6ce;margin-top:25px}.status{text-align:center;font-size:12px;color:#eee0ff;margin-top:14px}body{background:radial-gradient(ellipse at 7% 10%,rgba(var(--t),.48),transparent 50%),radial-gradient(ellipse at 96% 85%,rgba(var(--t),.3),transparent 44%),#0b1115}.glass{background:linear-gradient(145deg,rgba(var(--t),.16),transparent),#10191ed9;border-color:rgba(var(--t),.3)}.orb,button{background:linear-gradient(145deg,rgba(var(--t),.42),rgba(var(--t),.08));border-color:rgba(var(--t),.46)}.orb{border-radius:50%;box-shadow:0 0 32px rgba(var(--t),.2)}button+button{margin-top:8px}</style><script>const saved=window.MultiCleanNative?.savedTheme?.()||'#22cc88';document.documentElement.style.setProperty('--t',[1,3,5].map(i=>parseInt(saved.slice(i,i+2),16)).join(','))</script><div class="brand">▥ &nbsp;MultiClean</div><main class="glass"><div class="orb"><svg viewBox="0 0 48 48" fill="none" stroke="#ede8ff" stroke-width="1.6"><path d="M8 18V8h10M30 8h10v10M40 30v10H30M18 40H8V30"/><path d="M18 18h12v12H18z" stroke-opacity=".5"/></svg></div><small>Seu espaço, conectado</small><h1>Suas telas.<br>Um só gesto.</h1><p>Conecte ao PC com a câmera e escolha onde seus vídeos aparecem.</p><div class="steps"><div><span>1</span>Instale e abra o MultiClean no PC.</div><div><span>2</span>Deixe o QR Code visível na primeira tela.</div><div><span>3</span>Aponte a câmera do celular.</div></div><button onclick="MultiCleanNative.scanQr()">Abrir câmera de conexão &nbsp; ↗</button><button onclick="MultiCleanNative.floating()">Reabrir ícone flutuante</button><div id="status" class="status"></div></main><div class="foot">PC e celular na mesma rede Wi-Fi.</div></html>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#0E1116;--text:#F4F1EE;--muted:#A3A8B3;font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;color:var(--text)}
+body{min-height:100vh;padding:27px 24px;background:radial-gradient(ellipse at 8% 4%,rgba(var(--t),.42),transparent 48%),radial-gradient(ellipse at 98% 88%,rgba(var(--t),.22),transparent 44%),var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-.03em}.brand b{font-weight:700}.brand svg{width:30px;height:30px;color:rgb(var(--t))}
+.card{margin:56px auto 20px;max-width:420px;padding:34px 28px;border:1px solid rgba(var(--t),.28);border-radius:32px;background:linear-gradient(145deg,rgba(var(--t),.14),transparent 60%),#161A21e6;box-shadow:inset 0 1px #ffffff10,0 30px 80px #0006}
+.orb{width:84px;height:84px;display:grid;place-items:center;margin:0 0 30px;border-radius:28px;color:#FFF7F3;background:linear-gradient(135deg,#FF7A45,#F23D5C);box-shadow:0 14px 40px rgba(var(--t),.35)}
+.orb svg{width:46px;height:46px}
+small{text-transform:uppercase;letter-spacing:2px;font-size:10px;color:rgb(var(--g))}
+h1{font-weight:600;letter-spacing:-.04em;font-size:34px;line-height:1.12;margin:14px 0 18px}
+p{color:var(--muted);font-size:14px;margin:0 0 24px}
+.steps{font-size:13px;color:#D9DBE0;display:grid;gap:14px;margin-bottom:30px}.steps div{display:flex;gap:12px;align-items:center}
+.steps span{display:grid;place-items:center;border:1px solid rgba(var(--t),.55);color:rgb(var(--g));border-radius:50%;width:26px;height:26px;flex-shrink:0;font-size:12px}
+button{width:100%;padding:15px;border:0;border-radius:16px;font:inherit;font-weight:600;color:var(--ink);background:rgb(var(--t));box-shadow:0 10px 30px rgba(var(--t),.3)}
+button.secondary{margin-top:10px;font-weight:500;color:var(--text);background:#ffffff0d;border:1px solid #ffffff1f;box-shadow:none}
+button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}.status{text-align:center;font-size:13px;margin-top:14px}
+</style>
+<script>
+// The phone keeps the PC's theme color; TelaDrop coral is the default.
+const saved=window.TelaDropNative?.savedTheme?.()||'#FF5C4D';
+const rgb=[1,3,5].map(i=>parseInt(saved.slice(i,i+2),16));
+document.documentElement.style.setProperty('--t',rgb.join(','));
+document.documentElement.style.setProperty('--g',rgb.map(n=>Math.round(n*.55+115)).join(','));
+</script>
+<div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg><span>Tela<b>Drop</b></span></div>
+<main class="card">
+ <div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg></div>
+ <small>Do celular para a tela</small>
+ <h1>Arraste. Solte.<br>Assista no PC.</h1>
+ <p>Conecte uma vez pela câmera. Depois é só arrastar a bolha para a tela onde o vídeo deve aparecer.</p>
+ <div class="steps"><div><span>1</span>Instale e abra o TelaDrop no PC.</div><div><span>2</span>Deixe o QR Code visível na tela.</div><div><span>3</span>Toque abaixo e aponte a câmera.</div></div>
+ <button onclick="TelaDropNative.scanQr()">Conectar ao PC</button>
+ <button class="secondary" onclick="TelaDropNative.floating()">Mostrar a bolha</button>
+ <div id="status" class="status" role="status"></div>
+</main>
+<div class="foot">PC e celular precisam estar na mesma rede Wi-Fi.</div>
+</html>

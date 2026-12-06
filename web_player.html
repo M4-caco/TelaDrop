@@ -1,25 +1,25 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MultiClean · vídeo</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TelaDrop · vídeo</title>
 <style>
-:root{color-scheme:dark;--accent:#a879ff;--rgb:168,121,255;font:14px 'Segoe UI',system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;background:#000;color:#fff;width:100%;height:100%;overflow:hidden}#player,iframe{width:100%;height:100%;border:0}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button{border:0;background:none}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
-#status{position:absolute;left:14px;right:72px;top:70px;width:fit-content;padding:10px 15px;background:#211c2fe8;border:1px solid #ffffff29;border-radius:14px;backdrop-filter:blur(18px);pointer-events:none}#status:empty{display:none}.chrome{position:absolute;z-index:5;opacity:0;transition:opacity .18s;pointer-events:none}body.controls .chrome{opacity:1;pointer-events:auto}#brand{left:20px;top:18px;font-size:17px;letter-spacing:-.3px;text-shadow:0 2px 15px #000}#brand b{color:var(--accent);font-size:24px;margin-right:8px}#brand small{display:block;font-size:9px;letter-spacing:2.5px;margin-left:34px;color:#ddd}#close{display:grid;place-items:center;padding:0;right:14px;top:14px;width:38px;height:38px;border:1px solid #ffffff70;border-radius:50%;font-size:28px;line-height:1;background:#18131f77;backdrop-filter:blur(16px)}
+:root{color-scheme:dark;--accent:#FF5C4D;--rgb:168,121,255;font:14px 'Segoe UI',system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;background:#000;color:#fff;width:100%;height:100%;overflow:hidden}#player,iframe{width:100%;height:100%;border:0}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button{border:0;background:none}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+#status{position:absolute;left:14px;right:72px;top:70px;width:fit-content;padding:10px 15px;background:#14181fe8;border:1px solid #ffffff29;border-radius:14px;backdrop-filter:blur(18px);pointer-events:none}#status:empty{display:none}.chrome{position:absolute;z-index:5;opacity:0;transition:opacity .18s;pointer-events:none}body.controls .chrome{opacity:1;pointer-events:auto}#brand{left:20px;top:18px;font-size:17px;letter-spacing:-.3px;text-shadow:0 2px 15px #000}#brand b{color:var(--accent);font-size:24px;margin-right:8px}#brand small{display:block;font-size:9px;letter-spacing:2.5px;margin-left:34px;color:#ddd}#close{display:grid;place-items:center;padding:0;right:14px;top:14px;width:38px;height:38px;border:1px solid #ffffff70;border-radius:50%;font-size:28px;line-height:1;background:#18131f77;backdrop-filter:blur(16px)}
 #dock{left:1.4%;right:1.4%;bottom:14px;padding:10px 18px 9px;border-radius:19px;border:1px solid rgba(var(--rgb),.3);background:linear-gradient(115deg,rgba(var(--rgb),.23),#211a2ae0);backdrop-filter:blur(24px) saturate(130%);box-shadow:inset 0 1px #ffffff12,0 6px 30px #0006}#seek{display:block;width:100%;height:10px;margin:0 0 10px;accent-color:var(--accent);cursor:pointer}#row{display:flex;gap:10px;align-items:center;min-height:30px}#play{font-size:24px;width:32px;line-height:1}#jump-back,#jump-forward{font-size:13px;padding:4px 3px}#time{color:#e1d8ea;font-size:12px;font-variant-numeric:tabular-nums}#live{font-size:13px;white-space:nowrap;padding:4px 13px;border:1px solid #ffffff20;border-radius:30px;background:#ffffff09}#live:before{content:'●';color:#ff304e;margin-right:7px}#spacer{flex:1}select{border-radius:30px;padding:5px 12px;border:1px solid #ffffff24;background:#251e32;max-width:145px}option{background:#211b2c}#volume-button{font-size:21px;width:32px}#volume-popover{position:absolute;right:13px;bottom:calc(100% + 15px);width:66px;height:180px;padding:10px 8px 14px;border:1px solid #ffffff55;border-radius:17px;background:#241f2bdb;backdrop-filter:blur(20px);text-align:center;box-shadow:0 8px 24px #0005}#volume-value{display:block;font-size:16px;margin-bottom:10px}#volume{writing-mode:vertical-lr;direction:rtl;width:28px;height:125px;margin:0;accent-color:var(--accent)}#jump-feedback{position:absolute;z-index:6;top:44%;left:24%;transform:translate(-50%,-50%);min-width:120px;min-height:120px;display:grid;place-content:center;gap:4px;border-radius:50%;border:1px solid rgba(var(--rgb),.4);background:radial-gradient(circle,rgba(var(--rgb),.36),rgba(var(--rgb),.13));backdrop-filter:blur(8px);text-align:center;font-size:24px;pointer-events:none}#jump-feedback b{font-size:35px;line-height:1}#jump-feedback span{font-size:22px}
 @media(max-width:550px){#brand{font-size:12px;left:12px;top:12px}#brand b{font-size:20px}#brand small{font-size:8px;letter-spacing:1px}#dock{padding:8px 10px;bottom:8px;border-radius:14px}#row{gap:5px}#time{display:none}select{max-width:95px;padding:5px 7px;font-size:12px}#jump-back,#jump-forward{font-size:11px}#live{font-size:10px;padding:3px 6px}#close{width:30px;height:30px;font-size:23px;top:9px;right:9px}#jump-feedback{min-width:85px;min-height:85px}#jump-feedback span{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.chrome{transition:none}}
 </style>
 <div id="player"></div><div id="status" role="status">Carregando vídeo…</div>
-<div id="brand" class="chrome"><b>▶</b>MultiClean Windows<small>VIDEO PLAYER</small></div>
+<div id="brand" class="chrome"><b><svg style="width:1em;height:1em;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path class="drop" d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg></b>Tela<strong>Drop</strong></div>
 <button id="close" class="chrome" aria-label="Fechar este vídeo" title="Fechar vídeo">×</button>
 <div id="jump-feedback" hidden aria-live="polite"><b>≫</b><span>+10 s</span></div>
 <div id="dock" class="chrome"><input id="seek" type="range" min="0" max="1" value="0" step="1" aria-label="Posição do vídeo"><div id="row"><button id="play" aria-label="Pausar">Ⅱ</button><button id="jump-back" aria-label="Voltar 10 segundos">−10</button><button id="jump-forward" aria-label="Avançar 10 segundos">+10</button><span id="live" hidden>AO VIVO</span><span id="time">0:00</span><span id="spacer"></span><select id="rate" aria-label="Velocidade de reprodução"></select><select id="quality" aria-label="Qualidade do vídeo"></select><button id="volume-button" aria-label="Volume deste vídeo" aria-expanded="false">♪</button></div><div id="volume-popover" hidden><output id="volume-value">20%</output><input id="volume" type="range" min="0" max="100" value="20" aria-label="Volume deste vídeo" orient="vertical"></div></div>
 <script>
 'use strict';
-const source=__FLOWLINK_SOURCE__;
-const s=window.flowlinkState={ready:false,playing:false,ended:false,time:0,duration:0,volume:0,muted:true,error:null,platform:source.platform,is_live:source.is_live===true,rates:[1]};
+const source=__TELADROP_SOURCE__;
+const s=window.teladropState={ready:false,playing:false,ended:false,time:0,duration:0,volume:0,muted:true,error:null,platform:source.platform,is_live:source.is_live===true,rates:[1]};
 let p=null,desired={volume:0,mute:true},wanted='play',audioSerial=0,ui={},hoverUntil=0,volumeUntil=0,editingSeek=false,editingVolume=false;
 const $=id=>document.getElementById(id);
 const message=text=>$('status').textContent=text;
 const fail=text=>{s.error=text;message(text)};
-window.flowlinkCommand=(action,value)=>{
+window.teladropCommand=(action,value)=>{
  if(action==='theme'){if(/^#[a-f\d]{6}$/i.test(value)){document.documentElement.style.setProperty('--accent',value);document.documentElement.style.setProperty('--rgb',[1,3,5].map(i=>parseInt(value.slice(i,i+2),16)).join(','))}return}
  if(action==='ui_state'){ui=value||{};render();return}
  if(action==='audio'){desired={volume:value.volume,mute:value.mute};audioSerial=value.serial}
@@ -47,13 +47,13 @@ async function action(name,value){
  try{
   if(window.pywebview?.api?.command){await pywebview.api.command(name,value??null);return}
   if(name==='close')return;
-  if(name==='jump'){flowlinkCommand('seek',Math.max(0,Math.min(s.duration,s.time+value)));return}
-  if(name==='volume')flowlinkCommand('mute',false);
-  flowlinkCommand(name,value);
+  if(name==='jump'){teladropCommand('seek',Math.max(0,Math.min(s.duration,s.time+value)));return}
+  if(name==='volume')teladropCommand('mute',false);
+  teladropCommand(name,value);
  }catch(_){message('Não foi possível aplicar o controle. Tente novamente.')}
 }
 function showControls(){hoverUntil=Date.now()+2500;document.body.classList.add('controls')}
-window.flowlinkHover=(x,y)=>{showControls()};
+window.teladropHover=(x,y)=>{showControls()};
 function options(select,rows,value){const key=JSON.stringify(rows);if(select.dataset.key!==key){select.replaceChildren(...rows.map(q=>new Option(q.label,q.id)));select.dataset.key=key}select.value=String(value)}
 function clock(value){let n=Math.max(0,Math.floor(value||0)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),t=String(n%60).padStart(2,'0');return (h?h+':'+String(m).padStart(2,'0'):m)+':'+t}
 function render(){
@@ -89,7 +89,7 @@ for(const name of ['mousemove','pointerdown','focusin'])document.addEventListene
 if(!/Windows/.test(navigator.userAgent))document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();action('toggle_presentation')}});
 document.addEventListener('click',e=>{if(e.detail>0)e.target.closest('button')?.blur()});
 document.addEventListener('click',e=>{if(e.target.closest('#dock,#close,#brand')||e.detail===0)return;const x=e.clientX/innerWidth;if(x<.33||x>.67){if(ui.seekable??(s.duration>0&&!s.is_live))action('jump',x<.33?-10:10)}else action(s.playing?'pause':'play')});
-function ready(){s.ready=true;message('');flowlinkCommand('volume',desired.volume);flowlinkCommand('mute',desired.mute);flowlinkCommand(wanted);showControls()}
+function ready(){s.ready=true;message('');teladropCommand('volume',desired.volume);teladropCommand('mute',desired.mute);teladropCommand(wanted);showControls()}
 function script(url,onload){const el=document.createElement('script');el.src=url;el.onerror=()=>fail('Falha ao conectar a plataforma. Verifique a internet.');if(onload)el.onload=onload;document.head.append(el)}
 if(source.platform==='youtube'){
  window.onYouTubeIframeAPIReady=()=>{

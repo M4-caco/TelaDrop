@@ -7,8 +7,8 @@ with sync_playwright() as p:
  for width in [320,360,393,412,800,1280]:
   page=b.new_page(viewport={'width':width,'height':900},device_scale_factor=1)
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.route('http://multiclean.test/**',lambda route:route.fulfill(content_type='text/html',body=(root/'Previa-Visual.html').read_text()))
-  page.set_content((root/'Previa-Visual.html').read_text().replace("const suppliedToken=new URLSearchParams(location.search).get('token');","const suppliedToken=null;").replace("const token=suppliedToken||sessionStorage.getItem('flowlink-token');","const token=null;"));page.wait_for_function("document.querySelectorAll('.grid-choice').length===7")
+  page.route('http://teladrop.test/**',lambda route:route.fulfill(content_type='text/html',body=(root/'Previa-Visual.html').read_text()))
+  page.set_content((root/'Previa-Visual.html').read_text().replace("const suppliedToken=new URLSearchParams(location.search).get('token');","const suppliedToken=null;").replace("const token=suppliedToken||sessionStorage.getItem('teladrop-token');","const token=null;"));page.wait_for_function("document.querySelectorAll('.grid-choice').length===7")
   buttons=page.locator('.transport button'); assert buttons.count()==5
   rects=[x.bounding_box() for x in buttons.all()]; assert max(r['y']+r['height']/2 for r in rects)-min(r['y']+r['height']/2 for r in rects)<1,rects
   assert all(rects[i]['x']+rects[i]['width']<=rects[i+1]['x']+.1 for i in range(4)),rects
@@ -18,7 +18,7 @@ with sync_playwright() as p:
   buttons.nth(0).click();page.wait_for_function("demoState.players.find(x=>x.id==='two').time===78")
   buttons.nth(3).click();page.wait_for_function("demoState.players.find(x=>x.id==='two').rate===2")
   buttons.nth(2).click();page.wait_for_function("demoState.players.find(x=>x.id==='two').rate===1")
-  if width in (393,1280):page.screenshot(path=f'/mnt/data/MultiClean-beta5-painel-{width}.png',full_page=True)
+  if width in (393,1280):page.screenshot(path=f'/mnt/data/TelaDrop-beta5-painel-{width}.png',full_page=True)
   page.evaluate("document.querySelector('#preferences').showModal()")
   assert page.locator('.grid-monitor').count()==2
   assert page.locator('.grid-monitor').nth(0).locator('.grid-choice').count()==4
@@ -31,7 +31,7 @@ with sync_playwright() as p:
   g.locator('[data-grid="3v"]').click();page.wait_for_function("document.querySelectorAll('.grid-monitor')[1].querySelector('[data-grid=\"3v\"]').getAttribute('aria-pressed')==='true'")
   assert g.locator('[data-grid="3v"] .grid-zone').count()==3
   g.locator('[data-grid="2v"]').click();page.wait_for_function("document.querySelectorAll('.grid-monitor')[1].querySelector('[data-grid=\"2v\"]').getAttribute('aria-pressed')==='true'")
-  if width in (393,1280):page.screenshot(path=f'/mnt/data/MultiClean-beta5-grades-{width}.png',full_page=True)
+  if width in (393,1280):page.screenshot(path=f'/mnt/data/TelaDrop-beta5-grades-{width}.png',full_page=True)
   assert not errors,errors
   print(f'{width}px: cinco controles alinhados, sem sobreposição, saltos/velocidade/play, grades e bloqueio de monitor ocupado: OK')
   page.close()

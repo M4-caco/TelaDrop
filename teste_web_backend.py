@@ -1,7 +1,7 @@
 import unittest,sys
 from unittest.mock import Mock,patch
 import web_backend as web
-import flowlink as f
+import teladrop as f
 import teste_layout as layout_fixtures
 class Event:
     def __init__(self):self.handlers=[]
@@ -22,7 +22,7 @@ class Worker(unittest.TestCase):
             if len(ticks)==1:window.events.loaded.emit()
             else:window.events.closed.emit()
         with patch.dict(sys.modules,{'webview':fake}),patch.object(web.time,'sleep',side_effect=sleep):web.web_worker(pipe,'http://localhost/player',(0,0,640,360))
-        self.assertEqual(sum('flowlinkCommand("audio"' in code for code in calls),1);self.assertTrue(any('flowlinkCommand("play"' in code for code in calls));pipe.close.assert_called_once()
+        self.assertEqual(sum('teladropCommand("audio"' in code for code in calls),1);self.assertTrue(any('teladropCommand("play"' in code for code in calls));pipe.close.assert_called_once()
     def test_web_source_shares_layout_and_is_independent(self):
         fixture=layout_fixtures.Layout();fixture.setUp();a=fixture.a;a.web_tickets={};a.jobs=Mock()
         source={'backend':'web','platform':'youtube','uri':'https://youtu.be/M7lc1UVf-VE','media_id':'M7lc1UVf-VE','title':'YouTube'}

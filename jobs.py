@@ -5,10 +5,10 @@ from sources import SourceError
 
 class Jobs:
     def __init__(self):
-        self.lock=threading.RLock(); self.items={}; self.pool=ThreadPoolExecutor(max_workers=2,thread_name_prefix='FlowLink-source'); self.closed=False
+        self.lock=threading.RLock(); self.items={}; self.pool=ThreadPoolExecutor(max_workers=2,thread_name_prefix='TelaDrop-source'); self.closed=False
     def submit(self,work,commit,prepare=False):
         with self.lock:
-            if self.closed: raise SourceError('FlowLink esta encerrando.')
+            if self.closed: raise SourceError('TelaDrop esta encerrando.')
             now=time.monotonic()
             self.items={k:v for k,v in self.items.items() if now-v['_time']<1800}
             if sum(v['status'] in ('queued','resolving','opening','committing') for v in self.items.values())>=8:

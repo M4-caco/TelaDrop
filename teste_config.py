@@ -1,7 +1,7 @@
 import tempfile,unittest,json
 from pathlib import Path
 from unittest.mock import patch
-import flowlink as f
+import teladrop as f
 class Config(unittest.TestCase):
     def setUp(self):self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.path=Path(self.temp.name)/'settings.json'
     def test_recover_previous_configuration(self):

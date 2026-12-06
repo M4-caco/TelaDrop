@@ -1,1 +1,9 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96"><path android:pathData="M0,0h96v96h-96z"><aapt:attr name="android:fillColor"><gradient android:startX="12" android:startY="0" android:endX="85" android:endY="96" android:startColor="#69345e" android:centerColor="#3e2a55" android:endColor="#849bd3" android:type="linear"/></aapt:attr></path><path android:fillColor="#16ffffff" android:strokeColor="#77ece3ff" android:strokeWidth="1" android:pathData="M21,19h54a10,10 0,0 1,10 10v38a10,10 0,0 1,-10 10h-54a10,10 0,0 1,-10 -10v-38a10,10 0,0 1,10 -10z"/><path android:fillColor="#00000000" android:strokeColor="#f4edff" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M28,30h40a4,4 0,0 1,4 4v22a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-22a4,4 0,0 1,4 -4z M48,34v22 M28,45h40 M48,60v7 M38,68h20"/></vector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+ <path android:pathData="M21,0h54a21,21 0,0 1,21 21v54a21,21 0,0 1,-21 21h-54a21,21 0,0 1,-21 -21v-54a21,21 0,0 1,21 -21z">
+  <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="0" android:endX="96" android:endY="96" android:startColor="#FF7A45" android:endColor="#F23D5C"/></aapt:attr>
+ </path>
+ <group android:translateX="12" android:translateY="12" android:scaleX="3" android:scaleY="3">
+  <path android:strokeColor="#FFF7F3" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.2,6H6.5A3.5,3.5 0,0 0,3 9.5v6A3.5,3.5 0,0 0,6.5 19h11a3.5,3.5 0,0 0,3.5 -3.5v-6A3.5,3.5 0,0 0,17.5 6h-2.7 M9.5,22h5"/>
+  <path android:fillColor="#FFF7F3" android:pathData="M12,2.6c0,0 -3.1,4.1 -3.1,6.9a3.1,3.1 0,0 0,6.2 0c0,-2.8 -3.1,-6.9 -3.1,-6.9z"/>
+ </group>
+</vector>

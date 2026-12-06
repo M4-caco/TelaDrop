@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import com.google.zxing.*;
 import com.google.zxing.common.HybridBinarizer;
 import java.awt.image.BufferedImage;
@@ -45,7 +45,7 @@ public final class NativeLogicTest {
   check(MediaLink.onlyStream(new Object[]{"https://m.example/a","https://m.example/b"})==null,"Ambiguous notification is skipped");
   String url="http://192.168.1.10:8765/control-ui?token=abcdefghijklmnopqrstuvwxyz_12345";
   check(PairingUrl.valid(url),"Valid local pairing shape");
-  check(!PairingUrl.valid("https://evil.test/control-ui?token=abcdefghijklmnopqrstuvwxyz_12345"),"Non-FlowLink scheme rejected");
+  check(!PairingUrl.valid("https://evil.test/control-ui?token=abcdefghijklmnopqrstuvwxyz_12345"),"Non-TelaDrop scheme rejected");
   check(!PairingUrl.valid(url.replace("/control-ui","/other")),"Wrong path rejected");
   check(!PairingUrl.valid(url+"&token=abcdefghijklmnopqrstuvwxyz_12345"),"Duplicate token rejected");
   check(!PairingUrl.valid(url.replace("abcdefghijklmnopqrstuvwxyz_12345","short")),"Short token rejected");

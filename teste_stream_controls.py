@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock,patch
-import flowlink as f
+import teladrop as f
 class StreamControls(unittest.TestCase):
     def setUp(self):
         self.app=f.App.__new__(f.App)

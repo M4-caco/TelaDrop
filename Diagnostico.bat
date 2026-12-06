@@ -3,6 +3,6 @@ setlocal
 cd /d "%~dp0"
 call "%~dp0Ambiente.bat"
 if errorlevel 1 goto fim
-"%MULTICLEAN_PYTHON%" "%~dp0flowlink.py"
+"%TELADROP_PYTHON%" "%~dp0teladrop.py"
 :fim
 pause

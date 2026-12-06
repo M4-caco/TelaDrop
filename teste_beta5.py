@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock,patch
-import flowlink as f
+import teladrop as f
 class ApprovedGrids(unittest.TestCase):
  def setUp(self):
   self.old=f.cfg.copy();f.cfg['screens']={};f.cfg['display_profile']={}

@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 import android.content.Context;
 import android.graphics.*;
 import android.view.View;
@@ -46,7 +46,7 @@ final class TransferMap extends View {
  }
  static final class Target {final String monitor,area;final RectF box;final boolean occupied;Target(String m,String a,RectF b,boolean o){monitor=m;area=a;box=b;occupied=o;}String key(){return monitor+":"+area;}}
  private JSONObject state;private final Paint paint=new Paint(3);private final List<Target> cells=new ArrayList<>();private final List<RectF> screens=new ArrayList<>();private final List<String> mids=new ArrayList<>();private float lastRawX,lastRawY;private boolean touched=false;Target currentTarget(){return target;}private Target target;private String title="Video",status="Lendo monitores…";private final float density;
- TransferMap(Context c){super(c);density=getResources().getDisplayMetrics().density;setContentDescription("Destinos MultiClean. Toque ou arraste para uma regiao.");}
+ TransferMap(Context c){super(c);density=getResources().getDisplayMetrics().density;setContentDescription("Destinos TelaDrop. Toque ou arraste para uma regiao.");}
  void setState(JSONObject s){state=s;build();if(touched)hitRaw(lastRawX,lastRawY);invalidate();}void text(String t,String s){title=t;status=s;invalidate();}
  Target hitRaw(float x,float y){lastRawX=x;lastRawY=y;touched=true;int[] origin=new int[2];getLocationOnScreen(origin);float xx=(x-origin[0])/Math.max(.01f,getScaleX()),yy=(y-origin[1])/Math.max(.01f,getScaleY());Target t=null;for(int i=0;i<screens.size();i++){RectF b=screens.get(i);if(!b.contains(xx,yy))continue;float nx=(xx-b.left)/b.width(),ny=(yy-b.top)/b.height();String mid=mids.get(i);if(Math.abs(nx-.5)<.13&&Math.abs(ny-.5)<.13)t=new Target(mid,"full",b,occupied(mid,"full"));else for(Target cell:cells)if(cell.monitor.equals(mid)&&cell.box.contains(xx,yy)){t=cell;break;}break;}target=t;invalidate();return t;}
  @Override protected void onSizeChanged(int w,int h,int ow,int oh){build();}

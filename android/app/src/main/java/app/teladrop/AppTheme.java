@@ -1,11 +1,12 @@
-package app.flowlink.companion;
+package app.teladrop;
 
 import android.graphics.Color;
 import org.json.JSONObject;
 
 final class AppTheme {
+ static final String BRAND="#FF5C4D";
  static int cached(android.content.Context context){
-  return Color.parseColor(context.getSharedPreferences("ui",0).getString("theme","#22cc88"));
+  return Color.parseColor(context.getSharedPreferences("ui",0).getString("theme",AppTheme.BRAND));
  }
  static void remember(android.content.Context context,String value){
   if(value==null||!value.matches("#[0-9a-fA-F]{6}"))return;
@@ -14,7 +15,7 @@ final class AppTheme {
  }
  static int accent(JSONObject state) {
   try {return Color.parseColor(state.getString("preview_color"));}
-  catch(Exception ignored) {return 0xff22cc88;}
+  catch(Exception ignored) {return 0xffFF5C4D;}
  }
  static int tint(int accent,int base,float amount) {
   return Color.rgb(Math.round(Color.red(base)*(1-amount)+Color.red(accent)*amount),

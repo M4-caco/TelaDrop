@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 from types import SimpleNamespace
-from flowlink import App
+from teladrop import App
 from variants import from_dlna, from_extractor
 
 A='https://media.example/a'

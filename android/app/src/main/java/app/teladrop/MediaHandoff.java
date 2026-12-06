@@ -1,4 +1,4 @@
-package app.flowlink.companion;
+package app.teladrop;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -41,7 +41,7 @@ final class MediaHandoff {
    Intent intent=new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP)
      .putExtra("return_pkg",pkg).putExtra("transferred",true);
    try{context.startActivity(intent);}catch(RuntimeException ignored){
-    android.widget.Toast.makeText(context,"Vídeo aberto no PC. Toque duas vezes na bolha para abrir o MultiClean.",android.widget.Toast.LENGTH_LONG).show();
+    android.widget.Toast.makeText(context,"Vídeo aberto no PC. Toque duas vezes na bolha para abrir o TelaDrop.",android.widget.Toast.LENGTH_LONG).show();
    }
   }});
  }
