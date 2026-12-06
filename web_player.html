@@ -5,7 +5,39 @@
 #dock{left:1.4%;right:1.4%;bottom:14px;padding:10px 18px 9px;border-radius:19px;border:1px solid rgba(var(--rgb),.3);background:linear-gradient(115deg,rgba(var(--rgb),.23),#211a2ae0);backdrop-filter:blur(24px) saturate(130%);box-shadow:inset 0 1px #ffffff12,0 6px 30px #0006}#seek{display:block;width:100%;height:10px;margin:0 0 10px;accent-color:var(--accent);cursor:pointer}#row{display:flex;gap:10px;align-items:center;min-height:30px}#play{font-size:24px;width:32px;line-height:1}#jump-back,#jump-forward{font-size:13px;padding:4px 3px}#time{color:#e1d8ea;font-size:12px;font-variant-numeric:tabular-nums}#live{font-size:13px;white-space:nowrap;padding:4px 13px;border:1px solid #ffffff20;border-radius:30px;background:#ffffff09}#live:before{content:'●';color:#ff304e;margin-right:7px}#spacer{flex:1}select{border-radius:30px;padding:5px 12px;border:1px solid #ffffff24;background:#251e32;max-width:145px}option{background:#211b2c}#volume-button{font-size:21px;width:32px}#volume-popover{position:absolute;right:13px;bottom:calc(100% + 15px);width:66px;height:180px;padding:10px 8px 14px;border:1px solid #ffffff55;border-radius:17px;background:#241f2bdb;backdrop-filter:blur(20px);text-align:center;box-shadow:0 8px 24px #0005}#volume-value{display:block;font-size:16px;margin-bottom:10px}#volume{writing-mode:vertical-lr;direction:rtl;width:28px;height:125px;margin:0;accent-color:var(--accent)}#jump-feedback{position:absolute;z-index:6;top:44%;left:24%;transform:translate(-50%,-50%);min-width:120px;min-height:120px;display:grid;place-content:center;gap:4px;border-radius:50%;border:1px solid rgba(var(--rgb),.4);background:radial-gradient(circle,rgba(var(--rgb),.36),rgba(var(--rgb),.13));backdrop-filter:blur(8px);text-align:center;font-size:24px;pointer-events:none}#jump-feedback b{font-size:35px;line-height:1}#jump-feedback span{font-size:22px}
 @media(max-width:550px){#brand{font-size:12px;left:12px;top:12px}#brand b{font-size:20px}#brand small{font-size:8px;letter-spacing:1px}#dock{padding:8px 10px;bottom:8px;border-radius:14px}#row{gap:5px}#time{display:none}select{max-width:95px;padding:5px 7px;font-size:12px}#jump-back,#jump-forward{font-size:11px}#live{font-size:10px;padding:3px 6px}#close{width:30px;height:30px;font-size:23px;top:9px;right:9px}#jump-feedback{min-width:85px;min-height:85px}#jump-feedback span{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.chrome{transition:none}}
-</style>
+/* <liquid-glass> */
+:root{--lg-ink:#0B0D12;--lg-text:#F6F3F1;--lg-muted:rgba(246,243,241,.62);
+ --lg-fill:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 60%,rgba(255,255,255,.07));
+ --lg-blur:blur(26px) saturate(185%);
+ --lg-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 22px rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.38)}
+/* Liquid backdrop: slow coral blobs give the glass something to bend. */
+.lg-liquid{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:
+ radial-gradient(28vmax 24vmax at 18% 22%,rgba(var(--rgb,255,92,77),.55),transparent 70%),
+ radial-gradient(26vmax 22vmax at 78% 30%,rgba(255,138,61,.38),transparent 70%),
+ radial-gradient(30vmax 26vmax at 60% 82%,rgba(242,61,92,.42),transparent 70%),
+ radial-gradient(24vmax 20vmax at 22% 78%,rgba(120,90,255,.22),transparent 70%),var(--lg-ink);
+ filter:blur(30px);animation:lg-flow 26s ease-in-out infinite alternate}
+@keyframes lg-flow{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(8deg)}100%{transform:translate3d(-2vmax,2vmax,0) rotate(-6deg)}}
+.lg-glass{position:relative;background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid rgba(255,255,255,.13);box-shadow:var(--lg-shadow)}
+.lg-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Lens refraction where Chromium supports SVG filters as backdrop (WebView2, Android WebView). */
+.lg-lens{-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:url(#lg-refract) blur(10px) saturate(190%)}
+.lg-drop{background:radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 120%,rgba(255,255,255,.25),transparent 55%),var(--accent,#FF5C4D);
+ color:var(--lg-ink);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,0,0,.18),0 10px 28px rgba(var(--rgb,255,92,77),.45)}
+@media (prefers-reduced-motion:reduce){.lg-liquid{animation:none}}
+
+#dock{background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid rgba(255,255,255,.13);box-shadow:var(--lg-shadow);border-radius:22px}
+#dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#close{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25);border-radius:50%;color:#fff}
+#status,#jump-feedback{background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid rgba(255,255,255,.13);box-shadow:var(--lg-shadow);border-radius:18px}
+#play{background:radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 120%,rgba(255,255,255,.25),transparent 55%),var(--accent,#FF5C4D);color:var(--lg-ink);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,0,0,.18),0 10px 28px rgba(var(--rgb,255,92,77),.45);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;-webkit-backdrop-filter:none;backdrop-filter:url(#lg-refract) blur(6px)}
+#play svg{width:18px;height:18px}
+#row button:not(#play),#row select{border-radius:12px;padding:5px 10px}
+#row button:not(#play):hover,#row select:hover{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25)}
+/* </liquid-glass> */
+</style><!--liquid-glass--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="lg-liquid" aria-hidden="true"></div>
 <div id="player"></div><div id="status" role="status">Carregando vídeo…</div>
 <div id="brand" class="chrome"><b><svg style="width:1em;height:1em;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path class="drop" d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg></b>Tela<strong>Drop</strong></div>
 <button id="close" class="chrome" aria-label="Fechar este vídeo" title="Fechar vídeo">×</button>
@@ -59,7 +91,7 @@ function clock(value){let n=Math.max(0,Math.floor(value||0)),h=Math.floor(n/3600
 function render(){
  const state=Object.assign({},s,ui),live=state.is_live===true,seekable=ui.seekable??(s.ready&&s.duration>0&&!live);
  $('live').hidden=!live;$('time').hidden=live;$('time').textContent=s.duration?clock(s.time)+' / '+clock(s.duration):'Carregando…';
- $('play').textContent=s.playing?'Ⅱ':'▶';$('play').setAttribute('aria-label',s.playing?'Pausar':'Reproduzir');
+ $('play').innerHTML=s.playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/></svg>';$('play').setAttribute('aria-label',s.playing?'Pausar':'Reproduzir');
  $('seek').disabled=!seekable;$('seek').max=Math.max(1,s.duration);if(!editingSeek)$('seek').value=s.time;
  $('jump-back').disabled=$('jump-forward').disabled=!seekable;
  const rates=Array.from(new Set([...(s.rates||[1]),1,2,4,8,16])).sort((a,b)=>a-b);

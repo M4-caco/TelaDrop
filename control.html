@@ -153,38 +153,6 @@ body:not(.desktop) #workspace>.intro{display:none}
  body:not(.desktop) #controls.player-card{row-gap:7px}
 }
 
-/* TelaDrop brand layer: neutral surfaces, coral only for action and selection. Keep last. */
-:root{--ink-0:#0E1116;--surface:#161A21;--surface-2:#1C212A;--line:#262C36;--text:#F4F1EE;--muted:#A3A8B3;--glass:var(--surface);--edge:var(--line);font-family:"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif}
-body{background:radial-gradient(ellipse at 0% 0%,rgba(var(--rgb),.13),transparent 42%),var(--ink-0);background-attachment:fixed}
-.glass,#controls .playback-module,#controls .player-heading,#volume-control .pillar,dialog{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px #ffffff08,0 12px 32px #0000004d;backdrop-filter:none;-webkit-backdrop-filter:none}
-#controls .player-heading{border-top:1px solid var(--line)}
-.eyebrow,.grid-choice[aria-pressed=true]{color:var(--muted)}
-.eyebrow{letter-spacing:.08em;font-size:11px;font-weight:600}
-h2{font-weight:600;letter-spacing:-.01em}
-button,.button-link{background:var(--surface-2);border:1px solid var(--line);box-shadow:none;border-radius:12px;color:var(--text)}
-button:hover,.button-link:hover{background:#232933}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.top-actions .icon-button{background:transparent;border-color:transparent;color:var(--muted)}
-.top-actions .icon-button:hover{background:#ffffff0d;color:var(--text)}
-#controls .transport button{background:transparent;border:0;box-shadow:none;color:var(--text)}
-#controls .transport button:hover{background:#ffffff0f}
-#controls .transport #play.play-toggle{background:var(--accent);color:var(--ink);border:0;box-shadow:0 8px 24px rgba(var(--rgb),.35)}
-#controls .end-button{background:transparent;border:1px solid var(--line);color:var(--muted)}
-#controls .end-button:hover{background:#ff5c4d14;border-color:#ff5c4d66;color:#FFA69D}
-#controls #volfill{background:var(--accent)}
-dialog::backdrop{background:#05070acc}
-#preferences-close{width:36px;height:36px;padding:0;border-radius:50%;background:transparent;border-color:transparent;color:var(--muted)}
-#preferences-close:hover{background:#ffffff0d;color:var(--text)}
-.pref-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:4px 0 12px}
-.grid-choice,.glass.grid-choice{background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
-.grid-choice[aria-pressed=true]{background:rgba(var(--rgb),.1);border-color:var(--accent);color:var(--text)}
-.grid-choice .grid-frame{fill:#12161D;stroke:#3A414D}.grid-choice .grid-zone{fill:#1F252E;stroke:#3A414D}
-.grid-choice[aria-pressed=true] .grid-zone{fill:var(--accent);fill-opacity:.3;stroke:var(--accent)}
-#theme-menu{background:var(--surface-2);border:1px solid var(--line)}#theme-menu summary{background:transparent;border:0}
-body:not(.desktop) #map-wrap{background:#0B0E13;border:1px solid var(--line);border-radius:14px}
-input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
-input[type=range]{accent-color:var(--accent)}
-.status:before{background:#3BD671;box-shadow:0 0 10px #3bd67180}
 
 #td-toast{position:fixed;left:50%;bottom:24px;z-index:2000;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:16px;background:#1C212A;border:1px solid #2C323D;box-shadow:0 18px 40px #0008;color:var(--text);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
 #td-toast.show{transform:translate(-50%,0);opacity:1}
@@ -205,7 +173,64 @@ input[type=range]{accent-color:var(--accent)}
 #app-update{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border-radius:16px;background:rgba(var(--rgb),.12);border:1px solid rgba(var(--rgb),.45)}
 #app-update b{display:block;font-size:14px}#app-update small{color:var(--muted);font-size:12px}
 #app-update button{background:var(--accent);color:var(--ink);border:0;font-weight:600;padding:9px 16px}
-</style><link rel="stylesheet" href="/desktop-ui.css">
+/* <liquid-glass> */
+:root{--lg-ink:#0B0D12;--lg-text:#F6F3F1;--lg-muted:rgba(246,243,241,.62);
+ --lg-fill:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 60%,rgba(255,255,255,.07));
+ --lg-blur:blur(26px) saturate(185%);
+ --lg-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 22px rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.38)}
+/* Liquid backdrop: slow coral blobs give the glass something to bend. */
+.lg-liquid{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:
+ radial-gradient(28vmax 24vmax at 18% 22%,rgba(var(--rgb,255,92,77),.55),transparent 70%),
+ radial-gradient(26vmax 22vmax at 78% 30%,rgba(255,138,61,.38),transparent 70%),
+ radial-gradient(30vmax 26vmax at 60% 82%,rgba(242,61,92,.42),transparent 70%),
+ radial-gradient(24vmax 20vmax at 22% 78%,rgba(120,90,255,.22),transparent 70%),var(--lg-ink);
+ filter:blur(30px);animation:lg-flow 26s ease-in-out infinite alternate}
+@keyframes lg-flow{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(3vmax,-2vmax,0) rotate(8deg)}100%{transform:translate3d(-2vmax,2vmax,0) rotate(-6deg)}}
+.lg-glass{position:relative;background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid rgba(255,255,255,.13);box-shadow:var(--lg-shadow)}
+.lg-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Lens refraction where Chromium supports SVG filters as backdrop (WebView2, Android WebView). */
+.lg-lens{-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:url(#lg-refract) blur(10px) saturate(190%)}
+.lg-drop{background:radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 120%,rgba(255,255,255,.25),transparent 55%),var(--accent,#FF5C4D);
+ color:var(--lg-ink);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,0,0,.18),0 10px 28px rgba(var(--rgb,255,92,77),.45)}
+@media (prefers-reduced-motion:reduce){.lg-liquid{animation:none}}
+
+html{background:var(--lg-ink)}
+html body,html body.desktop{background:transparent;color:var(--lg-text);font-family:"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif}
+.glass,#controls .playback-module,#controls .player-heading,#volume-control .pillar,dialog,#theme-menu,html body.desktop #captured-videos,html body.desktop .topbar,#td-toast{background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid rgba(255,255,255,.13);box-shadow:var(--lg-shadow)}
+.glass,#controls .playback-module,#controls .player-heading,#volume-control .pillar,html body.desktop #captured-videos,#theme-menu{border-radius:24px}
+dialog{border-radius:28px;color:var(--lg-text)} dialog::backdrop{background:rgba(6,8,12,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.glass::before,#controls .playback-module::before,#controls .player-heading::before,#volume-control .pillar::before,html body.desktop #captured-videos::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.22));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#controls .playback-module,#controls .player-heading,#volume-control .pillar,html body.desktop #captured-videos{position:relative}
+html body.desktop .topbar{border:0;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0;box-shadow:inset 0 -1px 0 rgba(255,255,255,.04)}
+html body.desktop #desktop-rail{background:rgba(255,255,255,.03);border-right:1px solid rgba(255,255,255,.08)}
+.eyebrow,.pref-title{color:var(--lg-muted);letter-spacing:.08em;font-weight:600}
+small,.muted,.hint,.footer,#time,#audio-info,#ownership{color:var(--lg-muted)}
+button,.button-link,html body.desktop .monitor-actions button{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25);border-radius:14px;color:var(--lg-text)}
+button:hover,.button-link:hover{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08))}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.top-actions .icon-button,#preferences-close,html body.desktop #desktop-rail button{border-radius:50%}
+#controls .transport button{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#controls .transport button:hover{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25)}
+#controls .transport #play.play-toggle,html body.desktop #watch-button{background:radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 120%,rgba(255,255,255,.25),transparent 55%),var(--accent,#FF5C4D);color:var(--lg-ink);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,0,0,.18),0 10px 28px rgba(var(--rgb,255,92,77),.45)}
+#controls .transport #play.play-toggle{-webkit-backdrop-filter:none;backdrop-filter:url(#lg-refract) blur(6px)}
+#controls .end-button{color:var(--lg-muted)}#controls .end-button:hover{color:#FFB3AB;border-color:rgba(255,92,77,.5)}
+#controls #volfill{background:linear-gradient(0deg,var(--accent),rgba(255,255,255,.75))}
+.grid-choice{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25);border-radius:18px;color:var(--lg-muted)}
+.grid-choice[aria-pressed=true]{background:linear-gradient(135deg,rgba(var(--rgb),.38),rgba(var(--rgb),.12));border-color:rgba(255,255,255,.45);color:var(--lg-text)}
+.grid-choice .grid-frame{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.3)}.grid-choice .grid-zone{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.28)}
+.grid-choice[aria-pressed=true] .grid-zone{fill:var(--accent);fill-opacity:.55;stroke:#fff}
+body:not(.desktop) #map-wrap{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1);border-radius:18px}
+.capture-card{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.25);border-radius:16px}.capture-card:hover{border-color:rgba(255,255,255,.35)}
+.capture-thumb{background:linear-gradient(145deg,rgba(var(--rgb),.45),rgba(255,255,255,.04));border-radius:11px}
+.capture-handle{color:rgba(255,255,255,.45)}
+.status:before{background:#43E57E;box-shadow:0 0 12px #43e57e}
+.brand svg{color:var(--accent);filter:drop-shadow(0 0 12px rgba(var(--rgb),.55))}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px} input[type=range]{accent-color:var(--accent)}
+.td-art{background:linear-gradient(135deg,rgba(var(--rgb),.45),rgba(var(--rgb),.12));color:#fff;border:1px solid rgba(255,255,255,.2)}
+/* </liquid-glass> */
+</style><!--liquid-glass--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="lg-liquid" aria-hidden="true"></div><link rel="stylesheet" href="/desktop-ui.css">
 <div class="shell"><header class="topbar"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path class="drop" d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg><span class="wordmark">Tela<b>Drop</b></span></div><div class="top-actions"><span class="status" id="device-state">Conectando</span><button class="icon-button desktop-only" aria-label="Conectar celular por QR Code" onclick="showPairing()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h4v4h-3m-4-4v4m7-7v1"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z" fill="currentColor"/></svg></button><div class="native-actions"><button class="icon-button" aria-label="Ler QR Code" onclick="nativeAction('scanQr')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h4v4h-3m-4-4v4m7-7v1"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z" fill="currentColor"/></svg></button><button class="icon-button" aria-label="Ativar bolha" onclick="nativeAction('floating')">◉</button></div><button class="icon-button" aria-label="Preferências" onclick="$('preferences').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#151d22"/><circle cx="15" cy="17" r="3" fill="#151d22"/></svg></button></div></header>
 <section id="onboarding" class="glass onboard" hidden><div><span class="eyebrow">Do celular para a tela</span><h1>Arraste. Solte.<br>Assista no PC.</h1><p>Conecte uma vez. Depois é só arrastar a bolha para a tela onde o vídeo deve aparecer.</p><div class="steps"><div class="step"><span>1</span>Instale o TelaDrop no Android.</div><div class="step"><span>2</span>Abra a câmera de conexão no app.</div><div class="step"><span>3</span>Leia o código ao lado.</div></div><a id="download-apk" class="button-link" href="#">Baixar APK Android ↓</a><button id="pair-back" onclick="hidePairing()" style="margin-top:12px" hidden>Voltar às minhas telas</button></div><div><div class="qr"><img id="pair-qr" alt="QR Code para conectar o celular"></div><p id="pair-note" class="qr-note">PC e celular na mesma rede Wi-Fi.</p></div></section>
 <section id="install-phone" class="glass onboard" hidden><div><span class="eyebrow">Bem-vindo ao TelaDrop</span><h1>Seu celular manda.<br>A tela grande mostra.</h1><p>Instale o app Android. Depois abra a câmera de conexão do TelaDrop e leia o QR Code do PC.</p><a id="download-phone" class="button-link" href="#">Instalar TelaDrop Android ↓</a></div></section><main id="workspace"><div class="intro"><div><h1>Onde assistir?</h1></div><p>Segure a bolha para escolher uma região. Dois toques abrem o app.</p></div><div class="layout"><section class="glass monitor-card"><div class="card-top"><h2>Suas telas</h2></div><div id="map-wrap"><svg id="map" viewBox="0 0 400 230" aria-label="Mapa de monitores"></svg></div><div id="ghost" aria-hidden="true"></div><small id="pc-drop-status" class="desktop-only" role="status" aria-live="polite"></small><div class="monitor-actions"><button id="main-pick" disabled onclick="toggleFavorite()">☆ Favoritar área</button><button id="main-clear" onclick="saveFavorite(null)" hidden>Desativar principal</button></div><small id="main-info"></small><p id="msg" role="status">Conectando…</p></section>
@@ -220,11 +245,11 @@ if(token)history.replaceState(null,'',location.pathname+'#connected');let state=
  if(!state.monitors.length)return;
  const signature=JSON.stringify([state.monitors,state.display_profile,state.players.map(p=>[p.id,p.monitor,p.area]),selected,accent,state.main_area,state.default,selectedEmpty]);if(signature===lastDraw)return;lastDraw=signature;
  boxes=displayFit(state.monitors,state.display_profile,400,220,10);
- let svg='<defs><linearGradient id="cell-glass" x2="0.7" y2="1"><stop stop-color="#1A1F27"/><stop offset="1" stop-color="#14181E"/></linearGradient><linearGradient id="active-cell" x2=".9" y2="1"><stop stop-color="'+accent+'" stop-opacity=".32"/><stop offset="1" stop-color="'+accent+'" stop-opacity=".18"/></linearGradient></defs>';
+ let svg='<defs><linearGradient id="cell-glass" x2="0.7" y2="1"><stop stop-color="#ffffff" stop-opacity=".1"/><stop offset="1" stop-color="#ffffff" stop-opacity=".03"/></linearGradient><linearGradient id="active-cell" x2=".9" y2="1"><stop stop-color="'+accent+'" stop-opacity=".32"/><stop offset="1" stop-color="'+accent+'" stop-opacity=".18"/></linearGradient></defs>';
  for(const {m,i,x,y,w,h} of boxes){
   const ps=state.players.filter(p=>p.monitor===m.id);const full=ps.find(p=>p.area==='full');const zz=full?[[0,0,1,1]]:zones(m);
-  zz.forEach((z,j)=>{const p=full||ps.find(p=>Number(p.area)===j),chosen=!!p&&p.id===selected&&!selectedEmpty;svg+=`<rect x="${x+z[0]*w+1.2}" y="${y+z[1]*h+1.2}" width="${z[2]*w-2.4}" height="${z[3]*h-2.4}" rx="4" fill="${chosen?'url(#active-cell)':'url(#cell-glass)'}" stroke="${chosen?accent:'#2C323D'}" stroke-width="${chosen?1.4:.8}"/>`;if(p)svg+=`<circle cx="${x+z[0]*w+9}" cy="${y+z[1]*h+9}" r="2" fill="${chosen?'var(--glint)':'#A3A8B3'}"/>`;});
-  const cx=x+w/2,cy=y+h/2,r=Math.max(9,Math.min(16,w*.085));svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0B0E13" stroke="#3A414D" stroke-width=".8"/><path d="M${cx-5},${cy-2}v-3h3 M${cx+2},${cy-5}h3v3 M${cx+5},${cy+2}v3h-3 M${cx-2},${cy+5}h-3v-3" fill="none" stroke="#A3A8B3" stroke-width="1.3"/>`;
+  zz.forEach((z,j)=>{const p=full||ps.find(p=>Number(p.area)===j),chosen=!!p&&p.id===selected&&!selectedEmpty;svg+=`<rect x="${x+z[0]*w+1.2}" y="${y+z[1]*h+1.2}" width="${z[2]*w-2.4}" height="${z[3]*h-2.4}" rx="4" fill="${chosen?'url(#active-cell)':'url(#cell-glass)'}" stroke="${chosen?'#fff':'rgba(255,255,255,.18)'}" stroke-width="${chosen?1.4:.8}"/>`;if(p)svg+=`<circle cx="${x+z[0]*w+9}" cy="${y+z[1]*h+9}" r="2" fill="${chosen?'var(--glint)':'#A3A8B3'}"/>`;});
+  const cx=x+w/2,cy=y+h/2,r=Math.max(9,Math.min(16,w*.085));svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)" stroke-width=".8"/><path d="M${cx-5},${cy-2}v-3h3 M${cx+2},${cy-5}h3v3 M${cx+5},${cy+2}v3h-3 M${cx-2},${cy+5}h-3v-3" fill="none" stroke="#fff" stroke-width="1.3"/>`;
   for(const [dest,isMain] of [[state.main_area,true],[state.default,false]]){if(!dest||dest[0]!==m.id)continue;const z=dest[1]==='full'?[0,0,1,1]:zones(m)[Number(dest[1])];if(!z)continue;svg+=`<rect x="${x+z[0]*w+3}" y="${y+z[1]*h+3}" width="${z[2]*w-6}" height="${z[3]*h-6}" rx="3" fill="none" stroke="${isMain?'var(--glint)':'var(--accent)'}" stroke-width="1.3" stroke-dasharray="${isMain?'none':'3 3'}"/>`;if(isMain)svg+=`<text x="${x+(z[0]+z[2])*w-6}" y="${y+z[1]*h+13}" text-anchor="end" font-size="11" fill="var(--glint)">★</text>`;}
  }
  $('map').innerHTML=svg+'<g id="drag-overlay"></g>';

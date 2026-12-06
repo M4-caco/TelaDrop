@@ -29,7 +29,7 @@ def tones(hex_color):
 
 # Windows 11 ships Segoe Fluent Icons, Windows 10 Segoe MDL2 Assets; both share these code points.
 GLYPHS = {'play': '\ue768', 'pause': '\ue769', 'volume': '\ue767', 'mute': '\ue74f', 'close': '\ue8bb'}
-FALLBACK = {'play': '▶', 'pause': 'Ⅱ', 'volume': '♪', 'mute': '♪̸', 'close': '×'}
+FALLBACK = {'play': '▶', 'pause': '❚❚', 'volume': '♪', 'mute': '♪̸', 'close': '×'}
 
 
 def icon_font(root):
