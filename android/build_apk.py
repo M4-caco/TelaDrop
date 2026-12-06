@@ -27,8 +27,8 @@ def main():
         keystore=Path(a.keystore).resolve() if a.keystore else root/'keystore/teladrop.jks'
         password=os.environ.get('TELADROP_KEYSTORE_PASSWORD')
         if not keystore.exists():
-            if a.keystore or password:raise SystemExit('Keystore nao encontrada: '+str(keystore))
-            print('Aviso: criando chave local de teste em '+str(keystore)+'. Nao publique APKs assinados com ela.')
+            if a.keystore or password:raise SystemExit('Keystore não encontrada: '+str(keystore))
+            print('Aviso: criando chave local de teste em '+str(keystore)+'. Não publique APKs assinados com ela.')
             keystore.parent.mkdir(exist_ok=True);password='android'
             run(['keytool','-genkeypair','-keystore',keystore,'-alias','teladrop','-keyalg','RSA','-keysize','2048','-validity','10000','-storepass',password,'-keypass',password,'-dname','CN=TelaDrop teste'])
         password=password or 'android'

@@ -334,8 +334,8 @@ class App:
         if rc!=0:
             logger.error('DirectSound indisponivel: retorno=%s',rc)
             mp.release()
-            raise RuntimeError('Saida DirectSound indisponivel. Verifique a instalacao do VLC.')
-        logger.info('Saida de audio configurada: directsound')
+            raise RuntimeError('Saída DirectSound indisponível. Verifique a instalação do VLC.')
+        logger.info('Saída de áudio configurada: directsound')
     def media_for(self,uri,headers=None,local=False):
         media=self.instance.media_new_path(uri) if local else self.instance.media_new(uri)
         for key,value in (headers or {}).items():
@@ -357,7 +357,7 @@ class App:
         vlc_bar(win,lambda:self.player_controls_state(p),lambda action,value=None:self.command(dict(action=action,value=value,id=pid)),lambda:cfg['preview_color'])
         win.bind('<Escape>',lambda e:self.show_desktop());win.protocol('WM_DELETE_WINDOW',lambda:self.remove(pid));mp.audio_set_volume(0);mp.play();self.audio(pid,feedback=True);return pid
     def open_source(self,source,mid=None,area=None,replace_id=None):
-        if source.get('platform')=='mirror':raise SourceError('Espelhamento removido. Compartilhe o link do video.')
+        if source.get('platform')=='mirror':raise SourceError('Espelhamento removido. Compartilhe o link do vídeo.')
         mid,area=(mid,str(area)) if mid is not None else self.free_destination()
         rect=target_rect(self.ms,mid,area)
         occupied=self.occupants(mid,area)
@@ -373,7 +373,7 @@ class App:
             self.web_tickets[ticket]=public
             try: mp=WebPlayer(f'http://localhost:{dlna.PORT}/web-player?t={ticket}',rect,remember_twitch=source['platform']=='twitch')
             except Exception:
-                self.web_tickets.pop(ticket,None); raise SourceError('Nao foi possivel iniciar o player web.') from None
+                self.web_tickets.pop(ticket,None); raise SourceError('Não foi possível iniciar o player web.') from None
             p={'id':pid,'win':WebWindow(mp),'mp':mp,'media':EmptyMedia(),'uri':source['uri'],'monitor':mid,'area':area,'volume':DEFAULT_VOLUME,'rate':1,'last_seek':0,'audio_status':None,'source_slot':None,'independent':True,'backend':'web','web_ticket':ticket}
             self.players[pid]=p; self.last=pid
             mp.send('theme',cfg['preview_color'])
@@ -395,7 +395,7 @@ class App:
             classify(uri,mode)
         mid=d.get('monitor'); area=d.get('area'); replace_id=d.get('replace_id')
         if replace_id is not None and (not isinstance(replace_id,str) or mid is None or prepare):raise SourceError('Substituicao invalida.')
-        if (mid is None)!=(area is None): raise SourceError('Informe monitor e area juntos.')
+        if (mid is None)!=(area is None): raise SourceError('Informe monitor e área juntos.')
         def commit(source,cancelled):
             def on_gui():
                 if cancelled(): return None
@@ -405,15 +405,15 @@ class App:
             return self.call(on_gui)
         return self.jobs.submit(lambda:resolve_isolated(uri,mode),commit,prepare=prepare)
     def choose_files(self):
-        paths=filedialog.askopenfilenames(parent=self.root,title='Abrir videos ou audios no TelaDrop',filetypes=[('Videos e audios',' '.join('*'+e for e in sorted(uploads.MEDIA_EXTENSIONS))),('Todos','*.*')])
+        paths=filedialog.askopenfilenames(parent=self.root,title='Abrir vídeos ou áudios no TelaDrop',filetypes=[('Vídeos e áudios',' '.join('*'+e for e in sorted(uploads.MEDIA_EXTENSIONS))),('Todos','*.*')])
         for path in paths:
             try:self.open_source(dict(backend='vlc',uri=path,local=True,title=Path(path).name,platform='arquivo'))
             except Exception:
-                self.notice='Nao foi possivel abrir outro arquivo. Confira a grade e as regioes livres.'; break
+                self.notice='Não foi possível abrir outro arquivo. Confira a grade e as regiões livres.'; break
     def player_error(self,p):
         if isinstance(p['mp'],WebPlayer):
             p['mp'].update(); return p['mp'].status.get('error')
-        if p['mp'].get_state()==self.vlc.State.Error: return 'VLC nao conseguiu reproduzir esta fonte. Confira o link e a disponibilidade.'
+        if p['mp'].get_state()==self.vlc.State.Error: return 'VLC não conseguiu reproduzir esta fonte. Confira o link e a disponibilidade.'
         return None
     def remove(self,pid):
         p=self.players.pop(pid,None)
@@ -428,7 +428,7 @@ class App:
             except OSError:pass
         if p and p.get('temporary'):
             try: Path(p['uri']).unlink(missing_ok=True)
-            except OSError: logger.warning('Arquivo temporario sera removido ao encerrar')
+            except OSError: logger.warning('Arquivo temporário será removido ao encerrar')
         for slot in self.slots.values():
             if slot['pid']==pid: slot['pid']=None
         if self.last==pid: self.last=next(reversed(self.players),None)
@@ -480,7 +480,7 @@ class App:
             if self.osd_timer is not None: self.root.after_cancel(self.osd_timer)
             self.osd_timer=self.root.after(int(OSD_SECONDS*1000),self.hide_audio_osd)
         except Exception:
-            logger.exception('Falha na indicacao de audio'); self.hide_audio_osd()
+            logger.exception('Falha na indicação de áudio'); self.hide_audio_osd()
     def audio_target(self,p):
         silent=(cfg['exclusive'] and p['id']!=self.selected) or (p['rate']!=1 and not p.get('native_rate'))
         return (0 if silent else p['volume'], bool(silent or p['volume']==0))
@@ -507,7 +507,7 @@ class App:
                     if force or actual!=volume or muted!=0: mp.audio_set_volume(volume)
                     if mp.audio_get_mute()==1: mp.audio_set_mute(False)
             except Exception:
-                if force: logger.exception('Falha ao aplicar controle de audio')
+                if force: logger.exception('Falha ao aplicar controle de áudio')
         # Read all players AFTER the last write, not just after each individual
         # write. Shared output bugs can otherwise falsely confirm every player.
         for p in ordered:
@@ -521,15 +521,15 @@ class App:
                 p['audio_status']=status
             except Exception:
                 p['audio_status']=None
-                if force: logger.exception('Falha no controle de audio')
+                if force: logger.exception('Falha no controle de áudio')
     def move(self,pid,mid,area):
         p=self.players[pid]; area=str(area); rect=target_rect(self.ms,mid,area)
         others=self.occupants(mid,area,exclude={pid})
-        if len(others)>1: raise ValueError('Destino ocupado por varios videos. Libere a regiao primeiro.')
+        if len(others)>1: raise ValueError('Destino ocupado por vários vídeos. Libere a região primeiro.')
         if others:
             other=others[0]; old=(p['monitor'],p['area'])
             if self.occupants(*old,exclude={pid,other['id']}) or self.overlap(rect,target_rect(self.ms,*old)):
-                raise ValueError('Nao ha espaco para trocar os videos sem sobrepor.')
+                raise ValueError('Não há espaço para trocar os vídeos sem sobrepor.')
             self.geometry(other['win'],target_rect(self.ms,*old)); other.update(monitor=old[0],area=old[1])
         self.geometry(p['win'],rect); p.update(monitor=mid,area=area); self.hide_preview()
         if self.osd_pid in ({pid}|{q['id'] for q in others}): self.show_audio_osd(self.osd_pid)
@@ -554,7 +554,7 @@ class App:
         if mid is None: self.main_area=None
         else:
             area=str(area); target_rect(self.ms,mid,area)
-            if len(self.occupants(mid,area))>1: raise ValueError('Escolha uma regiao com no maximo um video.')
+            if len(self.occupants(mid,area))>1: raise ValueError('Escolha uma região com no máximo um vídeo.')
             self.main_area=(mid,area)
         cfg['main_area']=self.main_area; save(); self.hide_preview()
         return {'main_area':self.main_area}
@@ -586,7 +586,7 @@ class App:
                 u.SetWindowLongW(hwnd,-20,u.GetWindowLongW(hwnd,-20)|0x08000000|0x80|0x20)
             u.SetWindowPos.argtypes=[wt.HWND,wt.HWND,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_int,wt.UINT]; u.SetWindowPos.restype=wt.BOOL
             if not u.SetWindowPos(hwnd,ctypes.c_void_p(-1),x,y,width,height,0x0010|0x0040):
-                raise RuntimeError('Nao foi possivel posicionar a previa')
+                raise RuntimeError('Não foi possível posicionar a prévia')
         else:
             w.geometry(f'{width}x{height}{x:+d}{y:+d}'); w.lift()
         if not self.preview_visible: w.attributes('-alpha',.42)
@@ -618,7 +618,7 @@ class App:
             try:
                 if not self.occupants(mid,area): return mid,area
             except (StopIteration,AssertionError,ValueError): continue
-        self.notice='Todas as regioes estao ocupadas. Encerre ou mova um video.'
+        self.notice='Todas as regiões estao ocupadas. Encerre ou mova um vídeo.'
         raise ValueError(self.notice)
     def consume_destination(self,mid,area):
         self.default=None; self.notice=None
@@ -653,7 +653,7 @@ class App:
             self.command({'action':'play','id':p['id']})
             return
         u=urlsplit(uri)
-        if u.scheme not in ('http','https') or not u.hostname: raise ValueError('URL nao suportada')
+        if u.scheme not in ('http','https') or not u.hostname: raise ValueError('URL não suportada')
         if route:
             mid,area=route['monitor'],route['area']
             if route['expires']<=time.monotonic() or self.occupants(mid,area):
@@ -690,8 +690,8 @@ class App:
         p=self.players[pid]
         if p.get('independent'): return {}
         slot=p.get('source_slot')
-        if slot is None or self.slots[slot]['pid']!=pid: raise ValueError('Video nao esta conectado a um receptor DLNA')
-        if not p['mp'].is_playing(): raise ValueError('Inicie a reproducao antes de assumir o controle')
+        if slot is None or self.slots[slot]['pid']!=pid: raise ValueError('Vídeo não está conectado a um receptor DLNA')
+        if not p['mp'].is_playing(): raise ValueError('Inicie a reprodução antes de assumir o controle')
         # Transfer control ownership only; keep the same media/player and its position.
         # Do not renew credentials, copy media or bypass server-side restrictions.
         self.slots[slot].update(pid=None,uri='',released=True)
@@ -724,13 +724,13 @@ class App:
             save();self.hide_preview();return {'display_profile':profile}
         if action=='grid':
             mid=d.get('monitor'); m=next((m for m in self.ms if m['id']==mid),None)
-            if m is None or d.get('value') not in allowed_grids(m):raise SourceError('Grade invalida para a orientacao real do monitor.')
-            if any(p['monitor']==mid for p in self.players.values()):raise SourceError('Encerre os videos deste monitor antes de alterar a grade.')
+            if m is None or d.get('value') not in allowed_grids(m):raise SourceError('Grade inválida para a orientação real do monitor.')
+            if any(p['monitor']==mid for p in self.players.values()):raise SourceError('Encerre os vídeos deste monitor antes de alterar a grade.')
             self.set_grid(mid,d['value'],None);return {}
         if action=='play_prepared':
             token=d.get('prepared_id');source=self.prepared.get(token)
             mid=d.get('monitor');area=d.get('area')
-            if (mid is None)!=(area is None):raise SourceError('Informe monitor e area juntos.')
+            if (mid is None)!=(area is None):raise SourceError('Informe monitor e área juntos.')
             replace_id=d.get('replace_id')
             if replace_id is not None and (not isinstance(replace_id,str) or mid is None):raise SourceError('Substituicao invalida.')
             pid=self.open_source(source,mid,area,replace_id=replace_id) if replace_id is not None else self.open_source(source,mid,area)
@@ -743,7 +743,7 @@ class App:
         if action=='cancel': self.hide_preview(); return {}
         if action=='default':
             area=str(d['area']); mid=d['monitor']; target_rect(self.ms,mid,area)
-            if self.occupants(mid,area): raise ValueError('Regiao ocupada. Escolha um espaco livre.')
+            if self.occupants(mid,area): raise ValueError('Região ocupada. Escolha um espaço livre.')
             self.default=(mid,area); self.show_preview(*self.default); return {}
         if action=='test_video':
             clip=int(d['value']); assert clip in (1,2)
@@ -793,7 +793,7 @@ class App:
             seek_player(p,float(d['value']),relative=action=='jump')
         elif action=='rate':
             r=float(d['value']); assert r in (-16,-8,-4,-2,.5,.75,1,1.25,1.5,2,4,8,16)
-            if r!=1 and not mp.is_seekable(): raise ValueError('Fonte nao permite busca')
+            if r!=1 and not mp.is_seekable(): raise ValueError('Fonte não permite busca')
             if p.get('backend')=='web':
                 native=r in getattr(mp,'status',{}).get('rates',[1])
                 mp.send('rate',r if native else 1)
@@ -861,7 +861,7 @@ class App:
         return {'startup':startup_enabled(),'apk_available':(Path(__file__).with_name('runtime_assets')/'TelaDrop-Android.apk').exists(),**(self.pairing.snapshot() if hasattr(self,'pairing') else {'paired':True,'phone_online':False}),'version':VERSION,'presentation':getattr(self,'presentation',False),'jobs':self.jobs.snapshot() if hasattr(self,'jobs') else [],'notice':getattr(self,'notice',None),'main_area':self.get_main_area(),'auto_takeover':cfg['auto_takeover'],'preview_color':cfg['preview_color'],'display_profile':display_profile(self.ms),'detected_monitors':[monitor_layout(m) for m in self.ms],'monitors':[monitor_layout(m) for m in active_displays(self.ms)],'default':self.default,'selected':self.selected,'players':[dict(id=p['id'],is_live=is_live(p),thumbnail=p.get('thumbnail'),**self.quality_state(p),backend=p.get('backend','vlc'),platform=p.get('platform','dlna'),title=p.get('title','Video'),error=self.player_error(p),independent=p.get('independent',False),source_slot=p.get('source_slot'),monitor=p['monitor'],area=p['area'],volume=p['volume'],audio_active=not self.audio_target(p)[1],audio_status=p.get('audio_status'),rate=p['rate'],time=max(0,p['mp'].get_time())//1000,duration=max(0,p['mp'].get_length())//1000,playing=p['mp'].is_playing()==1,seekable=bool(p['mp'].is_seekable())) for p in self.players.values()]}
     def set_grid(self,mid,value,var):
         m=next(m for m in self.ms if m['id']==mid); old=grid_for(m)
-        if value not in allowed_grids(m):raise SourceError('Grade invalida para este monitor.')
+        if value not in allowed_grids(m):raise SourceError('Grade inválida para este monitor.')
         if any(p['monitor']==mid for p in self.players.values()):
             if var is not None:var.set(old)
             return
@@ -900,7 +900,7 @@ class App:
         image=qrcode.make(url,box_size=6,border=4).convert('RGB')
         window.qr_image=ImageTk.PhotoImage(image)
         ttk.Label(frame,image=window.qr_image).pack()
-        ttk.Label(frame,text='Use o mesmo Wi-Fi do PC. O codigo contem sua chave de conexao.').pack(pady=10)
+        ttk.Label(frame,text='Use o mesmo Wi-Fi do PC. O código contem sua chave de conexão.').pack(pady=10)
     def settings(self):
         for c in self.root.winfo_children():
             if not isinstance(c,tk.Toplevel): c.destroy()
@@ -917,9 +917,9 @@ class App:
         startup=tk.BooleanVar(value=startup_enabled())
         def startup_changed():
             try:set_startup(startup.get())
-            except Exception:startup.set(startup_enabled());self.notice='Nao foi possivel alterar a inicializacao automatica.'
+            except Exception:startup.set(startup_enabled());self.notice='Não foi possível alterar a inicialização automática.'
         ttk.Checkbutton(frame,text='Iniciar com o Windows (esta pasta)',variable=startup,command=startup_changed).pack(anchor='w',pady=6)
-        ttk.Label(frame,text='full: inteira | h: colunas | v: linhas | 4: quadrantes (sem video ativo)').pack(anchor='w'); ttk.Button(frame,text='Ocultar na bandeja',command=self.root.withdraw).pack(pady=12); ttk.Button(frame,text='Encerrar todos os videos',command=lambda:[self.remove(p) for p in list(self.players)]).pack()
+        ttk.Label(frame,text='full: inteira | h: colunas | v: linhas | 4: quadrantes (sem vídeo ativo)').pack(anchor='w'); ttk.Button(frame,text='Ocultar na bandeja',command=self.root.withdraw).pack(pady=12); ttk.Button(frame,text='Encerrar todos os vídeos',command=lambda:[self.remove(p) for p in list(self.players)]).pack()
     def close(self):
         self.closing=True; self.bubble.close(); self.jobs.close()
         for p in list(self.players): self.remove(p)
@@ -1026,7 +1026,7 @@ class Handler(dlna.Handler):
         if path in ('/control-ui','/desktop','/api/state'):
 
             document=path in ('/control-ui','/desktop')
-            if not self.authorized(allow_cookie=document): return self.reply(403,'Nao autorizado','text/plain')
+            if not self.authorized(allow_cookie=document): return self.reply(403,'Não autorizado','text/plain')
             self._control_cookie=document
             try:
                 if path in ('/control-ui','/desktop'): return self.reply(200,Path(__file__).with_name('control.html').read_text(encoding='utf-8'),'text/html; charset=utf-8')
@@ -1052,17 +1052,17 @@ class Handler(dlna.Handler):
                 n=int(self.headers.get('Content-Length',0))
                 if not 0<n<=4096:raise SourceError('Conexao invalida.')
                 d=json.loads(self.rfile.read(n));out=app.call(lambda:app.pair_phone(d));return self.reply(200,json.dumps(out),'application/json')
-            except Exception:return self.reply(400,json.dumps({'error':'Nao foi possivel conectar o celular. Leia o QR Code novamente.'}),'application/json')
+            except Exception:return self.reply(400,json.dumps({'error':'Não foi possível conectar o celular. Leia o QR Code novamente.'}),'application/json')
         if path=='/api/mirror':
             self.close_connection=True
-            return self.reply(410,json.dumps({'error':'Espelhamento removido. Compartilhe o link do video.'}),'application/json')
+            return self.reply(410,json.dumps({'error':'Espelhamento removido. Compartilhe o link do vídeo.'}),'application/json')
         if path=='/api/upload':
 
             if not self.authorized():return self.reply(403,'{}','application/json')
             source=None
             try:
                 n=int(self.headers.get('Content-Length','0'))
-                if self.headers.get('Transfer-Encoding'):raise SourceError('Envio sem tamanho definido nao e suportado.')
+                if self.headers.get('Transfer-Encoding'):raise SourceError('Envio sem tamanho definido não é suportado.')
                 query=parse_qs(urlsplit(self.path).query)
                 desktop=query.get('desktop')==['1']
                 if desktop and self.client_address[0] not in ('127.0.0.1','::1'):raise SourceError('Disponível apenas no PC.')
@@ -1080,7 +1080,7 @@ class Handler(dlna.Handler):
             if not self.authorized(): return self.reply(403,'{}','application/json')
             try:
                 n=int(self.headers.get('Content-Length',0))
-                if not 0<n<=65536 or self.headers.get('Transfer-Encoding'): raise SourceError('Tamanho de comando invalido.')
+                if not 0<n<=65536 or self.headers.get('Transfer-Encoding'): raise SourceError('Tamanho de comando inválido.')
                 d=json.loads(self.rfile.read(n))
                 if not isinstance(d,dict) or not isinstance(d.get('action'),str): raise SourceError('Comando invalido.')
                 if d['action']=='desktop_open' and self.client_address[0] not in ('127.0.0.1','::1'):raise SourceError('Disponível apenas no PC.')
@@ -1088,7 +1088,7 @@ class Handler(dlna.Handler):
                     out=app.call(lambda:app.route_cast(d,self.client_address[0]))
                 else:out=app.submit_link(d,prepare=d['action']=='prepare') if d['action'] in ('desktop_open','open','prepare') else app.call(lambda:app.command(d))
                 return self.reply(202 if 'job_id' in out else 200,json.dumps(out),'application/json')
-            except Exception as e: return self.reply(400,json.dumps({'error':str(e) if isinstance(e,(ValueError,AssertionError)) and str(e) else 'Comando nao pode ser executado. Confira o video e o destino.'}),'application/json')
+            except Exception as e: return self.reply(400,json.dumps({'error':str(e) if isinstance(e,(ValueError,AssertionError)) and str(e) else 'Comando não pode ser executado. Confira o vídeo e o destino.'}),'application/json')
         # Preserve the tested discovery and SOAP paths, extending playback controls.
         try:
             slot,path=self.slot_path();
@@ -1118,7 +1118,7 @@ class Handler(dlna.Handler):
                     def fmt(ms):
                         t=max(0,ms)//1000; return f'{t//3600:02}:{t//60%60:02}:{t%60:02}'
                     t=fmt(mp.get_time() if mp else 0); out={'Track':'1','TrackDuration':fmt(mp.get_length() if mp else 0),'TrackMetaData':'','TrackURI':p['uri'] if p else session['uri'],'RelTime':t,'AbsTime':t,'RelCount':'2147483647','AbsCount':'2147483647'}
-                else: raise ValueError('Acao nao suportada')
+                else: raise ValueError('Ação não suportada')
                 return out
             out=app.call(handle); content=''.join(f'<{k}>{escape(str(v))}</{k}>' for k,v in out.items()); self.reply(200,f'<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><u:{name}Response xmlns:u="urn:schemas-upnp-org:service:{s}:1">{content}</u:{name}Response></s:Body></s:Envelope>')
         except Exception as e:

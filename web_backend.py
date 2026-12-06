@@ -21,13 +21,13 @@ class WebPlayer:
                 else:self.status.update(message)
         except (EOFError,OSError): pass
         if not self.process.is_alive() and not self.status.get('ended'):
-            self.status.update(error='Player web encerrado. Feche este video e envie novamente.',playing=False,ready=False)
+            self.status.update(error='Player web encerrado. Feche este vídeo e envie novamente.',playing=False,ready=False)
         elif not self.status.get('ready') and time.monotonic()-self.started>45 and not self.status.get('error'):
-            self.status['error']='O player web nao respondeu. Verifique internet e WebView2 no PC.'
+            self.status['error']='O player web não respondeu. Verifique internet e WebView2 no PC.'
     def send(self,action,value=None):
         if self.closed:return
         try:self.pipe.send((action,value))
-        except (OSError,EOFError,BrokenPipeError): self.status['error']='Conexao com o player web encerrada.'
+        except (OSError,EOFError,BrokenPipeError): self.status['error']='Conexão com o player web encerrada.'
     def play(self): self.send('play')
     def set_pause(self,value): self.send('pause')
     def set_time(self,ms): self.send('seek',max(0,ms/1000))
@@ -185,7 +185,7 @@ def web_worker(pipe,url,rect,remember_twitch=False):
         try:pipe.send({'ended':True,'error':None,'playing':False})
         except OSError:pass
     except Exception:
-        try:pipe.send({'error':'Nao foi possivel iniciar o player web. Execute Instalar.bat e instale o Microsoft Edge WebView2 Runtime.','playing':False})
+        try:pipe.send({'error':'Não foi possível iniciar o player web. Execute Instalar.bat e instale o Microsoft Edge WebView2 Runtime.','playing':False})
         except OSError:pass
     finally:pipe.close()
 

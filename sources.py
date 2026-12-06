@@ -8,14 +8,14 @@ class SourceError(ValueError): pass
 
 def http_url(value):
     if not isinstance(value,str) or not value or len(value)>8192 or any(ord(c)<32 or c.isspace() for c in value):
-        raise SourceError('Cole um link HTTP ou HTTPS valido, sem espacos.')
+        raise SourceError('Cole um link HTTP ou HTTPS válido, sem espaços.')
     try:
         u=urlsplit(value)
         if u.scheme not in ('http','https') or not u.hostname or u.username is not None or u.password is not None or not u.port and u.netloc.endswith(':'):
             raise ValueError()
         _=u.port
     except ValueError:
-        raise SourceError('Link invalido. Use HTTP ou HTTPS sem usuario e senha.') from None
+        raise SourceError('Link inválido. Use HTTP ou HTTPS sem usuário e senha.') from None
     return u
 
 def youtube_id(u):
@@ -26,7 +26,7 @@ def youtube_id(u):
         value=parse_qs(u.query).get('v',[''])[0] if u.path=='/watch' else parts[1] if len(parts)==2 and parts[0] in ('shorts','live','embed','v') else ''
     else: return None
     if not re.fullmatch(r'[A-Za-z0-9_-]{11}',value):
-        raise SourceError('Use o link de um video, Short ou live do YouTube; playlists e canais nao sao videos.')
+        raise SourceError('Use o link de um vídeo, Short ou live do YouTube; playlists e canais não sao vídeos.')
     return value
 
 def start_seconds(query):
@@ -36,9 +36,9 @@ def start_seconds(query):
     return min(sum(int(v or 0)*k for v,k in zip(m.groups(),(3600,60,1))),604800) if m else 0
 
 def classify(value,mode='auto'):
-    if mode not in ('auto','direct'): raise SourceError('Modo de abertura invalido.')
+    if mode not in ('auto','direct'): raise SourceError('Modo de abertura inválido.')
     u=http_url(value); host=u.hostname.lower().rstrip('.')
-    if mode=='direct': return dict(backend='vlc',uri=value,title='Link de midia',platform='link',local=False)
+    if mode=='direct': return dict(backend='vlc',uri=value,title='Link de mídia',platform='link',local=False)
     video=youtube_id(u)
     if video:
         return dict(backend='web',platform='youtube',media_id=video,start=start_seconds(u.query),title='YouTube · '+video,uri=value,local=False)
@@ -72,9 +72,9 @@ def resolve(value,mode='auto'):
              'format':'best[acodec!=none][vcodec!=none]/best','playlistend':1}
     try:
         with YoutubeDL(options) as ydl: info=ydl.extract_info(value,download=False)
-    except Exception: raise SourceError('A plataforma nao disponibilizou uma midia reproduzivel. Confira o link, a disponibilidade e atualize os requisitos. Conteudo com login ou DRM nao e suportado.') from None
+    except Exception: raise SourceError('A plataforma não disponibilizou uma mídia reproduzível. Confira o link, a disponibilidade e atualize os requisitos. Conteúdo com login ou DRM não é suportado.') from None
     if not isinstance(info,dict) or info.get('_type') in ('playlist','multi_video') or info.get('has_drm') or info.get('requested_formats'):
-        raise SourceError('O link nao oferece um fluxo unico compativel. Use um video individual ou o player oficial.')
+        raise SourceError('O link não oferece um fluxo único compatível. Use um vídeo individual ou o player oficial.')
     uri=info.get('url',''); http_url(uri)
     source['is_live']=info.get('is_live') is True or info.get('live_status')=='is_live'
     source.update(backend='vlc',uri=uri,title=str(info.get('title') or source['title'])[:160],headers={})

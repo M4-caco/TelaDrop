@@ -13,6 +13,6 @@ class Prepared:
         return {'prepared_id':token,'title':source.get('title','Video'),'expires_in':self.ttl}
     def get(self,token):
         self.expire()
-        if token not in self.items:raise SourceError('O video preparado expirou. Prepare novamente.')
+        if token not in self.items:raise SourceError('O vídeo preparado expirou. Prepare novamente.')
         return dict(self.items[token]['source'])
     def consume(self,token):self.items.pop(token,None)

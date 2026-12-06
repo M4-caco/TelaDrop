@@ -25,7 +25,7 @@ def stop():
 def play():
     global player
     u=state['uri']; parsed=urlsplit(u)
-    if parsed.scheme not in ('http','https') or not parsed.hostname: raise ValueError('URL nao suportada')
+    if parsed.scheme not in ('http','https') or not parsed.hostname: raise ValueError('URL não suportada')
     exe=vlc_path()
     if not exe: raise RuntimeError('Instale VLC primeiro')
     stop(); player=subprocess.Popen([exe,'--no-one-instance','--no-video-title-show','--fullscreen','--play-and-exit','--',u]); state['transport']='PLAYING'
@@ -74,7 +74,7 @@ def discover():
             usn=UID if t==UID else UID+'::'+t
             response=f'HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nEXT:\r\nLOCATION: http://{ip_for(addr[0])}:{PORT}/description.xml\r\nSERVER: Windows UPnP/1.0 TelaDrop/0.1\r\nST: {t}\r\nUSN: {usn}\r\n\r\n'; sock.sendto(response.encode(),addr)
 if __name__=='__main__':
-    if not vlc_path(): print('VLC nao encontrado. Instale VLC antes de testar.'); sys.exit(1)
+    if not vlc_path(): print('VLC não encontrado. Instale VLC antes de testar.'); sys.exit(1)
     server=http.server.ThreadingHTTPServer(('0.0.0.0',PORT),Handler)
     threading.Thread(target=discover,daemon=True).start(); print(f'TelaDrop ativo: http://{ip_for()}:{PORT} | Ctrl+C encerra',flush=True)
     try: server.serve_forever()

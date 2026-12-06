@@ -10,12 +10,12 @@ final class Connection {
  Connection(String b,String t){base=b;token=t;}
  static boolean isPairingShape(String text){return PairingUrl.valid(text);}
  static Connection parse(String text) throws Exception {
-  if(!isPairingShape(text))throw new Exception("QR Code do TelaDrop invalido.");
+  if(!isPairingShape(text))throw new Exception("QR Code do TelaDrop inválido.");
   Uri u=Uri.parse(text.trim());String host=u.getHost();String token=u.getQueryParameter("token");
   if(!"http".equals(u.getScheme()) || host==null || u.getUserInfo()!=null || token==null || !token.matches("[A-Za-z0-9_-]{20,128}"))throw new Exception("Leia o QR Code do TelaDrop no PC.");
-  if(u.getPort()<1 || u.getPort()>65535)throw new Exception("Endereco do PC sem porta valida.");
+  if(u.getPort()<1 || u.getPort()>65535)throw new Exception("Endereço do PC sem porta válida.");
   InetAddress a=InetAddress.getByName(host);
-  if(!(a.isSiteLocalAddress()||a.isLinkLocalAddress()||a.isLoopbackAddress()))throw new Exception("Use o endereco do PC na sua rede local.");
+  if(!(a.isSiteLocalAddress()||a.isLinkLocalAddress()||a.isLoopbackAddress()))throw new Exception("Use o endereço do PC na sua rede local.");
   String base="http://"+(host.contains(":")?"["+host+"]":host)+":"+u.getPort();return new Connection(base,token);
  }
  static Connection saved(Context c){android.content.SharedPreferences p=c.getSharedPreferences("connection",0);String b=p.getString("base",null),t=p.getString("token",null);return b==null||t==null?null:new Connection(b,t);}
@@ -27,7 +27,7 @@ final class Connection {
  }
  JSONObject result(HttpURLConnection c)throws Exception {
   int code=c.getResponseCode();InputStream in=code<400?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(out.size()+n>1024*1024)throw new Exception("Resposta do PC muito grande.");out.write(b,0,n);}in.close();}
-  JSONObject d=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(d.optString("error","Conexao recusada pelo PC."));return d;
+  JSONObject d=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(d.optString("error","Conexão recusada pelo PC."));return d;
  }
  JSONObject state()throws Exception{HttpURLConnection c=open("/api/state","GET");try{return result(c);}finally{c.disconnect();}}
  JSONObject job(String id)throws Exception{HttpURLConnection c=open("/api/job?id="+Uri.encode(id),"GET");try{return result(c);}finally{c.disconnect();}}

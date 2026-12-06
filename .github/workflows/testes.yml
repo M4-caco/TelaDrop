@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Dependências
@@ -27,8 +27,8 @@ jobs:
     # shortcut: 2 desktop drag tests already failed before the rebrand; make this blocking once they are fixed.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: npm ci
@@ -39,12 +39,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Ferramentas do Android SDK
@@ -70,7 +70,7 @@ jobs:
           mkdir -p runtime_assets
           python android/build_apk.py --platform-jar "$ANDROID_SDK_ROOT/platforms/android-35/android.jar" \
             --build-tools-dir "$ANDROID_SDK_ROOT/build-tools/35.0.0" --output runtime_assets/TelaDrop-Android.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: TelaDrop-Android
           path: runtime_assets/TelaDrop-Android.apk

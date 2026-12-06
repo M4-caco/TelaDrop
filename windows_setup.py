@@ -57,18 +57,18 @@ def install():
     subprocess.run(['powershell','-NoProfile','-NonInteractive','-Command',code],check=True)
     receipt={'version':VERSION,'path':str(target),'python':str(python)}
     (base/'installation.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
-    print('Instalado no seu usuario. Abra TelaDrop pelo menu Iniciar. Versoes anteriores e configuracoes foram preservadas.')
-    print('Para iniciar com o Windows, ative a opcao nas preferencias do TelaDrop instalado.')
+    print('Instalado no seu usuário. Abra TelaDrop pelo menu Iniciar. Versões anteriores e configurações foram preservadas.')
+    print('Para iniciar com o Windows, ative a opção nas preferências do TelaDrop instalado.')
     return target
 
 if __name__=='__main__':
     try:
         if '--install' in sys.argv:install()
-        elif '--enable-startup' in sys.argv:set_startup(True);print('Inicio automatico ativado para esta pasta.')
+        elif '--enable-startup' in sys.argv:set_startup(True);print('Início automático ativado para esta pasta.')
         elif '--disable-startup' in sys.argv:set_startup(False);print('Inicio automatico desativado.')
         else:print('Use --install, --enable-startup ou --disable-startup.')
     except Exception:
-        print('Nao foi possivel concluir. A versao anterior permanece disponivel. Execute novamente com Python 64 bits e internet.');sys.exit(1)
+        print('Não foi possível concluir. A versão anterior permanece disponível. Execute novamente com Python 64 bits e internet.');sys.exit(1)
 
 def migrate_legacy_startup():
     """Keep the user's startup choice from the FlowLink/MultiClean versions."""

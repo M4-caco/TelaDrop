@@ -12,7 +12,7 @@ class Jobs:
             now=time.monotonic()
             self.items={k:v for k,v in self.items.items() if now-v['_time']<1800}
             if sum(v['status'] in ('queued','resolving','opening','committing') for v in self.items.values())>=8:
-                raise SourceError('Ha muitos envios pendentes. Aguarde ou cancele um envio.')
+                raise SourceError('Há muitos envios pendentes. Aguarde ou cancele um envio.')
             done=[k for k,v in self.items.items() if v['status'] in ('done','error','cancelled')]
             for k in done[:-24]: self.items.pop(k,None)
             jid=secrets.token_hex(12); job={'id':jid,'status':'queued','message':'Aguardando','kind':'prepare' if prepare else 'open','_time':now}; self.items[jid]=job
@@ -37,7 +37,7 @@ class Jobs:
                         else:job.update(status='done',message='Video aberto',player_id=pid)
             except Exception as exc:
                 with self.lock:
-                    if job['status']!='cancelled': job.update(status='error',message=str(exc) if isinstance(exc,SourceError) else 'Nao foi possivel abrir a midia. Verifique os requisitos e o destino.')
+                    if job['status']!='cancelled': job.update(status='error',message=str(exc) if isinstance(exc,SourceError) else 'Não foi possível abrir a mídia. Verifique os requisitos e o destino.')
         self.pool.submit(run)
         return {'job_id':jid}
     def cancel(self,jid):
@@ -47,7 +47,7 @@ class Jobs:
             return {}
     def get(self,jid):
         with self.lock:
-            if jid not in self.items:raise SourceError('Envio nao encontrado.')
+            if jid not in self.items:raise SourceError('Envio não encontrado.')
             return {k:v for k,v in self.items[jid].items() if not k.startswith('_')}
     def snapshot(self):
         with self.lock: return [{k:v for k,v in j.items() if not k.startswith('_')} for j in self.items.values()]
