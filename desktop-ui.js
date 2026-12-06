@@ -62,12 +62,12 @@ if(desktopPanel){
   if(horizontalAuto)profile={...profile,mode:'h',align:'bottom'};
   else if(profile.mode==='h')profile={...profile,align:'bottom'};
   const ordered=horizontalAuto?ms.slice().sort((a,b)=>a.rect[0]-b.rect[0]):ms;
-  boxes=displayFit(ordered,profile,W,H-125,20).map(b=>({...b,x:b.x+b.w*.03,y:b.y+b.h*.06+45,w:b.w*.94,h:b.h*.94}));
-  let svg='<defs><linearGradient id="monitor-frame" x2="0" y2="1"><stop stop-color="#242A34"/><stop offset="1" stop-color="#181C23"/></linearGradient><linearGradient id="monitor-foot" x2="0" y2="1"><stop stop-color="#20252E"/><stop offset="1" stop-color="#14181E"/></linearGradient><radialGradient id="monitor-glow"><stop stop-color="'+accent+'" stop-opacity=".22"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient></defs>';
+  boxes=displayFit(ordered,profile,W,H-40,20).map(b=>({...b,x:b.x+b.w*.02,y:b.y+b.h*.04+30,w:b.w*.96,h:b.h*.96}));
+  let svg='';
   boxes.forEach(({m,i,x,y,w,h})=>{
    const ps=state.players.filter(p=>p.monitor===m.id),full=ps.find(p=>p.area==='full'),zz=full?[[0,0,1,1]]:zones(m),cx=x+w/2;
    const common=(a,b)=>b?common(b,a%b):a,g=common(m.rect[2],m.rect[3]),exact=m.rect[2]/m.rect[3],ratios=[[32/9,'32:9'],[21/9,'21:9'],[16/9,'16:9'],[16/10,'16:10'],[9/16,'9:16'],[10/16,'10:16']],ratio=ratios.find(([r])=>Math.abs(r-exact)/r<.04)?.[1]||m.rect[2]/g+':'+m.rect[3]/g;
-   svg+=`<ellipse cx="${cx}" cy="${y+h+58}" rx="${w*.5}" ry="16" fill="url(#monitor-glow)"/><rect x="${cx-9}" y="${y+h+7}" width="18" height="40" rx="3" fill="url(#monitor-foot)"/><rect x="${cx-w*.2}" y="${y+h+45}" width="${w*.4}" height="9" rx="4.5" fill="url(#monitor-foot)" stroke="#2C323D"/><rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="12" fill="url(#monitor-frame)" stroke="#323946" stroke-width="1"/><rect x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="6" fill="#0B0E13"/><text x="${cx}" y="${y-28}" text-anchor="middle" fill="#A3A8B3" font-size="18" font-weight="500" letter-spacing="-.2">Tela ${i+1} <tspan fill="#5E6571">· ${ratio}</tspan></text>`;
+   svg+=`<rect x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="10" fill="#0B0E13" stroke="#2A303B" stroke-width="1.5"/><text x="${x}" y="${y-16}" fill="#A3A8B3" font-size="16" font-weight="600" letter-spacing="-.2">Tela ${i+1} <tspan fill="#5E6571" font-weight="400">· ${ratio}</tspan></text>`;
    zz.forEach((z,j)=>{
     const p=full||ps.find(p=>Number(p.area)===j),chosen=p?.id===selected&&!selectedEmpty;
     const rx=x+z[0]*w+2,ry=y+z[1]*h+2,rw=Math.max(1,z[2]*w-4),rh=Math.max(1,z[3]*h-4),clip='preview-'+i+'-'+j;
