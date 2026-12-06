@@ -110,6 +110,10 @@ jobs:
           $out = '{"uri":"https://example.com/a.mp4"}' | & dist\TelaDrop\TelaDrop.exe --resolve | Out-String
           Write-Output $out
           if ($out -notmatch '"backend": "vlc"') { throw "TelaDrop.exe --resolve falhou" }
+      - name: Bolha do Windows (foto real)
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          python tools/bubble_smoke.py build/bubble-smoke.png
       - name: VLC e WebView2
         shell: pwsh
         run: |
@@ -155,6 +159,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force publish | Out-Null
           Copy-Item dist\TelaDrop-Setup-*.exe publish\
+          Copy-Item build\bubble-smoke.png publish\
           Copy-Item runtime_assets\TelaDrop-Android.apk "publish\TelaDrop-Android-$((Get-ChildItem dist\TelaDrop-Setup-*.exe).BaseName -replace 'TelaDrop-Setup-','').apk"
           python tools/publish_updates.py publish public
           Copy-Item tools/wrangler.jsonc publish\wrangler.jsonc

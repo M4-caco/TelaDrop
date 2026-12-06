@@ -10,6 +10,9 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 from sources import classify, SourceError
+import bubble_render
+
+W, H = bubble_render.SIZE
 
 
 def video_address(value):
@@ -59,10 +62,13 @@ class DesktopBubble:
         self.window.withdraw()
         self.window.overrideredirect(True)
         self.window.attributes('-topmost', True)
-        key = '#010203'
-        self.window.attributes('-transparentcolor', key)
         self.window.attributes('-toolwindow', True)
-        self.canvas = tk.Canvas(self.window, width=54, height=56, highlightthickness=0, bg=key)
+        self.hwnd = None
+        self.blocked = False
+        self.ready_at = None
+        self.started = time.monotonic()
+        # Pixels come from UpdateLayeredWindow; the canvas only receives the mouse.
+        self.canvas = tk.Canvas(self.window, width=W, height=H, highlightthickness=0, bg='black')
         self.canvas.pack()
         self.menu = tk.Menu(self.window, tearoff=False)
         self.menu.add_command(label='Usar link copiado', command=self.use_clipboard)
@@ -123,7 +129,7 @@ class DesktopBubble:
     def place(self, x, y):
         xy = int(x), int(y)
         if self.position != xy:
-            self.app.geometry(self.window, (*xy,54,56))
+            self.app.geometry(self.window, (*xy,W,H))
             self.position = xy
 
     def dock(self):
@@ -131,20 +137,15 @@ class DesktopBubble:
         if monitors:
             m = next((m for m in monitors if m.get('primary')), monitors[0])
             x,y,w,h = m['rect']
-            self.place(x,y+h*.42)
+            self.place(x,y+h*.42+28-H/2)
 
     def show(self):
         self.hidden = False
         self.window.deiconify()
         # Keep the browser active when the user picks up its current video.
         self.window.update_idletasks()
-        user = ctypes.windll.user32
-        user.GetAncestor.argtypes = [wt.HWND, wt.UINT]
-        user.GetAncestor.restype = wt.HWND
-        hwnd = user.GetAncestor(self.window.winfo_id(), 2)
-        user.GetWindowLongW.argtypes = [wt.HWND, ctypes.c_int]
-        user.SetWindowLongW.argtypes = [wt.HWND, ctypes.c_int, wt.LONG]
-        user.SetWindowLongW(hwnd, -20, user.GetWindowLongW(hwnd, -20) | 0x08000000)
+        import layered
+        self.hwnd = layered.prepare(self.window)
         self.position = None
         self.dock()
         self.window.lift()
@@ -172,7 +173,7 @@ class DesktopBubble:
         if not self.dragging and math.hypot(event.x_root-x,event.y_root-y)<6:
             return
         self.dragging = True
-        self.place(event.x_root-27,event.y_root-28)
+        self.place(event.x_root-W/2,event.y_root-H/2)
         target = self.target(event)
         self.blocked = not target or bool(self.app.occupants(*target))
         if self.blocked:
@@ -197,24 +198,30 @@ class DesktopBubble:
         self.pressed = None
         self.dock()
 
-    def paint(self):
+    def frame(self):
+        """Current liquid glass frame; returns (image, still animating)."""
         uri = self.pressed[2] if self.pressed else self.current()
-        self.phase += ((1 if uri or self.job else 0)-self.phase)*.25
-        c = self.canvas
-        c.delete('all')
+        target = 1 if uri or self.job else 0
+        self.phase += (target-self.phase)*.18
+        now = time.monotonic()
         if self.dragging:
-            c.create_oval(7,8,47,48,fill=self.theme(),outline='white')
-            c.create_text(27,28,text='×' if self.blocked else '✓',font=('Segoe UI',16,'bold'))
-        elif self.phase < .035:
-            c.create_line(3,12,3,44,width=5,fill=self.theme(),capstyle='round')
-        else:
-            r = 3+15*self.phase
-            x = 4+22*self.phase
-            c.create_polygon(1,5,x*.4,22,x,28,x*.4,34,1,51,smooth=True,fill=self.theme())
-            c.create_oval(x-r,28-r,x+r,28+r,fill=self.theme(),outline='#eeeeee')
-            if self.phase>.65:
-                mark='…' if self.job or self.phase<.94 else '✓'
-                c.create_text(x,28,text=mark,font=('Segoe UI',15,'bold'),fill='#171717')
+            return bubble_render.frame(self.theme(),mark='cross' if self.blocked else 'check',dragging=True), True
+        mark, progress = None, 1.0
+        if self.phase > .55:
+            if self.job or self.phase < .9:
+                mark = 'dots'; self.ready_at = None
+            else:
+                self.ready_at = self.ready_at or now
+                mark, progress = 'check', min(1.0, (now-self.ready_at)/.45)
+        moving = abs(target-self.phase) > .01 or mark == 'dots' or progress < 1
+        return bubble_render.frame(self.theme(),self.phase,mark,progress,now-self.started), moving
+
+    def paint(self):
+        image, moving = self.frame()
+        if self.hwnd and self.position:
+            import layered
+            layered.show(self.hwnd, bubble_render.premultiplied_bgra(image), image.size, *self.position)
+        return moving
 
     def update(self):
         if self.closed.is_set():
@@ -225,11 +232,13 @@ class DesktopBubble:
                 self.job = None
                 if job['status']=='error':
                     messagebox.showinfo('TelaDrop',job['message'],parent=self.window)
+        moving = False
         if not self.hidden:
             if not self.dragging:
                 self.dock()
-            self.paint()
-        self.app.root.after(60,self.update)
+            moving = self.paint()
+        # 60 fps while something animates, a slow tick otherwise.
+        self.app.root.after(16 if moving or self.dragging else 120,self.update)
 
     def close(self):
         self.closed.set()

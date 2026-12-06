@@ -19,7 +19,7 @@ from player_state import seek_player, is_live, controls_state
 from desktop_keys import DesktopKeys
 import uploads
 
-VERSION='0.7.0-beta.4'
+VERSION='0.7.0-beta.5'
 BUNDLED_VLC=False
 ANDROID_VERSION_CODE=702
 if getattr(sys,'frozen',False):
