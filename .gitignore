@@ -9,3 +9,6 @@ android/build/
 runtime_assets/
 backups/
 *.mp4
+
+# Beta sideload key is intentionally shared; the Play key never is.
+!android/beta-key/teladrop-beta.jks
