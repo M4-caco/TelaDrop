@@ -80,6 +80,8 @@ jobs:
     name: Windows (instalador)
     needs: android
     runs-on: windows-latest
+    permissions:
+      contents: write
     timeout-minutes: 40
     env:
       VLC_VERSION: 3.0.21
@@ -143,3 +145,18 @@ jobs:
           name: TelaDrop-Setup
           path: dist/TelaDrop-Setup-*.exe
           retention-days: 14
+      - name: Publicar no ramo builds
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force publish | Out-Null
+          Copy-Item dist\TelaDrop-Setup-*.exe publish\
+          Copy-Item runtime_assets\TelaDrop-Android.apk "publish\TelaDrop-Android-$((Get-ChildItem dist\TelaDrop-Setup-*.exe).BaseName -replace 'TelaDrop-Setup-','').apk"
+          Get-ChildItem publish | Format-Table Name,Length
+          cd publish
+          git init -q -b builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Build $env:GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" builds
