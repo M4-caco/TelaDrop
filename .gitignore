@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+android/build/
+# Signing keys and build outputs never go to git
+*.jks
+*.keystore
+runtime_assets/
+backups/
+*.mp4

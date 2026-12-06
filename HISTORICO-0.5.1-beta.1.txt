@@ -1,0 +1,90 @@
+FLOWLINK 0.5.1-beta.1 — CELULAR PARA PC
+
+ATUALIZE O PC E O APK
+1. Encerre a versao antiga pela bandeja do Windows.
+2. Extraia este ZIP em OUTRA pasta e execute Instalar.bat; ele adiciona o suporte a QR Code.
+3. Execute Iniciar.bat. VLC 64 bits e Microsoft Edge WebView2 Runtime continuam necessarios.
+4. Instale FlowLink-Android-0.5.1-beta.1.apk POR CIMA do APK antigo, sem desinstalar.
+   App ID e assinatura sao os mesmos; versionCode subiu de 501 para 502.
+O APK ainda NAO tem atualizacao automatica. A instalacao desta versao e manual.
+As grades, token e area principal do PC usam as configuracoes existentes.
+
+CONECTAR POR QR CODE
+- No PC, abra Configuracoes no menu da bandeja do FlowLink.
+- Toque Mostrar QR Code para conectar o celular.
+- No APK, toque QR Code, permita a camera e aponte para o codigo do PC.
+- Ambos precisam estar na mesma rede. O APK verifica a conexao antes de salvar.
+- Conectar permite digitar o endereco se a camera nao estiver disponivel.
+- O codigo contem a chave do controle; nao o publique nem envie fotos dele.
+A camera so e usada enquanto a tela de leitura do QR Code estiver aberta.
+
+FLUXO PRINCIPAL
+1. No APK, ative Flutuante e autorize aparecer sobre outros apps.
+2. Em Opcoes > Detectar midia ativa, habilite o acesso do FlowLink no Android.
+   O sistema usa acesso a notificacoes para permitir consultar sessoes de midia.
+   O codigo do FlowLink consulta apenas metadados dessas sessoes; nao le textos
+   de mensagens ou outras notificacoes.
+3. Reproduza um video em outro app. Quando ele disponibilizar um link HTTP/HTTPS
+   ou identificador compativel, o FlowLink prepara a fonte no PC em segundo plano.
+4. Aguarde o botao ficar verde (simbolo de play). SEGURE o botao por cerca de 0,4 s.
+5. Sem soltar o dedo, arraste para uma regiao livre do mapa e solte.
+6. O player so e criado/reproduzido no PC depois dessa soltura.
+   O centro do monitor representa tela cheia; regioes ocupadas sao recusadas.
+- Toque curto abre o painel de gerenciamento.
+- Arraste rapidamente, sem segurar, para reposicionar a bolha.
+- Solte fora dos monitores para cancelar. A previa do destino aparece no PC.
+- Opcoes > Ocultar botao flutuante ou a notificacao encerra a sobreposicao.
+
+LIMITES DA DETECCAO AUTOMATICA
+Nao existe garantia de obter o link de qualquer app. Alguns fornecem somente o titulo
+ou usam identificadores/URIs privados. Nesses casos a bolha informa que nao ha link.
+O FlowLink nao pesquisa por titulo para adivinhar o video e nao captura trafego TLS.
+Em especial, a deteccao direta do YouTube precisa ser confirmada na sua versao do app.
+
+Se o app nao disponibilizar o link, use Compartilhar > FlowLink como alternativa.
+Isso prepara o link EXATO no botao flutuante, sem abrir o painel completo. Depois,
+segure a bolha e arraste para o destino. A primeira configuracao ainda exige abrir o APK.
+
+Preparar significa identificar/resolver e guardar a fonte por ate 10 minutos.
+Nao significa baixar/bufferizar todo o video nem garantir que a fonte permita reproducao
+fora do app. Login, cookies privados e DRM podem impedir a reproducao no PC.
+
+PAINEL SIMPLIFICADO
+A secao Adicionar video ou audio, colagem manual de links, seletor de arquivos,
+progresso de envio e historico desses envios sairam do painel principal.
+O foco e o envio pelo botao flutuante e o gerenciamento pelo mesmo mapa de monitores.
+Mecanismos legados continuam no backend para nao quebrar integracoes antigas.
+
+YOUTUBE MAIS LIMPO
+Os controles padrao foram ocultados pela opcao oficial controls=0. Volume, pausa,
+busca e posicionamento continuam pelo FlowLink. O video permanece visivel no PC.
+O YouTube ainda pode exibir marca, titulo, avisos ou tela inicial. Nao foi mascarado
+nem recortado o player. Se autoplay for bloqueado, pode ser necessario clicar no video no PC.
+
+PRESERVADO
+YouCine/DLNA com receptor unico, tomada automatica sem recriar player, multiplos
+videos, audio exclusivo, volume preferido inicial 20%, grades personalizaveis,
+ate tres monitores, area principal persistente, gestos, OSD e previa de destino.
+Videos de fontes distintas continuam no mesmo gerenciamento.
+
+TESTE NO REDMI
+A. Atualize PC e APK e conecte por QR Code; confirme PC conectado no painel.
+B. Ative Flutuante e Detectar midia. Abra um video no YouTube e veja se a bolha
+   fica verde ou informa que o app nao disponibilizou o link.
+C. Segure a bolha e arraste ate uma regiao. Confira previa no PC, soltura e audio.
+D. Se nao houver deteccao, Compartilhar > FlowLink deve preparar sem abrir o painel.
+E. Teste outro app, troca de video durante preparo e YouCine como na versao estavel.
+No Redmi/MIUI, confira permissao para janelas pop-up e bateria sem restricoes.
+Esses testes fisicos ainda nao foram executados nesta entrega.
+
+TESTES E BACKUPS
+Testar.bat: 78 testes Python, incluindo a regressao original.
+npm ci / npm test: 6 testes JavaScript com DOM e APIs de plataforma simulados.
+android/test_native.py: 17 verificacoes JVM de identificacao e QR Code.
+Veja VALIDACAO.md para alcance e limites dos testes.
+backups/FlowLink-0.3.0.zip continua a copia exata da base estavel aprovada.
+A versao 0.5.0-beta.1 anterior permanece preservada como pacote separado.
+Para voltar, encerre a beta e abra a versao antiga. Nao apague %LOCALAPPDATA%\FlowLink.
+Use apenas rede domestica confiavel. API exige token; DLNA continua sem autenticacao.
+Nao encaminhe portas para a internet. Cast/Miracast/AirPlay e captura de tela Android
+seguem fora desta entrega. O roteiro amplo anterior esta em pausa para este foco.

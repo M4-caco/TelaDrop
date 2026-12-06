@@ -1,0 +1,130 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MultiClean · vídeo</title>
+<style>
+:root{color-scheme:dark;--accent:#a879ff;--rgb:168,121,255;font:14px 'Segoe UI',system-ui,sans-serif}*{box-sizing:border-box}html,body{margin:0;background:#000;color:#fff;width:100%;height:100%;overflow:hidden}#player,iframe{width:100%;height:100%;border:0}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button{border:0;background:none}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+#status{position:absolute;left:14px;right:72px;top:70px;width:fit-content;padding:10px 15px;background:#211c2fe8;border:1px solid #ffffff29;border-radius:14px;backdrop-filter:blur(18px);pointer-events:none}#status:empty{display:none}.chrome{position:absolute;z-index:5;opacity:0;transition:opacity .18s;pointer-events:none}body.controls .chrome{opacity:1;pointer-events:auto}#brand{left:20px;top:18px;font-size:17px;letter-spacing:-.3px;text-shadow:0 2px 15px #000}#brand b{color:var(--accent);font-size:24px;margin-right:8px}#brand small{display:block;font-size:9px;letter-spacing:2.5px;margin-left:34px;color:#ddd}#close{display:grid;place-items:center;padding:0;right:14px;top:14px;width:38px;height:38px;border:1px solid #ffffff70;border-radius:50%;font-size:28px;line-height:1;background:#18131f77;backdrop-filter:blur(16px)}
+#dock{left:1.4%;right:1.4%;bottom:14px;padding:10px 18px 9px;border-radius:19px;border:1px solid rgba(var(--rgb),.3);background:linear-gradient(115deg,rgba(var(--rgb),.23),#211a2ae0);backdrop-filter:blur(24px) saturate(130%);box-shadow:inset 0 1px #ffffff12,0 6px 30px #0006}#seek{display:block;width:100%;height:10px;margin:0 0 10px;accent-color:var(--accent);cursor:pointer}#row{display:flex;gap:10px;align-items:center;min-height:30px}#play{font-size:24px;width:32px;line-height:1}#jump-back,#jump-forward{font-size:13px;padding:4px 3px}#time{color:#e1d8ea;font-size:12px;font-variant-numeric:tabular-nums}#live{font-size:13px;white-space:nowrap;padding:4px 13px;border:1px solid #ffffff20;border-radius:30px;background:#ffffff09}#live:before{content:'●';color:#ff304e;margin-right:7px}#spacer{flex:1}select{border-radius:30px;padding:5px 12px;border:1px solid #ffffff24;background:#251e32;max-width:145px}option{background:#211b2c}#volume-button{font-size:21px;width:32px}#volume-popover{position:absolute;right:13px;bottom:calc(100% + 15px);width:66px;height:180px;padding:10px 8px 14px;border:1px solid #ffffff55;border-radius:17px;background:#241f2bdb;backdrop-filter:blur(20px);text-align:center;box-shadow:0 8px 24px #0005}#volume-value{display:block;font-size:16px;margin-bottom:10px}#volume{writing-mode:vertical-lr;direction:rtl;width:28px;height:125px;margin:0;accent-color:var(--accent)}#jump-feedback{position:absolute;z-index:6;top:44%;left:24%;transform:translate(-50%,-50%);min-width:120px;min-height:120px;display:grid;place-content:center;gap:4px;border-radius:50%;border:1px solid rgba(var(--rgb),.4);background:radial-gradient(circle,rgba(var(--rgb),.36),rgba(var(--rgb),.13));backdrop-filter:blur(8px);text-align:center;font-size:24px;pointer-events:none}#jump-feedback b{font-size:35px;line-height:1}#jump-feedback span{font-size:22px}
+@media(max-width:550px){#brand{font-size:12px;left:12px;top:12px}#brand b{font-size:20px}#brand small{font-size:8px;letter-spacing:1px}#dock{padding:8px 10px;bottom:8px;border-radius:14px}#row{gap:5px}#time{display:none}select{max-width:95px;padding:5px 7px;font-size:12px}#jump-back,#jump-forward{font-size:11px}#live{font-size:10px;padding:3px 6px}#close{width:30px;height:30px;font-size:23px;top:9px;right:9px}#jump-feedback{min-width:85px;min-height:85px}#jump-feedback span{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.chrome{transition:none}}
+</style>
+<div id="player"></div><div id="status" role="status">Carregando vídeo…</div>
+<div id="brand" class="chrome"><b>▶</b>MultiClean Windows<small>VIDEO PLAYER</small></div>
+<button id="close" class="chrome" aria-label="Fechar este vídeo" title="Fechar vídeo">×</button>
+<div id="jump-feedback" hidden aria-live="polite"><b>≫</b><span>+10 s</span></div>
+<div id="dock" class="chrome"><input id="seek" type="range" min="0" max="1" value="0" step="1" aria-label="Posição do vídeo"><div id="row"><button id="play" aria-label="Pausar">Ⅱ</button><button id="jump-back" aria-label="Voltar 10 segundos">−10</button><button id="jump-forward" aria-label="Avançar 10 segundos">+10</button><span id="live" hidden>AO VIVO</span><span id="time">0:00</span><span id="spacer"></span><select id="rate" aria-label="Velocidade de reprodução"></select><select id="quality" aria-label="Qualidade do vídeo"></select><button id="volume-button" aria-label="Volume deste vídeo" aria-expanded="false">♪</button></div><div id="volume-popover" hidden><output id="volume-value">20%</output><input id="volume" type="range" min="0" max="100" value="20" aria-label="Volume deste vídeo" orient="vertical"></div></div>
+<script>
+'use strict';
+const source=__FLOWLINK_SOURCE__;
+const s=window.flowlinkState={ready:false,playing:false,ended:false,time:0,duration:0,volume:0,muted:true,error:null,platform:source.platform,is_live:source.is_live===true,rates:[1]};
+let p=null,desired={volume:0,mute:true},wanted='play',audioSerial=0,ui={},hoverUntil=0,volumeUntil=0,editingSeek=false,editingVolume=false;
+const $=id=>document.getElementById(id);
+const message=text=>$('status').textContent=text;
+const fail=text=>{s.error=text;message(text)};
+window.flowlinkCommand=(action,value)=>{
+ if(action==='theme'){if(/^#[a-f\d]{6}$/i.test(value)){document.documentElement.style.setProperty('--accent',value);document.documentElement.style.setProperty('--rgb',[1,3,5].map(i=>parseInt(value.slice(i,i+2),16)).join(','))}return}
+ if(action==='ui_state'){ui=value||{};render();return}
+ if(action==='audio'){desired={volume:value.volume,mute:value.mute};audioSerial=value.serial}
+ if(action==='volume')desired.volume=Math.max(0,Math.min(100,Number(value)||0));
+ if(action==='mute')desired.mute=!!value;
+ if(action==='play'||action==='pause')wanted=action;
+ if(!s.ready){if(action==='audio'&&(desired.volume===0||desired.mute))s.audioSerial=audioSerial;return}
+ try{
+  if(action==='rate'){if(source.platform==='youtube'&&typeof p.setPlaybackRate==='function')p.setPlaybackRate(value);return}
+  if(action==='quality'&&source.platform==='twitch'){if((s.qualities||[]).some(q=>q.id===value))p.setQuality(value);return}
+  if(action==='audio'){if(source.platform==='youtube'){p.setVolume(desired.volume);desired.mute?p.mute():p.unMute()}else{p.setVolume(desired.volume/100);p.setMuted(desired.mute)}return}
+  if(source.platform==='youtube'){
+   if(action==='volume')p.setVolume(desired.volume);
+   else if(action==='mute')desired.mute?p.mute():p.unMute();
+   else if(action==='play')p.playVideo();else if(action==='pause')p.pauseVideo();else if(action==='seek')p.seekTo(value,true);
+  }else{
+   if(action==='volume')p.setVolume(desired.volume/100);
+   else if(action==='mute')p.setMuted(desired.mute);
+   else if(action==='play')p.play();else if(action==='pause')p.pause();else if(action==='seek')p.seek(value);
+  }
+ }catch(_){fail('O player não aceitou este comando.')}
+};
+async function action(name,value){
+ showControls();
+ try{
+  if(window.pywebview?.api?.command){await pywebview.api.command(name,value??null);return}
+  if(name==='close')return;
+  if(name==='jump'){flowlinkCommand('seek',Math.max(0,Math.min(s.duration,s.time+value)));return}
+  if(name==='volume')flowlinkCommand('mute',false);
+  flowlinkCommand(name,value);
+ }catch(_){message('Não foi possível aplicar o controle. Tente novamente.')}
+}
+function showControls(){hoverUntil=Date.now()+2500;document.body.classList.add('controls')}
+window.flowlinkHover=(x,y)=>{showControls()};
+function options(select,rows,value){const key=JSON.stringify(rows);if(select.dataset.key!==key){select.replaceChildren(...rows.map(q=>new Option(q.label,q.id)));select.dataset.key=key}select.value=String(value)}
+function clock(value){let n=Math.max(0,Math.floor(value||0)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),t=String(n%60).padStart(2,'0');return (h?h+':'+String(m).padStart(2,'0'):m)+':'+t}
+function render(){
+ const state=Object.assign({},s,ui),live=state.is_live===true,seekable=ui.seekable??(s.ready&&s.duration>0&&!live);
+ $('live').hidden=!live;$('time').hidden=live;$('time').textContent=s.duration?clock(s.time)+' / '+clock(s.duration):'Carregando…';
+ $('play').textContent=s.playing?'Ⅱ':'▶';$('play').setAttribute('aria-label',s.playing?'Pausar':'Reproduzir');
+ $('seek').disabled=!seekable;$('seek').max=Math.max(1,s.duration);if(!editingSeek)$('seek').value=s.time;
+ $('jump-back').disabled=$('jump-forward').disabled=!seekable;
+ const rates=Array.from(new Set([...(s.rates||[1]),1,2,4,8,16])).sort((a,b)=>a-b);
+ options($('rate'),rates.map(v=>({id:v,label:v+'×'})),state.rate||1);$('rate').disabled=!seekable;
+ const choices=state.qualities||[];
+ options($('quality'),choices.length?choices:[{id:'auto',label:source.platform==='youtube'?'Auto':'Original'}],state.quality||'auto');
+ $('quality').disabled=!choices.length;$('quality').title=choices.length?'Qualidade do vídeo':source.platform==='youtube'?'Qualidade ajustada automaticamente pelo YouTube':'A fonte oferece uma única qualidade';
+ const volume=ui.volume??s.volume;
+ if(!editingVolume)$('volume').value=volume;$('volume-value').textContent=Math.round(editingVolume?$('volume').value:volume)+'%';
+ $('volume-button').textContent=(ui.audio_active??(!s.muted&&s.volume>0))?'♪':'♪̸';
+ const jump=ui.jump_total||0;$('jump-feedback').hidden=!jump;
+ if(jump){$('jump-feedback').style.left=(jump<0?24:76)+'%';$('jump-feedback').querySelector('b').textContent=jump<0?'≪':'≫';$('jump-feedback').querySelector('span').textContent=(jump>0?'+':'−')+Math.abs(jump)+' s'}
+ if(Date.now()>hoverUntil&&!editingSeek&&!editingVolume&&!$('dock').matches(':hover')&&!$('close').matches(':hover')){document.body.classList.remove('controls');$('volume-popover').hidden=true;$('volume-button').setAttribute('aria-expanded','false')}
+ if(Date.now()>volumeUntil&&!$('volume-popover').matches(':hover')&&!editingVolume){$('volume-popover').hidden=true;$('volume-button').setAttribute('aria-expanded','false')}
+}
+$('play').onclick=()=>action(s.playing?'pause':'play');$('close').onclick=()=>action('close');
+$('jump-back').onclick=()=>action('jump',-10);$('jump-forward').onclick=()=>action('jump',10);
+$('rate').onchange=e=>action('rate',Number(e.target.value));$('quality').onchange=e=>action('quality',e.target.value);
+$('seek').onpointerdown=()=>editingSeek=true;$('seek').onchange=e=>{editingSeek=false;action('seek',Number(e.target.value))};$('seek').onpointercancel=()=>editingSeek=false;$('seek').onpointerup=()=>editingSeek=false;
+$('volume-button').onclick=()=>{$('volume-popover').hidden=!$('volume-popover').hidden;volumeUntil=Date.now()+2000;$('volume-button').setAttribute('aria-expanded',String(!$('volume-popover').hidden))};
+let pendingVolume=null,volumeSending=false;
+async function flushVolume(){if(volumeSending||pendingVolume===null)return;volumeSending=true;const value=pendingVolume;pendingVolume=null;await action('volume',value);volumeSending=false;if(pendingVolume!==null)flushVolume()}
+$('volume').oninput=e=>{editingVolume=true;volumeUntil=Date.now()+2000;$('volume-value').textContent=e.target.value+'%';pendingVolume=Number(e.target.value);flushVolume()};
+$('volume').onchange=()=>{editingVolume=false;volumeUntil=Date.now()+2000};$('volume').onpointercancel=()=>editingVolume=false;$('volume').onpointerup=()=>editingVolume=false;
+for(const name of ['mousemove','pointerdown','focusin'])document.addEventListener(name,showControls);
+// On Windows F11 is handled above embedded frames by the desktop controller.
+if(!/Windows/.test(navigator.userAgent))document.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();action('toggle_presentation')}});
+document.addEventListener('click',e=>{if(e.detail>0)e.target.closest('button')?.blur()});
+document.addEventListener('click',e=>{if(e.target.closest('#dock,#close,#brand')||e.detail===0)return;const x=e.clientX/innerWidth;if(x<.33||x>.67){if(ui.seekable??(s.duration>0&&!s.is_live))action('jump',x<.33?-10:10)}else action(s.playing?'pause':'play')});
+function ready(){s.ready=true;message('');flowlinkCommand('volume',desired.volume);flowlinkCommand('mute',desired.mute);flowlinkCommand(wanted);showControls()}
+function script(url,onload){const el=document.createElement('script');el.src=url;el.onerror=()=>fail('Falha ao conectar a plataforma. Verifique a internet.');if(onload)el.onload=onload;document.head.append(el)}
+if(source.platform==='youtube'){
+ window.onYouTubeIframeAPIReady=()=>{
+  p=new YT.Player('player',{width:'100%',height:'100%',videoId:source.media_id,playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,fs:0,disablekb:1,rel:0,start:source.start||0,origin:location.origin},events:{onReady:ready,onStateChange:e=>{s.playing=e.data===1;s.ended=e.data===0;if(e.data===1){s.error=null;message('')}},onPlaybackRateChange:e=>s.rate=e.data,onError:e=>fail(({2:'Link inválido.',5:'Falha no player HTML5.',100:'Vídeo indisponível.',101:'O autor não permite incorporar este vídeo.',150:'O autor não permite incorporar este vídeo.',153:'YouTube recusou a identificação do player.'})[e.data]||'Falha no YouTube.'),onAutoplayBlocked:()=>{s.playing=false;message('Use o botão reproduzir para iniciar o vídeo.')}}});
+ };
+ script('https://www.youtube.com/iframe_api');
+}else if(source.platform==='twitch'){
+ script('https://player.twitch.tv/js/embed/v1.js',()=>{
+  const opts={width:'100%',height:'100%',parent:[location.hostname],autoplay:true,muted:true};
+  if(source.channel)opts.channel=source.channel;else opts.video=source.video;
+  p=new Twitch.Player('player',opts);p.addEventListener(Twitch.Player.READY,ready);
+  p.addEventListener(Twitch.Player.PLAYING,()=>{s.playing=true;s.is_live=!!source.channel;s.error=null;message('')});
+  p.addEventListener(Twitch.Player.PAUSE,()=>s.playing=false);
+  p.addEventListener(Twitch.Player.ENDED,()=>{s.playing=false;s.ended=true;s.is_live=false});
+  p.addEventListener(Twitch.Player.PLAYBACK_BLOCKED,()=>message('Use o botão reproduzir para iniciar a Twitch.'));
+  p.addEventListener(Twitch.Player.OFFLINE,()=>{s.playing=false;s.is_live=false;message('Canal offline.')});
+ });
+}else fail('Plataforma web não suportada.');
+setInterval(()=>{
+ if(s.ready&&p)try{
+  const yt=source.platform==='youtube';s.time=Math.max(0,Number(p.getCurrentTime())||0);s.duration=Math.max(0,Number(p.getDuration())||0);
+  s.volume=Math.round(Number(p.getVolume())*(yt?1:100));s.muted=!!(yt?p.isMuted():p.getMuted());s.playing=yt?p.getPlayerState()===1:!p.isPaused();
+  if(yt){
+   if(typeof p.getAvailablePlaybackRates==='function')s.rates=p.getAvailablePlaybackRates();
+   // Some embedded players expose live metadata; an absent field stays unknown.
+   if(typeof p.getVideoData==='function'){const data=p.getVideoData();if(typeof data?.isLive==='boolean')s.is_live=data.isLive}
+  }
+  if(!yt&&typeof p.getQualities==='function'){
+   s.qualities=(p.getQualities()||[]).map(q=>{const id=typeof q==='string'?q:q.group;return {id,label:id==='chunked'?'Original':id==='auto'?'Automática':(q.name||id)}}).filter(q=>typeof q.id==='string'&&q.id.length>0);
+   s.quality=p.getQuality();
+  }
+  if(s.volume===desired.volume&&s.muted===desired.mute)s.audioSerial=audioSerial;
+ }catch(_){}
+ render();
+},200);
+showControls();
+setTimeout(()=>{if(!s.ready)fail('A plataforma demorou a responder. Verifique a internet e as restrições de incorporação.')},35000);
+</script></html>

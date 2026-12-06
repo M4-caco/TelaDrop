@@ -1,0 +1,92 @@
+FLOWLINK 0.5.0-beta.1 — PREVIA PARA TESTE FISICO
+
+COMO ATUALIZAR
+1. Encerre o FlowLink antigo pelo menu da bandeja.
+2. Preserve a pasta antiga. Extraia este ZIP em OUTRA pasta.
+3. Execute Instalar.bat (ha novos requisitos nesta versao).
+4. Mantenha VLC 64 bits instalado e instale Microsoft Edge WebView2 Runtime se necessario.
+   Fonte oficial: https://developer.microsoft.com/microsoft-edge/webview2/
+5. Execute Iniciar.bat. Token, grades e area principal usam as mesmas configuracoes da 0.3.0.
+6. No celular, abra o mesmo endereco e recarregue. Se estiver com pagina antiga, feche e reabra o endereco completo das Configuracoes do PC.
+
+Opcional: InstalarNoPC.bat instala uma copia por usuario, em uma pasta versionada,
+com ambiente Python proprio e atalho no menu Iniciar. Requer Python 64 bits com Tk/venv.
+Nao altera firewall nem exige administrador. As versoes anteriores permanecem disponiveis.
+A inicializacao com Windows e ativada/desativada nas Configuracoes da bandeja.
+Ao mudar de pasta/versao, ative essa opcao novamente na versao que pretende usar.
+Esta entrega nao contem instalador .exe autossuficiente.
+
+NOVOS RECURSOS
+- Cole links em Adicionar video ou audio no controle do celular ou do PC.
+- YouTube: videos, Shorts e lives individuais em player oficial incorporado no PC.
+- Twitch: canais e VODs pelo player oficial. Clips tentam o resolvedor de links.
+- Kick e outras paginas: tentativa de resolucao com yt-dlp, com limite de tempo.
+  Nao sao todas as plataformas. Fontes com DRM/login nao sao suportadas.
+- Links diretos HTTP/HTTPS de video, audio, HLS e DASH seguem para VLC.
+  Para endpoints sem extensao, escolha VLC — link direto.
+- Envie arquivos do celular pelo controle (ate 2 GB, conforme espaco no PC).
+  Tambem ha Abrir arquivos do PC nas Configuracoes da bandeja.
+- Links sao preparados em segundo plano, com acompanhamento e cancelamento.
+- Todos os players aparecem no mesmo mapa e usam as mesmas regioes, area principal,
+  comandos de audio, volume individual inicialmente 20%, movimentacao e encerramento.
+- Player web inicia mudo e recebe o volume selecionado pelo FlowLink. A troca de audio
+  aguarda confirmacao de silencio do player web anterior antes de liberar o proximo.
+- Os controles oficiais dos players permanecem disponiveis. Se autoplay for bloqueado,
+  clique no play do player oficial no PC. Minimos da plataforma podem limitar grades pequenas.
+- Configuracoes usam gravacao atomica e copia settings.json.bak.
+
+ESPELHAMENTO EXPERIMENTAL DO PC
+Nas Configuracoes, toque Espelhar tela deste PC. Use Chrome/Edge em localhost.
+Escolha uma tela, janela ou guia e marque compartilhar audio se o navegador oferecer.
+O receptor aparece no mesmo mapa. A transmissao usa WebRTC direto, sem servidor externo
+ou gravacao. Encerre pelo botao Parar ou pelo mapa. Evite capturar o proprio receptor.
+Esta implementacao ainda precisa de teste visual/funcional no Windows.
+Nao captura a tela do Android. Audio depende da opcao oferecida pelo navegador e da fonte.
+
+APK DE CONTROLE (PREVIA)
+Instale FlowLink-Android-0.5.0-beta.1.apk no Redmi. Toque Conectar e cole o endereco
+COMPLETO das Configuracoes do PC (incluindo token). Use o mesmo Wi-Fi.
+O APK inclui o painel, envio pelo menu Compartilhar de outros apps e botao flutuante.
+Para o botao, permita aparecer sobre outros apps. No Redmi/MIUI, pode ser necessario
+permitir janelas pop-up e definir bateria sem restricoes. Ha um botao Ocultar e uma
+notificacao para encerrar o controle flutuante. Nao inicia ao ligar o celular.
+O APK foi compilado para Android 8+ (target 35), sem bibliotecas nativas por arquitetura.
+Assinatura de desenvolvimento incluida nos fontes para continuidade dos testes privados.
+Ainda nao foi instalado/testado no Redmi. Nao inclui MediaProjection/captura de audio Android.
+Nao ha atualizacao automatica do APK.
+
+PRESERVADO DA 0.3.0
+YouCine/DLNA com receptor unico FlowLink, tomada automatica sem recriar player,
+multiplos videos, volume individual, audio exclusivo, OSD, grades, ate tres monitores,
+area principal persistente, troca de videos sem reiniciar, gestos e previa reaproveitada.
+O DLNA nao foi trocado pelo player web. A fonte de midia deve permanecer disponivel.
+
+LIMITES E ROTEIRO
+Veja ROADMAP.md e VALIDACAO.md. YouTube por link/Compartilhar NAO e receptor Google Cast.
+Cast, Miracast e AirPlay ainda nao estao implementados. Nao ha anuncio falso desses protocolos.
+Esta e uma beta baseada na 0.3.0 aprovada, nao a versao final 1.0.0.
+
+TESTES NO SEU EQUIPAMENTO
+A. YouCine: reproduza 3 videos e confirme tomada automatica, areas livres, troca com a
+   principal sem reiniciar e troca exclusiva de audio, como na 0.3.0.
+B. Adicione um link do YouTube e um arquivo. Confira o mesmo mapa, volume 20%, som
+   isolado, movimento entre os monitores e encerramento. Teste Twitch/Kick se os usar.
+C. No Redmi: conecte o APK, ative/arraste o botao flutuante, alterne para outro app e
+   compartilhe um link do YouTube para FlowLink. Confira se continua disponivel.
+D. Teste espelhamento de uma guia do PC, com a opcao de audio habilitada.
+Reporte qual item falhou e o que apareceu no painel. Nao compartilhe tokens/URLs assinadas.
+
+TESTES AUTOMATIZADOS
+Testar.bat executa testes Python sem VLC/Windows. Os casos da 0.3.0 continuam incluidos.
+Para a interface: instale Node.js, execute npm ci e npm test na pasta do projeto.
+Os 7 testes JavaScript usam DOM simulado e APIs de plataforma simuladas.
+O teste opcional test_browser.py requer Playwright/Chromium e nao rodou neste ambiente.
+Os testes de logica nao comprovam audio real, video real nem permissoes do Redmi.
+
+BACKUP E SEGURANCA
+backups/FlowLink-0.3.0.zip e a copia EXATA da base estavel recebida.
+Para voltar, encerre a beta e abra a pasta antiga ou extraia esse backup em outra pasta.
+As configuracoes continuam em %LOCALAPPDATA%\FlowLink; nao apague essa pasta para trocar versoes.
+Uploads temporarios sao removidos ao fechar o video ou no proximo inicio do FlowLink.
+Use rede domestica confiavel e firewall apenas em rede privada. API exige token.
+DLNA continua sem autenticacao por compatibilidade. Nao exponha portas na internet.

@@ -1,0 +1,44 @@
+MULTICLEAN 0.6.0-beta.32 — Windows (Android beta 31 incluído)
+
+WINDOWS
+1. Encerre a versão anterior pela bandeja do Windows.
+2. Extraia este ZIP em uma pasta nova. Não execute de dentro do ZIP.
+3. Abra Iniciar.bat. Os requisitos Python são instalados no primeiro uso se necessário.
+4. Se a abertura falhar, execute Diagnostico.bat para ver o erro.
+
+São necessários Python 64 bits (recomendado 3.12), VLC 64 bits e Microsoft Edge WebView2 Runtime. As preferências das versões anteriores continuam em seu usuário do Windows.
+Python: https://www.python.org/downloads/windows/
+VLC: https://www.videolan.org/vlc/download-windows.html
+WebView2: https://developer.microsoft.com/microsoft-edge/webview2/
+InstalarNoPC.bat cria um atalho no menu Iniciar. A opção Iniciar com o Windows continua nas preferências.
+
+MENU DO WINDOWS
+- Os vídeos captados aparecem à direita e podem ser arrastados para o mapa. O último link de vídeo detectado pela bolha também aparece por até 90 segundos.
+- Os monitores lado a lado compartilham a mesma base e respeitam as diagonais configuradas. Disposições empilhadas/livres são preservadas.
+- O botão compacto Tela cheia fica centralizado abaixo das telas.
+- F11 alterna entre o menu e a reprodução sem reiniciar os vídeos.
+- O QR Code e as configurações ficam na barra lateral.
+- Arraste um arquivo ou link para uma região livre. A bolha continua usando a cor do tema.
+- A bolha do Windows aparece na borda da tela principal. Dois cliques abrem o menu.
+
+PLAYERS
+- Mova o mouse para mostrar os controles. × no canto superior direito fecha apenas aquele vídeo.
+- −10 e +10 acumulam os saltos em sequência. Na superfície acessível do vídeo, um clique à esquerda/direita salta 10 segundos; no centro alterna pausa e reprodução. A superfície de iframes externos depende da plataforma.
+- A barra inferior oferece posição, pausa, velocidade, qualidade e volume vertical.
+- Qualidade mostra as opções realmente fornecidas pela fonte. O YouTube usa qualidade automática no player incorporado; fontes com uma única opção mostram Original.
+- Fontes sem busca deixam os saltos e a velocidade desativados.
+- AO VIVO aparece apenas quando o estado da transmissão confirma uma live. Duração ainda desconhecida não é tratada como live.
+- Somente o vídeo selecionado emite áudio quando o modo de áudio exclusivo está ativo. Cada vídeo conserva seu volume.
+
+ANDROID — APK beta 31
+O arquivo runtime_assets\MultiClean-Android.apk contém a atualização. Instale sobre a versão anterior e conecte pelo QR Code, na mesma rede do PC.
+- O menu de regiões abre e fecha com transição suave ao segurar a bolha.
+- O × fica centralizado e pode ser acionado também ao soltar a bolha sobre ele.
+- Após a confirmação de envio, o MultiClean abre no celular.
+- A reprodução local do app de origem é pausada quando existe uma sessão de mídia local acessível.
+- No YouCine por DLNA, o PC assume o vídeo antes de abrir o controle no celular. Sessões remotas não recebem o comando de pausa.
+- Com a acessibilidade do MultiClean ativa, o app tenta fechar o PiP do app que acabou de transferir o vídeo durante a troca de tela.
+- Se o Redmi ou o app de origem insistir em abrir a miniatura, use Preferências > Bloquear miniatura (PiP) do app de vídeo e desative essa permissão no Android. O MultiClean não pode alterar essa permissão de outro aplicativo por conta própria.
+
+TESTES
+Os resultados desta versão estão em VALIDACAO.md e tests\beta31. Testes de lógica e de navegador não substituem a confirmação em um PC Windows e no celular físico.

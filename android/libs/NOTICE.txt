@@ -1,0 +1,5 @@
+ZXing core 3.5.3
+Copyright ZXing authors
+Apache License, Version 2.0
+Source: https://github.com/zxing/zxing
+Artifact: https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar

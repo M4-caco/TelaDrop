@@ -1,0 +1,6 @@
+python-vlc==3.0.21203
+pystray==0.19.5
+pillow>=11,<14
+pywebview==6.2.1
+yt-dlp[default]>=2025.11.12
+qrcode==8.2

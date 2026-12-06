@@ -1,0 +1,58 @@
+FLOWLINK 0.3.0 - Atualizacao
+
+Feche a versao antiga pela bandeja. Extraia esta pasta e execute Iniciar.bat.
+Nao reinstale os requisitos se a 0.2.9 ja funcionava.
+Recarregue o controle no celular (mesmo endereco e token).
+
+- Apenas FlowLink e anunciado via SSDP. FlowLink 2 e 3 foram desativados.
+  A lista antiga pode permanecer em cache por alguns minutos: feche e reabra o YouCine.
+- Envie todos os videos para FlowLink. Aguarde o controle indicar que o video esta
+  independente antes de transmitir o seguinte. A fonte deve continuar disponibilizando o video.
+- Sem area principal ou destino manual, as transmissoes ocupam as celulas livres
+  da grade em ordem (primeiro o monitor principal do Windows). Tela cheia somente
+  se a grade for inteira, se for selecionada manualmente ou se for a area principal configurada.
+- Toque numa regiao vazia para definir o destino da proxima transmissao. Esta escolha
+  e usada uma vez; se estiver ocupada, o FlowLink busca outra livre.
+- Para ativar a area principal, toque Definir area principal e escolha a regiao no mapa.
+  A estrela identifica essa regiao, nao um video especifico. Toque em um video externo
+  para troca-lo de lugar com o video principal, sem reiniciar os players, e assumir o audio.
+  Se a area estiver vazia, o video selecionado apenas se move. Remover desativa esse modo.
+- Para evitar sobreposicoes, trocas que cruzam varias janelas sao recusadas.
+  Se todas as regioes estiverem ocupadas, o controle mostra um aviso.
+- Ajuste as grades no PC antes de iniciar os videos.
+- DirectSound, audio exclusivo, volume 20%, OSD e tomada automatica mantidos.
+
+Validacao: 25 testes Python com mocks/HTTP e sintaxe JavaScript.
+Windows/YouCine precisam de teste real com o receptor unico.
+
+HISTORICO (orientacoes de receptores antigos nao se aplicam a 0.3.0)
+
+FLOWLINK 0.2.9 - Experimental para Windows
+1. Encerre a versao anterior pelo menu da bandeja > Encerrar. Preserve sua pasta.
+2. Extraia este ZIP em outra pasta. Python e VLC devem ter a mesma arquitetura (preferencialmente 64 bits).
+3. Se ja instalou os requisitos da 0.2.1, execute apenas Iniciar.bat. Caso contrario, execute Instalar.bat primeiro.
+4. Abra o controle no celular pelo endereco nas Configuracoes da bandeja. O token e as grades continuam em %LOCALAPPDATA%\FlowLink\settings.json. Recarregue o navegador.
+5. Para testar a previa, toque em uma area vazia ou arraste um video pelo mapa. Durante o arraste, o destaque deve aparecer sobre o monitor real.
+6. Na parte inferior do controle, abra Testar dois videos locais e toque Video A e Video B. Sao clipes originais de 45 segundos com tons distintos (A grave, B agudo). Teste a troca de audio tocando nos videos e mova-os.
+7. No YouCine, procure FlowLink, FlowLink 2 e FlowLink 3. Cada destino DLNA tem uma sessao independente; o aplicativo de origem ainda pode encerrar a sessao anterior ao iniciar outra. Nesse caso use dois emissores para testar.
+8. Se falhar, execute Diagnostico.bat depois de encerrar a instancia anterior. Logs em %LOCALAPPDATA%\FlowLink\http.log.
+
+Seguranca: use somente rede domestica confiavel. Permita firewall apenas em redes privadas. A API usa token, mas DLNA permanece sem autenticacao. Nao encaminhe portas no roteador nem compartilhe seu token.
+Limitacoes: testado por simulacao HTTP/SOAP e mocks; janela real e reproducao no Windows ainda precisam de teste. YouTube/Google Cast, APK, editor fisico de monitores, inicializacao automatica e deteccao externa de alteracoes de janela continuam pendentes. Avanco/retrocesso rapido por saltos; depende de fonte pesquisavel.
+
+0.2.3: arraste sem selecao de texto no mapa, etiqueta seguindo o dedo, previa reaproveitada sem reposicionar repetidamente na mesma zona, cor do destaque configuravel no celular e no PC. Validacao de interface em Chromium com API simulada; teste real do destaque Windows pendente.
+
+0.2.4: controle de som exclusivo com volume efetivo zero nos players inativos, volume preferido preservado e reaplicacao periodica quando VLC recria a saida de audio. Interface impede que atualizacoes antigas sobrescrevam a selecao e o ajuste do slider. Testes com mocks e Chromium passaram; audio real Windows pendente.
+Multitela YouCine: tente FlowLink e FlowLink 2 usando dois emissores independentes, se disponiveis, respeitando os limites do servico. O log http.log agora registra slot e acao DLNA sem URI nem token; se o primeiro parar, verifique se recebeu Stop. Nao e necessario instalar mais requisitos.
+
+
+0.2.5: opcao experimental Assumir no FlowLink. Com o video DLNA reproduzindo, selecione-o no mapa e toque no botao. Confirme a transferencia de controle. O mesmo player continua, sem reiniciar, e o receptor fica livre. Comandos posteriores para a sessao liberada nao controlam mais o video local. Controle e encerre pelo FlowLink. Use o receptor FlowLink 2 para o proximo video. A origem pode interromper a midia ou limitar transmissoes simultaneas; nao ha tentativa de contornar essa limitacao. Nao garante compatibilidade com YouCine.
+
+0.2.6: volume inicial 20% por video novo. Controle -/+ em passos de 1%, com repeticao ao segurar. Indicacao de audio no monitor/regiao do video selecionado por 2 segundos apos a ultima acao; respeita a cor de destaque. Mantem volumes individuais e Assumir no FlowLink.
+
+0.2.7: ajuste experimental de roteamento do audio. Volume zero nos players inativos, mute como fallback, reativacao antes de restaurar o volume individual. Interface confirma a selecao pelo servidor e mostra se VLC confirmou o ajuste. Logs de audio sem URI/token. Mantem tomada de controle manual; automatizacao sera validada separadamente.
+
+0.2.8: tomada de controle automatica ligada por padrao, configuravel no PC e no celular. Aguarda VLC reproduzir por 1 segundo antes de liberar a sessao. Nao reinicia o player. Depois de assumir, encerre e controle pelo FlowLink. Se a fonte parar de fornecer midia, o FlowLink nao contorna essa limitacao. Teste primeiro com um video; depois transmita outro para FlowLink 2.
+
+
+0.2.9: usa DirectSound explicitamente em cada player VLC antes de reproduzir, sem alterar o mixer geral do Windows. Verifica todos os volumes depois de todos os comandos, para detectar interferencia entre players. Mantem tomada de controle automatica e OSD. Se o audio falhar, teste dois clipes locais e envie somente as linhas Audio player e Saida de audio de http.log. Nao envie token ou URLs de midia. Testes de logica, nao de audio real Windows.
