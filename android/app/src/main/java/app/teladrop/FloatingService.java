@@ -23,7 +23,7 @@ public class FloatingService extends Service implements MediaMonitor.Sink {
  private WindowManager.LayoutParams tokenParams;
  private int rawOffsetY;private float touchRawX,touchRawY;
  private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
- private boolean readyToPick(){return !casting&&!sent&&(castUi||preparedId!=null&&SystemClock.elapsedRealtime()-preparedAt<9*60*1000);}
+ private boolean readyToPick(){return !casting&&(receivedId!=null&&uri==null||!sent&&(castUi||preparedId!=null&&SystemClock.elapsedRealtime()-preparedAt<9*60*1000));}
  private float orbX,orbY,aimX,aimY,velocityX,velocityY;
  private long lastFrame;
  private boolean followScheduled;
@@ -171,7 +171,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
      float dx=e.getRawX()-downX,dy=e.getRawY()-downY;
      if(Math.hypot(dx,dy)>ViewConfiguration.get(FloatingService.this).getScaledTouchSlop()){
       showDismissTarget();
-      if((castUi||uri!=null&&!sent)&&!casting){
+      if((castUi||uri!=null&&!sent||receivedId!=null)&&!casting){
        showMap();holding=map!=null;
        if(holding){map.hold(readyToPick());liftToken(e.getRawX(),e.getRawY());map.track(e.getRawX(),e.getRawY());return true;}
       }
@@ -238,7 +238,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
   if(closing!=null&&alive&&monitor!=null)main.post(()->{if(alive&&map==null&&!casting)monitor.refresh();});
  }
 
- private void fetchState(){Connection c=Connection.saved(this);if(c==null)return;network.execute(()->{try{JSONObject state=c.state();main.post(()->{if(!alive)return;pcState=state;AppTheme.remember(this,state.optString("preview_color"));paintBubble();if(map!=null){map.setState(state);}});}catch(Exception e){main.post(()->{if(map!=null)map.text(title,"PC indisponivel. Confira a conexao.");});}});}
+ private void fetchState(){Connection c=Connection.saved(this);if(c==null)return;network.execute(()->{try{JSONObject state=c.state();main.post(()->{if(!alive)return;pcState=state;AppTheme.remember(this,state.optString("preview_color"));noticeReceived(state);paintBubble();if(map!=null){map.setState(state);}});}catch(Exception e){main.post(()->{if(map!=null)map.text(title,"PC indisponivel. Confira a conexao.");});}});}
  @Override public void detected(String link,String name,String app){
   if(link==null){unavailable("Aguardando os dados do vídeo.");return;}
   // The app on screen wins over a session still playing in the background.
@@ -258,14 +258,35 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
  }
  @Override public boolean keepPaused(String link,String app){return link!=null&&(app+"\n"+link).equals(identity);}
  @Override public void unavailable(String reason){if(manual&&!sent)return;castUi=(map!=null&&castUi)||CastControls.available();if(uri!=null){generation.incrementAndGet();uri=null;preparedId=null;identity=null;preparing=false;sent=false;title="Video no celular";}manual=false;prepareFailed=false;prepareFailures=0;status=castUi?"Vídeo na tela · arraste para uma região.":reason;if(castUi)title="Vídeo deste app";paintBubble();}
- private boolean castUi;private int handoffGeneration;
+ private boolean castUi;
+ // A video cast with the app's own Transmitir button (not via the bubble) can still be placed by dragging the bubble.
+ private final java.util.Set<String> seenPlayers=new java.util.HashSet<>();private boolean seenInit;
+ private String receivedId;private long receivedAt,lastBubbleCastAt=-60000;
+ private void noticeReceived(JSONObject state){
+  JSONArray list=state.optJSONArray("players");java.util.Set<String> now=new java.util.HashSet<>();String fresh=null;
+  long clock=SystemClock.elapsedRealtime();
+  if(list!=null)for(int i=0;i<list.length();i++){
+   JSONObject p=list.optJSONObject(i);if(p==null)continue;String id=p.optString("id");now.add(id);
+   if(seenInit&&!seenPlayers.contains(id)&&"dlna".equals(p.optString("platform"))&&clock-lastBubbleCastAt>30000)fresh=id;
+  }
+  seenPlayers.clear();seenPlayers.addAll(now);seenInit=true;
+  if(receivedId!=null&&(!now.contains(receivedId)||clock-receivedAt>60000)){receivedId=null;if(uri==null&&!castUi)status="Aguardando um vídeo.";}
+  if(fresh!=null&&uri==null&&!casting){receivedId=fresh;receivedAt=clock;title="Vídeo transmitido";status="Vídeo recebido no PC · arraste a bolha para escolher a região.";}
+ }
+ private void moveReceived(TransferMap.Target t){
+  if(t.occupied){toast("Escolha uma região livre.");return;}
+  final String id=receivedId;final Connection c=Connection.saved(this);if(c==null)return;
+  receivedId=null;paintBubble();
+  network.execute(()->{try{c.command(new JSONObject().put("action","move").put("id",id).put("monitor",t.monitor).put("area",t.area));toast("Vídeo movido.");}
+   catch(Exception e){toast(e.getMessage()==null?"Não foi possível mover o vídeo.":e.getMessage());}});
+ }private int handoffGeneration;
  private boolean externalVideo;
  private void shared(String link){castUi=false;if(link!=null&&link.matches("https?://([^/]+\\.)?twitch\\.tv/.*"))sourceApp="tv.twitch.android.app";if(MediaLink.http(link)==null){toast("Link compartilhado invalido.");return;}prepareFailures=0;prepareFailed=false;manualBaseline=uri;manual=true;sharedAt=SystemClock.elapsedRealtime();identity="shared:"+link;uri=link;title="Video compartilhado";preparedId=null;sent=false;prepare();}
  private void prepare(){Connection c=Connection.saved(this);if(c==null){failed("Conecte ao PC pelo QR Code.");return;}if(uri==null)return;final String link=uri;final boolean directStream=manual?externalVideo:MediaLink.castApp(sourceApp);final int gen=generation.incrementAndGet();preparedId=null;prepareFailed=false;preparing=true;sent=false;status="Preparando video em segundo plano…";paintBubble();network.execute(()->{String jobId=null;try{JSONObject request=new JSONObject().put("action","prepare");
    if(link.startsWith("metadata:"))request.put("youtube_metadata",new JSONObject(link.substring(9)));
    else {request.put("uri",link);if(directStream)request.put("mode","direct");}
    JSONObject submit=c.command(request);jobId=submit.getString("job_id");long deadline=SystemClock.elapsedRealtime()+85000;while(alive&&generation.get()==gen&&SystemClock.elapsedRealtime()<deadline){JSONObject j=c.job(jobId);String st=j.optString("status");if("done".equals(st)){final String id=j.getString("prepared_id");main.post(()->{if(!alive||generation.get()!=gen)return;preparedId=id;prepareFailures=0;prepareFailed=false;preparing=false;preparedAt=SystemClock.elapsedRealtime();status="Video detectado · Segure e arraste até a região.";paintBubble();fetchState();});return;}if("error".equals(st)||"cancelled".equals(st))throw new Exception(j.optString("message","Falha ao preparar o vídeo."));Thread.sleep(450);}if(jobId!=null)c.command(new JSONObject().put("action","cancel_job").put("job_id",jobId));main.post(()->{if(alive&&generation.get()==gen){failed("O PC demorou para preparar o vídeo.");}});}catch(Exception e){main.post(()->{if(alive&&generation.get()==gen){if(monitor!=null)monitor.lookupFailed(link);failed(e.getMessage()==null?"Falha ao preparar o vídeo no PC.":e.getMessage());}});}});}
- private void drop(TransferMap.Target t){if(t==null||casting)return;if(castUi&&uri==null){castToReceiver(t);return;}if(uri==null||sent){toast(sent?"Vídeo já enviado. Escolha outro vídeo.":status);return;}if(t.occupied){String old=null;JSONArray ps=pcState==null?null:pcState.optJSONArray("players");if(ps!=null)for(int i=0;i<ps.length();i++){JSONObject p=ps.optJSONObject(i);if(p!=null&&t.monitor.equals(p.optString("monitor"))&&t.area.equals(p.optString("area")))old=p.optString("id");}if(old==null||old.isEmpty()){toast("Escolha a regiao exata do video que deseja substituir.");return;}final String replace=old;final int gen=generation.get();AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Substituir video?").setMessage("O novo video vai ocupar esta regiao.").setNegativeButton("Cancelar",null).setPositiveButton("Substituir",(d,w)->{if(gen==generation.get())cast(t,replace);else toast("O video mudou. Selecione novamente.");}).create();dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);dialog.show();return;}cast(t,null);}
+ private void drop(TransferMap.Target t){if(t==null||casting)return;if(receivedId!=null&&uri==null){moveReceived(t);return;}if(castUi&&uri==null){castToReceiver(t);return;}if(uri==null||sent){toast(sent?"Vídeo já enviado. Escolha outro vídeo.":status);return;}if(t.occupied){String old=null;JSONArray ps=pcState==null?null:pcState.optJSONArray("players");if(ps!=null)for(int i=0;i<ps.length();i++){JSONObject p=ps.optJSONObject(i);if(p!=null&&t.monitor.equals(p.optString("monitor"))&&t.area.equals(p.optString("area")))old=p.optString("id");}if(old==null||old.isEmpty()){toast("Escolha a regiao exata do video que deseja substituir.");return;}final String replace=old;final int gen=generation.get();AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Substituir video?").setMessage("O novo video vai ocupar esta regiao.").setNegativeButton("Cancelar",null).setPositiveButton("Substituir",(d,w)->{if(gen==generation.get())cast(t,replace);else toast("O video mudou. Selecione novamente.");}).create();dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);dialog.show();return;}cast(t,null);}
  private void openAfterCast(final TransferMap.Target target,final String pkg){
   final int expected=handoffGeneration;final Connection c=Connection.saved(this);if(c==null)return;
   network.execute(()->{
@@ -286,7 +307,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
   });
  }
  private void castToReceiver(TransferMap.Target target){
-  handoffGeneration++;
+  handoffGeneration++;lastBubbleCastAt=SystemClock.elapsedRealtime();
   final String visiblePackage=CastControls.active==null?null:CastControls.active.sourcePackage();
   final String transferredPackage=visiblePackage!=null?visiblePackage:MediaLink.castApp(sourceApp)?sourceApp:null;
   CastControls controls=CastControls.active;Connection pc=Connection.saved(this);
@@ -307,7 +328,7 @@ private WindowManager.LayoutParams params;private TransferMap map;private MediaM
    });}
   });
  }
- private void cast(TransferMap.Target t,String replace){if(casting||sent||uri==null)return;if(preparedId==null||SystemClock.elapsedRealtime()-preparedAt>=9*60*1000){toast(uri==null?status:"Preparando o video. Aguarde um instante.");if(uri!=null&&!preparing)prepare();return;}Connection c=Connection.saved(this);if(c==null){toast("Conecte ao PC primeiro.");return;}final String id=preparedId;final int castGeneration=generation.get();final String castIdentity=identity;final String transferredPackage=sourceApp;casting=true;status="Abrindo na regiao escolhida…";paintBubble();network.execute(()->{try{JSONObject command=new JSONObject().put("action","play_prepared").put("prepared_id",id).put("monitor",t.monitor).put("area",t.area);if(replace!=null)command.put("replace_id",replace);c.command(command);main.post(()->{if(!alive)return;casting=false;lastSentIdentity=castIdentity;if(generation.get()==castGeneration){preparedId=null;sent=true;status="Vídeo enviado. Aguardando o próximo vídeo.";}paintBubble();toast("Video aberto no PC.");fetchState();monitor.refresh();MediaHandoff.open(this,transferredPackage,true);});}catch(Exception e){main.post(()->{if(!alive)return;casting=false;if(generation.get()==castGeneration){status=e.getMessage()==null?"Falha ao abrir o vídeo no PC.":e.getMessage();preparedId=null;paintBubble();toast(status);}});}});}
+ private void cast(TransferMap.Target t,String replace){if(casting||sent||uri==null)return;lastBubbleCastAt=SystemClock.elapsedRealtime();if(preparedId==null||SystemClock.elapsedRealtime()-preparedAt>=9*60*1000){toast(uri==null?status:"Preparando o video. Aguarde um instante.");if(uri!=null&&!preparing)prepare();return;}Connection c=Connection.saved(this);if(c==null){toast("Conecte ao PC primeiro.");return;}final String id=preparedId;final int castGeneration=generation.get();final String castIdentity=identity;final String transferredPackage=sourceApp;casting=true;status="Abrindo na regiao escolhida…";paintBubble();network.execute(()->{try{JSONObject command=new JSONObject().put("action","play_prepared").put("prepared_id",id).put("monitor",t.monitor).put("area",t.area);if(replace!=null)command.put("replace_id",replace);c.command(command);main.post(()->{if(!alive)return;casting=false;lastSentIdentity=castIdentity;if(generation.get()==castGeneration){preparedId=null;sent=true;status="Vídeo enviado. Aguardando o próximo vídeo.";}paintBubble();toast("Video aberto no PC.");fetchState();monitor.refresh();MediaHandoff.open(this,transferredPackage,true);});}catch(Exception e){main.post(()->{if(!alive)return;casting=false;if(generation.get()==castGeneration){status=e.getMessage()==null?"Falha ao abrir o vídeo no PC.":e.getMessage();preparedId=null;paintBubble();toast(status);}});}});}
  private void queuePreview(JSONObject value){if(value==null)try{value=new JSONObject().put("action","cancel");}catch(Exception ignored){return;}previewPending.set(value);if(!previewFlight.compareAndSet(false,true))return;network.execute(()->{try{for(;;){JSONObject d=previewPending.getAndSet(null);if(d==null)break;Connection c=Connection.saved(this);if(c!=null)try{c.command(d);}catch(Exception ignored){}}}finally{previewFlight.set(false);JSONObject next=previewPending.getAndSet(null);if(next!=null&&alive)queuePreview(next);}});}
  private void toast(String text){main.post(()->{if(alive)android.widget.Toast.makeText(this,text,android.widget.Toast.LENGTH_LONG).show();});}
  private void clamp(){android.util.DisplayMetrics d=getResources().getDisplayMetrics();params.x=Math.max(0,Math.min(params.x,d.widthPixels-params.width));params.y=Math.max(0,Math.min(params.y,d.heightPixels-params.height-48));}
