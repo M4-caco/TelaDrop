@@ -94,6 +94,8 @@ def render(model, accent=(255, 92, 77), openness=1.0, hover=None, selected=None,
     ImageDraw.Draw(clip).rounded_rectangle((2 * SS, 2 * SS, w - 4 * SS, h - 6 * SS), radius=24 * SS, fill=255)
     panel.putalpha(Image.composite(panel.getchannel('A'), Image.new('L', (w, h)), clip))
     img.alpha_composite(panel)
+    base = img
+    img = Image.new('RGBA', (w, h))
     d = ImageDraw.Draw(img)
     muted, ink = (246, 243, 241, 150), (246, 243, 241, 255)
     x0, y = PAD * SS, PAD * SS
@@ -136,7 +138,8 @@ def render(model, accent=(255, 92, 77), openness=1.0, hover=None, selected=None,
     d.text((x0, y), 'MOVER PARA', font=font(11, True), fill=muted)
     y += 18 * SS
     _map(d, model['monitors'], chosen, hover, accent, (x0, y, w - PAD * SS, y + MAP_H * SS), hits)
-    out = img.resize((WIDTH, height(model)), Image.LANCZOS)
+    base.alpha_composite(img)
+    out = base.resize((WIDTH, height(model)), Image.LANCZOS)
     if openness < 1:
         # Slide out of the bubble: reveal from the left edge with the panel fading in.
         visible = max(1, int(WIDTH * openness))
