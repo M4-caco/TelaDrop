@@ -19,9 +19,9 @@ from player_state import seek_player, is_live, controls_state
 from desktop_keys import DesktopKeys
 import uploads
 
-VERSION='0.7.0-beta.7'
+VERSION='0.7.0-beta.8'
 BUNDLED_VLC=False
-ANDROID_VERSION_CODE=705
+ANDROID_VERSION_CODE=706
 if getattr(sys,'frozen',False):
     # The installer ships VLC next to TelaDrop.exe; python-vlc reads these before loading libvlc.
     _vlc=Path(sys.executable).with_name('vlc')
@@ -280,6 +280,21 @@ class App:
         if event is not None:event.set()
         return {'presentation':True}
 
+    def drawer_model(self):
+        """What the bubble drawer shows: playing videos and where each one can go."""
+        ms=active_displays(self.ms);players=[]
+        for pid,p in list(self.players.items()):
+            try:st=self.player_controls_state(p)
+            except Exception:st={'title':p.get('title'),'playing':True}
+            i=next((k for k,m in enumerate(ms) if m['id']==p.get('monitor')),-1);area=str(p.get('area'))
+            where=(f'Tela {i+1} · ' if i>=0 else '')+('tela inteira' if area=='full' else f'região {int(area)+1}' if area.isdigit() else '')
+            players.append(dict(id=pid,title=st.get('title') or 'Vídeo',where=where,playing=bool(st.get('playing'))))
+        monitors=[]
+        for m in ms:
+            g=grid_for(m);x0,y0,w,h=m['rect']
+            cells=[('full',(0,0,1,1))] if g=='full' else [(str(j),((rx-x0)/w,(ry-y0)/h,rw/w,rh/h)) for j,(rx,ry,rw,rh) in enumerate(regions(m['rect'],g))]
+            monitors.append(dict(id=m['id'],rect=m['rect'],cells=[dict(area=a,box=b,pid=next(iter(self.occupants(m['id'],a)),None)) for a,b in cells]))
+        return dict(players=players,monitors=monitors)
     def destinations(self,pid):
         """Regions a video can move to, for the player's right-click menu."""
         out=[]

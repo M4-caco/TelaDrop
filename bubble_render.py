@@ -59,52 +59,60 @@ def frame(color='#FF5C4D', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=F
 
 
 def render(color='#FF5C4D', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=False, center=None):
-    """phase 0..1 grows the drop out of the edge; mark is None, 'dots', 'check' or 'cross'."""
+    """Phone look: a light seam on the edge at rest; a dark glass drop with a glowing rim when active."""
     w, h = SIZE[0] * SS, SIZE[1] * SS
     cx, cy = center or (w // 2, h // 2)
+    base = _rgb(color)
+    out = Image.new('RGBA', (w, h))
+    if not dragging and phase < .02:
+        return _seam(out, base).resize(SIZE, Image.LANCZOS)
     blobs, orb = _shape(phase, dragging, cx, cy)
     mask = _goo(blobs, (w, h))
-    base = _rgb(color)
-    top, bottom = _mix(base, (255, 255, 255), .28), _mix(base, (40, 0, 10), .18)
-
-    # Body: theme gradient, slightly translucent like tinted glass.
-    body = Image.new('RGBA', (w, h))
-    bd = ImageDraw.Draw(body)
-    for y in range(h):
-        bd.line((0, y, w, y), fill=_mix(top, bottom, y / h) + (236,))
-    out = Image.new('RGBA', (w, h))
-    shadow = Image.new('RGBA', (w, h), (20, 0, 8, 0))
-    shadow.putalpha(mask.filter(ImageFilter.GaussianBlur(6 * SS)).point(lambda v: v * 95 // 255))
-    out.alpha_composite(shadow, (0, 3 * SS))
-    glow = Image.new('RGBA', (w, h), base + (0,))
-    glow.putalpha(mask.filter(ImageFilter.GaussianBlur(12 * SS)).point(lambda v: v * 70 // 255))
+    # Outer glow in the theme colour, like the phone's red halo.
+    glow = Image.new('RGBA', (w, h), _mix(base, (255, 255, 255), .1) + (0,))
+    glow.putalpha(mask.filter(ImageFilter.GaussianBlur(9 * SS)).point(lambda v: v * 120 // 255))
     out.alpha_composite(glow)
-    body.putalpha(ImageChops.multiply(body.getchannel('A'), mask))
-    out.alpha_composite(body)
-
-    # Glass: bright rim on the upper-left, darker inner edge below, and a soft specular highlight.
-    inner = mask.filter(ImageFilter.MinFilter(5))
-    rim = ImageChops.subtract(mask, inner)
-    light = Image.new('L', (w, h))
-    ImageDraw.Draw(light).ellipse((-w * .2, -h * .5, w * .9, h * .62), fill=255)
-    light = light.filter(ImageFilter.GaussianBlur(10 * SS))
-    rim_layer = Image.new('RGBA', (w, h), (255, 255, 255, 0))
-    rim_layer.putalpha(ImageChops.multiply(rim, light.point(lambda v: 60 + v * 195 // 255)))
-    out.alpha_composite(rim_layer)
-    shade = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    shade.putalpha(ImageChops.multiply(ImageChops.subtract(mask, mask.filter(ImageFilter.MinFilter(9))),
-                                       ImageChops.invert(light)).point(lambda v: v * 70 // 255))
-    out.alpha_composite(shade)
+    # Body: deep tinted glass, lighter towards the lower right where light passes through.
+    body = Image.new('RGBA', (w, h), _mix(base, (8, 4, 6), .62) + (0,))
+    inner = Image.new('L', (w, h))
     if orb:
         ox, oy, r = orb
-        spec = Image.new('L', (w, h))
-        ImageDraw.Draw(spec).ellipse((ox - r * .62, oy - r * .78, ox + r * .18, oy - r * .22), fill=255)
-        spec = ImageChops.multiply(spec.filter(ImageFilter.GaussianBlur(3 * SS)), mask).point(lambda v: v * 150 // 255)
+        ImageDraw.Draw(inner).ellipse((ox - r * .2, oy - r * .1, ox + r * 1.2, oy + r * 1.3), fill=255)
+    lift = Image.new('RGBA', (w, h), _mix(base, (0, 0, 0), .2) + (0,))
+    lift.putalpha(inner.filter(ImageFilter.GaussianBlur(10 * SS)).point(lambda v: v * 150 // 255))
+    body.putalpha(mask.point(lambda v: v * 222 // 255))
+    lift.putalpha(ImageChops.multiply(lift.getchannel('A'), mask))
+    out.alpha_composite(body)
+    out.alpha_composite(lift)
+    # Rim: bright theme ring all around, whiter on the upper left.
+    ring = ImageChops.subtract(mask, mask.filter(ImageFilter.MinFilter(5)))
+    rim = Image.new('RGBA', (w, h), _mix(base, (255, 255, 255), .35) + (0,))
+    rim.putalpha(ring.point(lambda v: v * 235 // 255))
+    out.alpha_composite(rim)
+    if orb:
+        ox, oy, r = orb
+        arc = Image.new('L', (w, h))
+        ImageDraw.Draw(arc).arc((ox - r * .78, oy - r * .78, ox + r * .78, oy + r * .78), 200, 290, fill=255, width=max(2, int(r * .09)))
         hi = Image.new('RGBA', (w, h), (255, 255, 255, 0))
-        hi.putalpha(spec)
+        hi.putalpha(arc.filter(ImageFilter.GaussianBlur(1.2 * SS)).point(lambda v: v * 200 // 255))
         out.alpha_composite(hi)
         _mark(out, mark, progress, t, ox, oy, r)
     return out.resize(SIZE, Image.LANCZOS)
+
+
+def _seam(out, base):
+    """Resting state: a thin lit seam hugging the screen edge."""
+    w, h = out.size
+    mid = h // 2
+    line = Image.new('L', (w, h))
+    ImageDraw.Draw(line).rounded_rectangle((1 * SS, mid - 22 * SS, 3 * SS, mid + 22 * SS), radius=SS, fill=255)
+    glow = Image.new('RGBA', (w, h), base + (0,))
+    glow.putalpha(line.filter(ImageFilter.GaussianBlur(5 * SS)).point(lambda v: min(255, v * 2)))
+    core = Image.new('RGBA', (w, h), _mix(base, (255, 255, 255), .55) + (0,))
+    core.putalpha(line)
+    out.alpha_composite(glow)
+    out.alpha_composite(core)
+    return out
 
 
 def _mark(img, mark, progress, t, ox, oy, r):

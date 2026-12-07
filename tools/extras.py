@@ -56,6 +56,20 @@ html body.native .native-actions{display:grid;grid-template-columns:1fr;gap:8px;
 #preferences > button:last-child{width:100%;min-height:52px;color:#FFB3AB;border-color:rgba(255,92,77,.35)}
 '''
 
+PANEL += '''
+/* Desktop: no clipped side list, readable small text. */
+html body.desktop #captured-videos{overflow-x:hidden;overflow-y:auto;padding:18px 14px}
+.capture-card{min-width:0;max-width:100%}
+.capture-label{display:block;min-width:0;flex:1}
+.capture-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.capture-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.capture-title{font-size:14px;font-weight:600}
+html body .capture-meta{font-size:12px;color:var(--lg-muted);margin-top:4px}
+.capture-thumb{flex:none;width:72px;height:48px;display:grid;place-items:center;overflow:hidden}
+#watch-wrap small,#ownership,#status,.favorite-row,#favorite-area{font-size:12px!important;color:var(--lg-muted)!important}
+html body.desktop .topbar{background:rgba(255,255,255,.04)!important}
+'''
+
 PLAYER = f'''
 #dock{{{GLASS};border-radius:22px}}
 #dock::before{{{RIM}}}

@@ -236,6 +236,18 @@ html body.native .native-actions{display:grid;grid-template-columns:1fr;gap:8px;
 .native-actions button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:14px 18px;text-align:left;font-size:15px;border-radius:16px}
 .native-actions button::after{content:"›";font-size:22px;line-height:1;color:var(--lg-muted)}
 #preferences > button:last-child{width:100%;min-height:52px;color:#FFB3AB;border-color:rgba(255,92,77,.35)}
+
+/* Desktop: no clipped side list, readable small text. */
+html body.desktop #captured-videos{overflow-x:hidden;overflow-y:auto;padding:18px 14px}
+.capture-card{min-width:0;max-width:100%}
+.capture-label{display:block;min-width:0;flex:1}
+.capture-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.capture-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.capture-title{font-size:14px;font-weight:600}
+html body .capture-meta{font-size:12px;color:var(--lg-muted);margin-top:4px}
+.capture-thumb{flex:none;width:72px;height:48px;display:grid;place-items:center;overflow:hidden}
+#watch-wrap small,#ownership,#status,.favorite-row,#favorite-area{font-size:12px!important;color:var(--lg-muted)!important}
+html body.desktop .topbar{background:rgba(255,255,255,.04)!important}
 /* </liquid-glass> */
 </style><!--liquid-glass--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="lg-liquid" aria-hidden="true"></div><link rel="stylesheet" href="/desktop-ui.css">
 <div class="shell"><header class="topbar"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path class="drop" d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg><span class="wordmark">Tela<b>Drop</b></span></div><div class="top-actions"><span class="status" id="device-state">Conectando</span><button class="icon-button desktop-only" aria-label="Conectar celular por QR Code" onclick="showPairing()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h4v4h-3m-4-4v4m7-7v1"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z" fill="currentColor"/></svg></button><div class="native-actions"><button class="icon-button" aria-label="Ler QR Code" onclick="nativeAction('scanQr')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h4v4h-3m-4-4v4m7-7v1"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z" fill="currentColor"/></svg></button><button class="icon-button" aria-label="Ativar bolha" onclick="nativeAction('floating')">◉</button></div><button class="icon-button" aria-label="Preferências" onclick="$('preferences').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#151d22"/><circle cx="15" cy="17" r="3" fill="#151d22"/></svg></button></div></header>
@@ -404,18 +416,18 @@ function favoriteTarget(){
 }
 function describeArea(dest){
  const i=state.monitors.findIndex(m=>m.id===dest[0]);
- return 'Tela '+(i+1)+' · '+(dest[1]==='full'?'tela cheia':'área '+(Number(dest[1])+1));
+ return 'Tela '+(i+1)+' · '+(dest[1]==='full'?'tela inteira':'região '+(Number(dest[1])+1));
 }
 function renderMain(){
  const dest=favoriteTarget(),main=state.main_area;
  const active=!!dest&&!!main&&main[0]===dest[0]&&main[1]===dest[1];
  const button=$('main-pick');
  button.disabled=!dest||favoriteBusy;
- button.textContent=active?'★ Área favorita':'☆ Favoritar área';
+ button.textContent=active?'★ Área favorita':'☆ Favoritar região';
  button.setAttribute('aria-pressed',String(active));
- button.title=dest?(active?'Remover dos favoritos':'Favoritar')+' · '+describeArea(dest):'Selecione uma área no mapa';
+ button.title=dest?(active?'Remover dos favoritos':'Favoritar')+' · '+describeArea(dest):'Selecione uma região no mapa';
  $('main-clear').hidden=!main||active;$('main-clear').disabled=favoriteBusy;
- $('main-info').textContent=main?'Área principal: '+describeArea(main):dest?describeArea(dest):'Selecione uma área no mapa.';
+ $('main-info').textContent=main?'Área principal: '+describeArea(main):dest?describeArea(dest):'Selecione uma região no mapa.';
 }
 async function saveFavorite(dest){
  if(favoriteBusy)return;

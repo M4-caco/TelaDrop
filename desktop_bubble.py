@@ -11,6 +11,7 @@ import tkinter as tk
 from tkinter import messagebox
 from sources import classify, SourceError
 import bubble_render
+import drawer_render
 
 W, H = bubble_render.SIZE
 
@@ -67,6 +68,17 @@ class DesktopBubble:
         self.blocked = False
         self.ready_at = None
         self.started = time.monotonic()
+        # Drawer: glass panel that slides out of the bubble to manage playing videos.
+        self.drawer = 0.0
+        self.drawer_target = 0
+        self.drawer_hits = []
+        self.hover = None
+        self.hover_since = None
+        self.left_at = None
+        self.selected = None
+        self.lens = None
+        self.size = (W, H)
+        self.model = {'players': [], 'monitors': []}
         # Pixels come from UpdateLayeredWindow; the canvas only receives the mouse.
         self.canvas = tk.Canvas(self.window, width=W, height=H, highlightthickness=0, bg='black')
         self.canvas.pack()
@@ -79,6 +91,8 @@ class DesktopBubble:
         self.canvas.bind('<ButtonRelease-1>', self.release)
         self.canvas.bind('<Double-Button-1>', self.open_panel)
         self.canvas.bind('<Button-3>', lambda e: self.menu.tk_popup(e.x_root,e.y_root))
+        self.canvas.bind('<Motion>', self.motion)
+        self.canvas.bind('<Leave>', lambda e: setattr(self,'left_at',time.monotonic()))
         self.show()
         threading.Thread(target=self.read_browser, daemon=True).start()
         self.update()
@@ -126,18 +140,24 @@ class DesktopBubble:
         except (ValueError, tk.TclError):
             messagebox.showinfo('TelaDrop','Copie o link de um vídeo e tente novamente.',parent=self.window)
 
-    def place(self, x, y):
+    def place(self, x, y, size=(W, H)):
         xy = int(x), int(y)
-        if self.position != xy:
-            self.app.geometry(self.window, (*xy,W,H))
-            self.position = xy
+        if self.position != xy or self.size != size:
+            self.app.geometry(self.window, (*xy,*size))
+            if self.size != size:self.canvas.configure(width=size[0],height=size[1])
+            self.position, self.size = xy, size
 
     def dock(self):
         monitors = self.displays()
         if monitors:
             m = next((m for m in monitors if m.get('primary')), monitors[0])
             x,y,w,h = m['rect']
-            self.place(x,y+h*.42+28-H/2)
+            cy = y+h*.42+28
+            if self.drawer > .01:
+                dh = drawer_render.height(self.model)
+                self.place(x,max(y+8,min(y+h-dh-8,cy-dh/2)),(drawer_render.WIDTH,dh))
+            else:
+                self.place(x,cy-H/2)
 
     def show(self):
         self.hidden = False
@@ -159,7 +179,31 @@ class DesktopBubble:
         self.app.show_desktop()
         return 'break'
 
+    def motion(self, event):
+        self.left_at = None
+        if self.drawer > .5:
+            self.hover = next((a for x0,y0,x1,y1,a in self.drawer_hits if x0<=event.x<=x1 and y0<=event.y<=y1),None)
+        elif not self.pressed and self.app.players and not self.current():
+            self.hover_since = self.hover_since or time.monotonic()
+
+    def drawer_action(self, action):
+        kind, value = action
+        if kind == 'select':
+            self.selected = value; return
+        pid = self.selected
+        if pid not in self.app.players:return
+        player = next((p for p in self.model['players'] if p['id']==pid),{})
+        command = {'toggle':dict(action='pause' if player.get('playing') else 'play'),'back':dict(action='jump',value=-10),
+                   'ahead':dict(action='jump',value=10),'quieter':dict(action='volume_delta',value=-10),
+                   'louder':dict(action='volume_delta',value=10),'close':dict(action='close')}.get(value) if kind=='do' else dict(action='move',monitor=value[0],area=value[1])
+        try:self.app.command(dict(command,id=pid))
+        except (ValueError,KeyError):self.window.bell()
+
     def press(self, event):
+        if self.drawer > .5:
+            action = next((a for x0,y0,x1,y1,a in self.drawer_hits if x0<=event.x<=x1 and y0<=event.y<=y1),None)
+            if action:self.drawer_action(action)
+            return
         if not self.job:
             self.pressed = (event.x_root,event.y_root,self.current())
 
@@ -198,6 +242,17 @@ class DesktopBubble:
         self.pressed = None
         self.dock()
 
+    def drawer_frame(self):
+        """The open drawer, with the selection lens gliding to the chosen row."""
+        ids = [p['id'] for p in self.model['players'][:4]]
+        if self.selected not in ids:self.selected = ids[0] if ids else None
+        target = drawer_render.PAD+22+(ids.index(self.selected)*drawer_render.ROW if self.selected in ids else 0)
+        self.lens = target if self.lens is None else self.lens+(target-self.lens)*.28
+        accent = bubble_render._rgb(self.theme())
+        image, hits = drawer_render.render(self.model,accent,self.drawer,self.hover,self.selected,self.lens)
+        self.drawer_hits = hits
+        return image, abs(target-self.lens) > .5 or abs(self.drawer_target-self.drawer) > .01
+
     def frame(self):
         """Current liquid glass frame; returns (image, still animating)."""
         uri = self.pressed[2] if self.pressed else self.current()
@@ -217,7 +272,10 @@ class DesktopBubble:
         return bubble_render.frame(self.theme(),self.phase,mark,progress,now-self.started), moving
 
     def paint(self):
-        image, moving = self.frame()
+        if self.drawer > .01 and not self.dragging:
+            image, moving = self.drawer_frame()
+        else:
+            image, moving = self.frame()
         if self.hwnd and self.position:
             import layered
             layered.show(self.hwnd, bubble_render.premultiplied_bgra(image), image.size, *self.position)
@@ -232,13 +290,25 @@ class DesktopBubble:
                 self.job = None
                 if job['status']=='error':
                     messagebox.showinfo('TelaDrop',job['message'],parent=self.window)
-        moving = False
+        now = time.monotonic()
+        # Open after a short hover over the bubble; close shortly after the mouse leaves.
+        if self.hover_since and now-self.hover_since > .25 and not self.pressed:
+            self.drawer_target, self.hover_since = 1, None
+        if self.left_at and now-self.left_at > .6:
+            self.drawer_target, self.left_at, self.hover_since, self.hover = 0, None, None, None
+        if self.drawer_target and not self.app.players:self.drawer_target = 0
+        if self.drawer_target or self.drawer > .01:
+            self.model = self.app.drawer_model()
+        # Spring-like ease: quick start, soft landing.
+        self.drawer += (self.drawer_target-self.drawer)*.22
+        if abs(self.drawer_target-self.drawer) < .01:self.drawer = float(self.drawer_target)
+        moving = self.drawer not in (0.0, 1.0)
         if not self.hidden:
             if not self.dragging:
                 self.dock()
-            moving = self.paint()
+            moving = self.paint() or moving
         # 60 fps while something animates, a slow tick otherwise.
-        self.app.root.after(16 if moving or self.dragging else 120,self.update)
+        self.app.root.after(16 if moving or self.dragging or self.drawer else 120,self.update)
 
     def close(self):
         self.closed.set()

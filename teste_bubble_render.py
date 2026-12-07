@@ -16,3 +16,20 @@ class BubbleRender(unittest.TestCase):
         self.assertIs(br.frame(phase=.5),br.frame(phase=.51))
 
 if __name__=='__main__':unittest.main()
+
+
+class Drawer(unittest.TestCase):
+    MODEL={'players':[{'id':'a','title':'Twitch ao vivo','where':'Tela 1 · tela inteira','playing':True}],
+           'monitors':[{'id':'m','rect':[0,0,1920,1080],'cells':[{'area':'0','box':(0,0,.5,1),'pid':'a'},{'area':'1','box':(.5,0,.5,1),'pid':None}]}]}
+    def test_hits_cover_rows_controls_and_free_regions(self):
+        import drawer_render as dr
+        img,hits=dr.render(self.MODEL,selected='a',lens=38)
+        self.assertEqual(img.size,(dr.WIDTH,dr.height(self.MODEL)))
+        actions=[h[4] for h in hits]
+        self.assertIn(('select','a'),actions);self.assertIn(('do','toggle'),actions);self.assertIn(('do','close'),actions)
+        self.assertIn(('move',('m','1')),actions);self.assertNotIn(('move',('m','0')),actions)
+        for x0,y0,x1,y1,_ in hits:self.assertTrue(0<=x0<x1<=img.width and 0<=y0<y1<=img.height)
+    def test_half_open_drawer_is_partly_transparent(self):
+        import drawer_render as dr
+        img,_=dr.render(self.MODEL,openness=.3,selected='a',lens=38)
+        self.assertEqual(img.getpixel((img.width-20,img.height//2))[3],0)
