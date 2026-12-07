@@ -1,0 +1,17 @@
+{
+ "version": "0.7.0-beta.9",
+ "installer": {
+  "name": "TelaDrop-Setup-0.7.0-beta.9.exe",
+  "size": 61604777,
+  "sha256": "b37592ea3ff8fae2eff9326e324477cbff3b3e1ad1002b62d1bbbe1872863912",
+  "parts": [
+   "0.7.0-beta.9/setup.001",
+   "0.7.0-beta.9/setup.002",
+   "0.7.0-beta.9/setup.003"
+  ]
+ },
+ "android": {
+  "file": "TelaDrop-Android.apk",
+  "sha256": "9800140c797643c03a2911911b751c3fe75456cad74433a3e447eab3512fd29f"
+ }
+}
