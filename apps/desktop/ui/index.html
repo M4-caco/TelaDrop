@@ -106,7 +106,8 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .cap.pick{width:auto!important;min-width:46px;padding:0 13px;font-size:12.5px}
 .cap svg{width:15px;height:15px}
 /* Volume does not open a panel: the capsule itself grows into the slider. */
-.volcap{align-self:flex-end;width:34px!important;padding:0;overflow:hidden;
+.vol-hold{position:relative;width:34px;height:34px;flex:none}
+.volcap{position:absolute;left:0;bottom:0;width:34px!important;padding:0;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   transition:height .36s cubic-bezier(.2,.9,.3,1.2)}
 .volcap[data-open=true]{height:172px}
@@ -288,13 +289,13 @@ svg{display:block}
       </div>
       <button class="glass cap pick" id="speed" title="Velocidade" aria-haspopup="menu" aria-label="Velocidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><span class="cap-v">1×</span></button>
       <button class="glass cap pick" id="quality" title="Qualidade" aria-haspopup="menu" aria-label="Qualidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><span class="cap-v">Auto</span></button>
-      <div class="glass cap volcap" id="vol" title="Volume" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
+      <div class="vol-hold"><div class="glass cap volcap" id="vol" title="Volume" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
         <span class="vol-slot">
           <input class="vrange" type="range" min="0" max="100" value="65" id="volr" aria-label="Volume" style="--f:65%">
           <span class="vol-v" id="volv">65</span>
         </span>
         <button class="vol-btn" id="volb" aria-expanded="false" aria-label="Volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
-      </div>
+      </div></div>
       <button class="glass cap" id="fullbar" title="Tela cheia" aria-label="Tela cheia" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
       <div class="pop" id="pop"></div>
     </div>
