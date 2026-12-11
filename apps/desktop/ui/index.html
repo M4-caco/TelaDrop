@@ -21,26 +21,44 @@
 .steps li[data-done=true]{color:var(--td-text);border-color:rgb(var(--td-accent-rgb)/.45)}
 .steps li[data-done=true] b{background:var(--td-accent);color:var(--td-accent-ink)}
 .td-sub{display:block;color:var(--td-muted);font-size:12px;margin:-4px 0 2px}
-.td-screen{max-width:100%}
+.td-screen{width:min(100%,620px)}
+.screens-3 .td-screen{width:min(100%,400px)}
 .art{position:absolute;inset:0}
 .art-1{background:radial-gradient(60% 80% at 20% 25%,#6f5bff,transparent 60%),radial-gradient(70% 70% at 80% 30%,#17c3c7,transparent 60%),linear-gradient(160deg,#07243f,#141b4a 60%,#07323a)}
 .art-2{background:radial-gradient(50% 70% at 70% 30%,#20d6a8,transparent 60%),radial-gradient(60% 60% at 25% 70%,#2b6cff,transparent 65%),linear-gradient(200deg,#042430,#071234)}
 .art-3{background:radial-gradient(60% 70% at 35% 35%,#ffb15e,transparent 62%),linear-gradient(145deg,#0d2535,#2a2448 60%,#3b2436)}
 .scan{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgb(255 255 255/.05) 0 2px,transparent 2px 9px)}
+/* Regions are shown as drops that split out of one, then settle into their shape. */
+/* One drop splits into as many drops as the division has, then each opens into its region. */
+.drops{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.drops[data-split=true]{opacity:1}
+.zone{position:absolute;border-radius:var(--td-r-sm);border:1.5px solid rgb(255 255 255/.55);
+  background:rgb(255 255 255/.06);box-shadow:inset 0 0 26px rgb(var(--aq-cyan-rgb)/.2);
+  transform:scale(.16);opacity:0;transition:transform .66s cubic-bezier(.22,1.12,.3,1),opacity .35s .12s}
+.drops[data-split=true] .zone{transform:none;opacity:1}
+.bead{position:absolute;width:44px;height:44px;left:calc(50% - 22px);top:calc(50% - 22px);
+  border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#06222b;
+  background:radial-gradient(120% 120% at 32% 24%,#fff,rgb(var(--aq-cyan-rgb)/.95) 55%,rgb(var(--aq-cyan-rgb)/.78));
+  box-shadow:inset 0 1px 2px #fff,0 10px 26px rgb(var(--aq-cyan-rgb)/.5);
+  transition:left .66s cubic-bezier(.22,1.12,.3,1),top .66s cubic-bezier(.22,1.12,.3,1)}
+.drops[data-split=true] .bead{left:var(--bx);top:var(--by)}
 .badge-live{position:absolute;top:10px;left:10px;display:flex;gap:6px;align-items:center;padding:4px 9px;border-radius:var(--td-r-pill);background:rgb(2 12 18/.55);font-size:11px;font-weight:600;color:#fff}
 .badge-live i{width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .td-screen-frame{transition:transform .42s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s}
 .td-screen[aria-current=true] .td-screen-frame{transform:scale(1.035);box-shadow:0 28px 64px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.16)}
 /* Each region is its own drop target. */
-/* Regions sit edge to edge: the video touches the division, with no border of its own. */
-.cell{position:absolute;overflow:hidden;transition:box-shadow .18s,background .18s}
+.cell{position:absolute;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);
+  transition:box-shadow .18s,background .18s}
 .cell-full{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;
   display:grid;place-items:center;cursor:pointer;color:#fff;background:rgb(2 12 18/.5);
   opacity:0;transition:opacity .18s,background .18s}
 .cell:hover .cell-full{opacity:1}
 .cell-full:hover{background:rgb(2 12 18/.8)}
 .cell-full:focus-visible{opacity:1;outline:2px solid var(--td-accent)}
+.cell-n{position:absolute;top:7px;left:8px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  display:grid;place-items:center;font-size:11px;font-weight:700;color:#06222b;
+  background:rgb(var(--aq-cyan-rgb)/.9);box-shadow:0 2px 8px rgb(0 0 0/.3)}
 /* An empty region is frosted glass over the water, never a hard slab. It sits in the content
    layer, so this is a plain backdrop-filter rather than the glass component. */
 .cell.empty{display:grid;place-items:center;backdrop-filter:blur(14px) saturate(1.3);
@@ -53,8 +71,14 @@
 .cell.over{box-shadow:inset 0 0 0 2px var(--td-accent);background:rgb(var(--td-accent-rgb)/.16)}
 /* Split: the regions are the object. No container drawn around them. */
 .td-screen-frame{background:rgb(2 12 18/.3)}
-
+.td-screen-frame.split{background:none;border-color:transparent;box-shadow:none}
+.td-screen[aria-current=true] .td-screen-frame.split{box-shadow:0 26px 60px rgb(0 0 0/.45)}
 .empty-hint{text-align:center;padding:0 8px;transition:opacity .25s}
+/* The numbered drops take the stage; the hint steps aside while they show. */
+.td-screen-frame:has(.drops[data-split=true]) .empty-hint{opacity:0}
+body[data-dragging=true] .drops{opacity:1}
+body[data-dragging=true] .zone{transform:none;opacity:1}
+body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:none}
 .td-row[draggable=true]{cursor:grab}
 .empty-hint{display:grid;gap:8px;justify-items:center;color:var(--td-faint);font-size:13px}
 
@@ -205,12 +229,6 @@
 /* Four separate bubbles over the water: each is its own piece of glass, so each bends the
    light on its own, which is what the material is about. Inside a solid panel there is
    nothing to bend, so this control lives on the stage. */
-.mon-row{display:flex;gap:10px}
-.seg{display:flex;gap:5px;flex:1}
-.seg button{flex:1;min-width:0;padding:7px 0;border-radius:12px;border:1px solid var(--td-line);
-  background:var(--td-surface-2);color:inherit;font:inherit;font-size:11.5px;cursor:pointer}
-.seg button:hover{background:rgb(var(--aq-cyan-rgb)/.12)}
-.seg button[aria-pressed=true]{background:rgb(var(--td-accent-rgb)/.18);border-color:rgb(var(--td-accent-rgb)/.55)}
 .divide{display:flex;gap:8px}
 .divbub{flex:1;min-width:0;display:grid;gap:7px;justify-items:center;padding:10px 4px 8px;
   border:1px solid var(--td-line);background:var(--td-surface-2);color:inherit;font:inherit;
@@ -253,11 +271,11 @@ svg{display:block}
 
   <!-- FUNCTIONAL: glass only -->
   <div class="layer">
-    <aside class="glass rail" aria-label="Vídeos disponíveis" data-glass-refraction="34" data-glass-magnify="1.14">
+    <aside class="glass rail" aria-label="Vídeos disponíveis" data-glass-refraction="16">
       <div class="rail-head"><span class="td-eyebrow">Disponíveis</span></div>
       <div class="rail-list" id="rail"></div>
     </aside>
-    <header class="glass lg-toolbar topbar" data-glass="clear" data-glass-dim data-glass-dispersion="0.14" data-glass-refraction="38" data-glass-magnify="1.16" role="toolbar" aria-label="Principal">
+    <header class="glass lg-toolbar topbar" data-glass="clear" data-glass-dim data-glass-dispersion="0.06" role="toolbar" aria-label="Principal">
       <span class="brand">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg>
         <span>Tela<b>Drop</b></span>
@@ -271,28 +289,28 @@ svg{display:block}
 
     <!-- Separate pieces of glass that float together, not one slab. -->
     <div class="playerbar">
-      <button class="glass cap primary" id="play" title="Pausar" aria-label="Pausar" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="44" data-glass-magnify="1.22" data-glass-dispersion="0.16"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button>
-      <div class="glass cap track" data-glass="clear" data-glass-dim data-glass-bezel="30" data-glass-refraction="44" data-glass-magnify="1.22" data-glass-dispersion="0.16">
+      <button class="glass cap primary" id="play" title="Pausar" aria-label="Pausar" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button>
+      <div class="glass cap track" data-glass="clear" data-glass-dim data-glass-bezel="30" data-glass-refraction="24">
         <span class="pb-time" id="t-cur">0:42</span>
         <div class="lg-slider"><input type="range" min="0" max="100" value="18" id="seek" aria-label="Posição do vídeo"></div>
         <span class="pb-time" id="t-dur">3:57</span>
       </div>
-<div class="vol-hold pick-hold"><div class="glass cap volcap" id="speed" title="Velocidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="44" data-glass-magnify="1.22" data-glass-dispersion="0.16">
+<div class="vol-hold pick-hold"><div class="glass cap volcap" id="speed" title="Velocidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
         <span class="vol-slot pick-list"></span>
         <button class="vol-btn" id="speedb" aria-expanded="false" aria-label="Velocidade"><span class="cap-v">1×</span></button>
       </div></div>
-      <div class="vol-hold pick-hold"><div class="glass cap volcap" id="quality" title="Qualidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="44" data-glass-magnify="1.22" data-glass-dispersion="0.16">
+      <div class="vol-hold pick-hold"><div class="glass cap volcap" id="quality" title="Qualidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
         <span class="vol-slot pick-list"></span>
         <button class="vol-btn" id="qualityb" aria-expanded="false" aria-label="Qualidade"><span class="cap-v">Auto</span></button>
       </div></div>
-      <div class="vol-hold"><div class="glass cap volcap" id="vol" title="Volume" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="44" data-glass-magnify="1.22" data-glass-dispersion="0.16">
+      <div class="vol-hold"><div class="glass cap volcap" id="vol" title="Volume" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
         <span class="vol-slot">
           <input class="vrange" type="range" min="0" max="100" value="65" id="volr" aria-label="Volume" style="--f:65%">
           <span class="vol-v" id="volv">65</span>
         </span>
         <button class="vol-btn" id="volb" aria-expanded="false" aria-label="Volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
       </div></div>
-      <button class="glass cap" id="fullbar" title="Tela cheia" aria-label="Tela cheia" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="44" data-glass-magnify="1.22" data-glass-dispersion="0.16"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
+      <button class="glass cap" id="fullbar" title="Tela cheia" aria-label="Tela cheia" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
     </div>
 
     <aside class="glass notice" id="notice" role="status" data-glass="clear" data-glass-dim>
@@ -302,7 +320,7 @@ svg{display:block}
 
     <div class="glass vmenu" id="vmenu" data-glass-refraction="20" role="menu" aria-label="Ajustes do vídeo"></div>
     <div class="drop-wrap" id="dropwrap">
-    <div class="glass drawer" id="drawer" data-glass="clear" data-glass-dim data-glass-refraction="40" data-glass-magnify="1.18" role="dialog" aria-label="Bolha do TelaDrop"></div>
+    <div class="glass drawer" id="drawer" data-glass="clear" data-glass-dim data-glass-refraction="20" role="dialog" aria-label="Bolha do TelaDrop"></div>
     <div class="glass droplet" data-glass="clear" data-glass-interactive data-glass-draggable data-glass-magnify="1.3" data-glass-bezel="30" data-glass-dispersion="0.12" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste para uma tela">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M4 15.5h16"/></svg>
     </div>
@@ -328,11 +346,6 @@ svg{display:block}
             <nav class="lg-tabs" id="which" aria-label="Tela a configurar" style="background:rgb(120 120 128/.24)">
               <div class="lg-tabs-list" role="tablist"><button role="tab" aria-selected="true"><span>Tela 1</span></button><button role="tab"><span>Tela 2</span></button></div>
             </nav>
-            <small class="td-sub">Tamanho e posição do monitor</small>
-            <div class="mon-row">
-              <div class="seg" id="size" role="group" aria-label="Tamanho do monitor"></div>
-              <div class="seg" id="orient" role="group" aria-label="Posição do monitor"></div>
-            </div>
             <small class="td-sub">Divisão · cada região recebe o seu próprio vídeo.</small>
             <div class="divide" id="divide" role="group" aria-label="Divisão"></div>
           </div>
@@ -363,7 +376,7 @@ svg{display:block}
 const $=id=>document.getElementById(id);
 const APP=document.querySelector('.app');
 // Apple's material is defined by lensing, not frost: thin the milk so the water shows through.
-LiquidGlass.materials.regular.blur=3.4;
+LiquidGlass.materials.regular.blur=5.2;
 LiquidGlass.materials.regular.dark.fillOpacity=0.40;
 LiquidGlass.materials.regular.light.fillOpacity=0.26;
 LiquidGlass.init();
@@ -381,7 +394,7 @@ const LIB=[
  {id:'v9',t:'Chuva na varanda',m:'Arquivo local · 2:04:00',a:'art-1'},
  {id:'v10',t:'Partida de ontem',m:'DLNA · TV da sala',a:'art-3'}];
 const GRIDS=[{k:'full',n:'Tela inteira',c:1,r:1},{k:'2c',n:'2 colunas',c:2,r:1},{k:'3c',n:'3 colunas',c:3,r:1},{k:'4',n:'4 regiões',c:2,r:2}];
-let screens=[{r:['v1'],g:'full',o:'h',sz:27},{r:['v2'],g:'full',o:'h',sz:27}], picked=0, cell=0, which=0;
+let screens=[{r:['v1'],g:'full'},{r:['v2'],g:'full'}], picked=0, cell=0, which=0;
 
 const SW=54,SH=32;
 function cells(g){const out=[];for(let y=0;y<g.r;y++)for(let x=0;x<g.c;x++)out.push({x:x/g.c,y:y/g.r,w:1/g.c,h:1/g.r});return out}
@@ -394,6 +407,16 @@ function morph(svg,g,open){
     const b=open?{x:c.x*SW+1.6,y:c.y*SH+1.6,w:c.w*SW-3.2,h:c.h*SH-3.2,r:3}
                 :{x:(c.x+c.w/2)*SW-5.8,y:(c.y+c.h/2)*SH-5.8,w:11.6,h:11.6,r:5.8};
     e.style.x=b.x+'px';e.style.y=b.y+'px';e.style.width=b.w+'px';e.style.height=b.h+'px';e.style.rx=b.r+'px'})}
+function dropsHtml(g){if(g.k==='full')return '';
+  const cs=cells(g);
+  return '<div class="drops">'+cs.map((c,i)=>`<div class="bead" style="--bx:calc(${(c.x+c.w/2)*100}% - 22px);--by:calc(${(c.y+c.h/2)*100}% - 22px)">${i+1}</div>`).join('')+'</div>'}
+let dropTimer;
+function showDrops(i){
+  const el=$('screens').children[i];if(!el)return;
+  const d=el.querySelector('.drops');if(!d)return;
+  d.dataset.split='';requestAnimationFrame(()=>d.dataset.split='true');
+  clearTimeout(dropTimer);
+  if(true)dropTimer=setTimeout(()=>{d.dataset.split=''},2600)}
 function paintScreens(){
   const el=$('screens'); el.innerHTML='';
   el.parentElement.classList.toggle('screens-3',screens.length>2);
@@ -401,10 +424,9 @@ function paintScreens(){
     const g=GRIDS.find(x=>x.k===s.g)||GRIDS[0], cs=cells(g);
     const d=document.createElement('div');
     d.className='td-screen'; d.setAttribute('aria-current',i===picked);
-    d.style.flex='0 1 '+Math.round((s.o==='v'?210:560)*(s.sz/27))+'px';
-    d.innerHTML=`<div class="td-screen-frame" style="aspect-ratio:${s.o==='v'?'9/16':'16/9'}">`+cs.map((c,j)=>
-        `<div class="cell${s.r[j]?'':' empty'}" data-i="${i}" data-j="${j}" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%">${cellArt(s.r[j])}${s.r[j]?'<button class="cell-full" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>':''}</div>`).join('')
-      +'</div>'
+    d.innerHTML=`<div class="td-screen-frame${cs.length>1?' split':''}">`+cs.map((c,j)=>
+        `<div class="cell${s.r[j]?'':' empty'}" data-i="${i}" data-j="${j}" style="left:calc(${c.x*100}% + 7px);top:calc(${c.y*100}% + 7px);width:calc(${c.w*100}% - 14px);height:calc(${c.h*100}% - 14px)">${cellArt(s.r[j])}${cs.length>1?`<span class="cell-n">${j+1}</span>`:''}${s.r[j]?'<button class="cell-full" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>':''}</div>`).join('')
+      +dropsHtml(g)+'</div>'
       +`<div class="td-screen-label"><span class="td-dot"></span>Tela ${i+1}${label(s)}</div>`;
     el.append(d);
   });
@@ -459,16 +481,8 @@ function makeTabs(id,cls,label,items,sel,onChange){
   nav.addEventListener('lg:change',e=>onChange(e.detail.index));
   return nav}
 function paintWhich(){
-  makeTabs('which','','Tela a configurar',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintMonitor();paintDivide()});
-  paintMonitor();paintDivide()}
-const SIZES=[24,27,32,43];
-function paintMonitor(){
-  const sc=screens[which];if(!sc)return;
-  $('size').innerHTML=SIZES.map(z=>`<button data-z="${z}" aria-pressed="${sc.sz===z}">${z}"</button>`).join('');
-  $('orient').innerHTML=[['h','Deitado'],['v','Em pé']].map(([o,t])=>
-    `<button data-o="${o}" aria-pressed="${sc.o===o}">${t}</button>`).join('');
-  $('size').querySelectorAll('button').forEach(b=>b.onclick=()=>{sc.sz=+b.dataset.z;paintMonitor();paintScreens()});
-  $('orient').querySelectorAll('button').forEach(b=>b.onclick=()=>{sc.o=b.dataset.o;paintMonitor();paintScreens();paintDrawer()})}
+  makeTabs('which','','Tela a configurar',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintDivide()});
+  paintDivide()}
 function paintDivide(){
   const box=$('divide'),cur=(screens[which]||{}).g||'full';box.innerHTML='';
   GRIDS.forEach(g=>{
@@ -476,7 +490,7 @@ function paintDivide(){
     b.type='button';b.className='divbub';b.setAttribute('aria-pressed',g.k===cur);
     b.innerHTML=gridSvg(g)+'<span>'+g.n+'</span>';
     b.onclick=()=>{if(!screens[which])return;
-      screens[which].g=g.k;cell=0;paintDivide();paintScreens();paintSteps();paintDrawer()};
+      screens[which].g=g.k;cell=0;paintDivide();paintScreens();paintSteps();paintDrawer();showDrops(which)};
     box.append(b);
     morph(b.querySelector('svg'),g,g.k===cur)})}
 
@@ -540,7 +554,7 @@ function paintDrawer(){
   d.querySelectorAll('.dw-cell').forEach(c=>c.onclick=()=>{
     if(!sel)return;const i=+c.dataset.i,j=+c.dataset.j,id=screens[sel.i].r[sel.j];
     screens[sel.i].r[sel.j]=null;screens[i].r[j]=id;sel={i,j};
-    paintScreens();paintRail();paintNow();paintSteps();paintDrawer();
+    paintScreens();paintRail();paintNow();paintSteps();paintDrawer();showDrops(i);
     toast('Vídeo movido','Tela '+(i+1)+' · região '+(j+1))})}
 const dw=$('dropwrap');
 dw.onmouseenter=()=>{clearTimeout(dwTimer);dwTimer=setTimeout(()=>{paintDrawer();dw.dataset.open='true'},220)};
@@ -579,18 +593,18 @@ let timer;function toast(t,d){$('notice-t').textContent=t;$('notice-d').textCont
   const n=$('notice');n.dataset.show='true';clearTimeout(timer);timer=setTimeout(()=>n.dataset.show='false',3200)}
 
 $('count').addEventListener('lg:change',e=>{const n=e.detail.index+1;
-  while(screens.length<n)screens.push({r:[],g:'full',o:'h',sz:27});
+  while(screens.length<n)screens.push({r:[],g:'full'});
   screens=screens.slice(0,n);picked=Math.min(picked,n-1);which=Math.min(which,n-1);
   paintScreens();paintRail();paintNow();paintWhich();paintSteps();paintDrawer()});
 $('play').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-label')==='Pausar';
   b.setAttribute('aria-label',on?'Continuar':'Pausar');
   b.querySelector('svg').innerHTML=on?'<path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/>'
     :'<rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/>'};
-// Dark: clear glass dimmed over bright water. Light: frosted glass with dark text — clear
-// glass over pale water has nothing to hold the text against.
+const BARS=['topbar','playerbar','notice'].map(c=>document.querySelector('.'+c));
 function setTheme(t){document.documentElement.dataset.theme=t;
   document.documentElement.setAttribute('data-glass-appearance',t);
-  document.querySelectorAll('.glass').forEach(el=>{
+  // Dark: clear glass dimmed over bright water. Light: frosted regular glass with dark text.
+  BARS.forEach(el=>{
     if(t==='light'){el.removeAttribute('data-glass');el.removeAttribute('data-glass-dim')}
     else{el.setAttribute('data-glass','clear');el.setAttribute('data-glass-dim','')}
     LiquidGlass.apply(el)});
@@ -602,7 +616,7 @@ $('motion').onchange=e=>water&&water.setMotion(e.target.checked);
 $('inten').oninput=e=>water&&water.setIntensity(e.target.value/100);
 $('gear').onclick=()=>{which=picked;paintWhich();$('sheetw').dataset.open='true';APP.dataset.sheet='true'};
 $('close-sheet').onclick=()=>{$('sheetw').dataset.open='false';APP.dataset.sheet='';
-};
+  document.querySelectorAll('.drops').forEach(d=>d.dataset.split='')};
 $('qr').onclick=()=>toast('Pareamento','Leia o QR Code com o celular');
 paintScreens();paintRail();paintNow();paintWhich();paintSteps();paintDrawer();
 setTimeout(()=>toast('Celular conectado','Agora é só arrastar a bolha'),900);

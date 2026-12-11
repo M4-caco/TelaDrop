@@ -39,7 +39,7 @@
 
   var THEMES = {
     dark:  { deep: [0.007, 0.031, 0.055], shallow: [0.027, 0.098, 0.133], light: [0.286, 0.831, 0.890], depth: 1.0 },
-    light: { deep: [0.513, 0.706, 0.800], shallow: [0.839, 0.918, 0.961], light: [0.98, 1.0, 1.0], depth: 0.58 }
+    light: { deep: [0.702, 0.843, 0.898], shallow: [0.945, 0.980, 0.996], light: [1.0, 1.0, 1.0], depth: 0.3 }
   };
 
   function compile(gl, type, src) {
