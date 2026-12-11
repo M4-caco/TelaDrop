@@ -59,16 +59,18 @@
 .cell-n{position:absolute;top:7px;left:8px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
   display:grid;place-items:center;font-size:11px;font-weight:700;color:#06222b;
   background:rgb(var(--aq-cyan-rgb)/.9);box-shadow:0 2px 8px rgb(0 0 0/.3)}
-/* An empty region reads as still water, never as a grey slab. */
-.cell.empty{display:grid;place-items:center;background:
-  radial-gradient(80% 100% at 50% 0%,rgb(var(--aq-cyan-rgb)/.22),transparent 72%),
-  linear-gradient(180deg,#0b2733,#06161f)}
-:root[data-theme=light] .cell.empty{background:
-  radial-gradient(80% 100% at 50% 0%,rgb(var(--aq-cyan-rgb)/.3),transparent 72%),
-  linear-gradient(180deg,#dcedf5,#eef7fc)}
+/* An empty region is frosted glass over the water, never a hard slab. It sits in the content
+   layer, so this is a plain backdrop-filter rather than the glass component. */
+.cell.empty{display:grid;place-items:center;backdrop-filter:blur(14px) saturate(1.3);
+  background:linear-gradient(180deg,rgb(255 255 255/.1),rgb(255 255 255/.04));
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.3),inset 0 0 0 1px rgb(255 255 255/.14),
+    inset 0 -14px 30px rgb(var(--aq-cyan-rgb)/.12)}
+:root[data-theme=light] .cell.empty{background:linear-gradient(180deg,rgb(255 255 255/.5),rgb(255 255 255/.3))}
+.td-screen[data-state] .td-screen-frame{background:none}
 :root[data-theme=light] .divbub .z{fill:rgb(14 143 168/.34);stroke:rgb(14 143 168/.52)}
 .cell.over{box-shadow:inset 0 0 0 2px var(--td-accent);background:rgb(var(--td-accent-rgb)/.16)}
 /* Split: the regions are the object. No container drawn around them. */
+.td-screen-frame{background:rgb(2 12 18/.3)}
 .td-screen-frame.split{background:none;border-color:transparent;box-shadow:none}
 .td-screen[aria-current=true] .td-screen-frame.split{box-shadow:0 26px 60px rgb(0 0 0/.45)}
 .empty-hint{text-align:center;padding:0 8px;transition:opacity .25s}
@@ -95,8 +97,25 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--lg-fg-2);padding:0 6px;white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;background:#35e0a1;box-shadow:0 0 9px #35e0a1}
 
-.playerbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(980px,calc(100% - 44px));display:flex;padding:9px 14px;border-radius:30px}
-.pb-row{flex:1;min-width:0}
+.playerbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+  width:min(980px,calc(100% - 44px));display:flex;align-items:center;gap:14px}
+.cap{height:54px;border:0;background:none;color:var(--lg-fg);display:grid;place-items:center;
+  border-radius:27px;cursor:pointer;font:inherit}
+.cap:not(.track){width:54px;flex:none}
+.cap.track{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0 20px;cursor:default}
+.cap.pick{width:auto!important;min-width:64px;padding:0 18px;font-size:13.5px}
+.cap:focus-visible{outline:2px solid var(--td-accent);outline-offset:3px}
+/* One popover for speed, quality and volume: it belongs to the video that is selected. */
+.pop{position:absolute;bottom:68px;display:grid;gap:3px;padding:7px;border-radius:20px;min-width:92px;
+  background:rgb(6 23 32/.93);border:1px solid var(--td-line);box-shadow:0 20px 50px rgb(0 0 0/.5);
+  transform:translateY(8px) scale(.94);transform-origin:bottom center;opacity:0;visibility:hidden;
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.3),opacity .18s,visibility .22s}
+:root[data-theme=light] .pop{background:rgb(246 252 255/.96)}
+.pop[data-open=true]{opacity:1;visibility:visible;transform:none}
+.pop button{border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:7px 12px;
+  border-radius:12px;cursor:pointer;text-align:left}
+.pop button:hover{background:rgb(var(--aq-cyan-rgb)/.16)}
+.pop button[aria-pressed=true]{background:rgb(var(--td-accent-rgb)/.24)}
 .pb-time{font-size:11.5px;color:var(--lg-fg-2);font-variant-numeric:tabular-nums;min-width:42px;text-align:center}
 .pb-row{display:flex;align-items:center;gap:6px}
 .pb-title{width:170px;flex:none;text-align:right;font-size:12.5px;color:var(--lg-fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -248,14 +267,19 @@ svg{display:block}
       <button aria-label="Configurações" id="gear" title="Configurações"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.6 13.4a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.22V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.22l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.2 14H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.22-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.22l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.8 10H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.3.9z"/></svg></button>
     </header>
 
-    <div class="glass lg-toolbar playerbar" data-glass="clear" data-glass-dim data-glass-refraction="20">
-      <div class="pb-row">
-        <button class="primary" id="play" title="Pausar" aria-label="Pausar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button>
+    <!-- Separate pieces of glass that float together, not one slab. -->
+    <div class="playerbar">
+      <button class="glass cap primary" id="play" title="Pausar" aria-label="Pausar" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button>
+      <div class="glass cap track" data-glass="clear" data-glass-dim data-glass-bezel="30" data-glass-refraction="24">
         <span class="pb-time" id="t-cur">0:42</span>
         <div class="lg-slider"><input type="range" min="0" max="100" value="18" id="seek" aria-label="Posição do vídeo"></div>
         <span class="pb-time" id="t-dur">3:57</span>
-        <span class="pb-title" id="now">Tela 1</span>
       </div>
+      <button class="glass cap pick" id="speed" title="Velocidade" aria-haspopup="menu" aria-label="Velocidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><span class="cap-v">1×</span></button>
+      <button class="glass cap pick" id="quality" title="Qualidade" aria-haspopup="menu" aria-label="Qualidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><span class="cap-v">Auto</span></button>
+      <button class="glass cap" id="vol" title="Volume" aria-haspopup="dialog" aria-label="Volume" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <button class="glass cap" id="fullbar" title="Tela cheia" aria-label="Tela cheia" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
+      <div class="pop" id="pop"></div>
     </div>
 
     <aside class="glass notice" id="notice" role="status" data-glass="clear" data-glass-dim>
@@ -446,8 +470,8 @@ function paintSteps(){$('steps').innerHTML=STEPS.map(([t,done],i)=>
   `<li data-done="${done()}"><b>${done()?'✓':i+1}</b>${t}</li>`).join('')}
 function paintNow(){const v=LIB.find(x=>x.id===((screens[picked]||{r:[]}).r[cell]));
   const st=vstate(picked,cell);
-  $('now').textContent=v?v.t+' · '+st.speed+'× · '+st.q:'Tela '+(picked+1)+' · vazia';
-  $('now').title=v?v.t+' — '+st.speed+'×, '+st.q+', volume '+st.vol:'';
+  $('speed').querySelector('.cap-v').textContent=st.speed+'×';
+  $('quality').querySelector('.cap-v').textContent=st.q;
   $('t-dur').textContent=v&&v.live?'ao vivo':'3:57'}
 const VS=new Map();
 function vstate(i,j){const k=i+':'+j;if(!VS.has(k))VS.set(k,{speed:'1',q:'Auto',vol:65});return VS.get(k)}
@@ -506,6 +530,32 @@ dw.onmouseenter=()=>{clearTimeout(dwTimer);dwTimer=setTimeout(()=>{paintDrawer()
 dw.onmouseleave=()=>{clearTimeout(dwTimer);dwTimer=setTimeout(()=>dw.dataset.open='false',260)};
 function skip(c,label,by){c.dataset.skip=label;$('seek').value=Math.min(100,Math.max(0,+$('seek').value+by));
   setTimeout(()=>c.removeAttribute('data-skip'),700)}
+// Speed, quality and volume always act on the region that is selected.
+let popFor=null;
+function openPop(id){
+  const st=vstate(picked,cell),pop=$('pop'),host=$(id);
+  if(popFor===id){closePop();return}
+  popFor=id;
+  if(id==='vol'){
+    pop.innerHTML=`<input class="vrange" type="range" min="0" max="100" value="${st.vol}" aria-label="Volume" style="--f:${st.vol}%"><span class="pb-time" id="volv">${st.vol}</span>`;
+    const inp=pop.querySelector('input');
+    inp.oninput=e=>{st.vol=+e.target.value;$('volv').textContent=st.vol;
+      e.target.style.setProperty('--f',st.vol+'%')};
+  }else{
+    const k=id==='speed'?'speed':'q',vals=id==='speed'?['0,5','1','1,5','2']:['Auto','1080p','720p','480p'];
+    pop.innerHTML=vals.map(v=>`<button data-v="${v}" aria-pressed="${st[k]===v}">${id==='speed'?v+'×':v}</button>`).join('');
+    pop.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;closePop();paintNow()});
+  }
+  pop.dataset.open='true';
+  const r=host.getBoundingClientRect(),p=$('pop').parentElement.getBoundingClientRect();
+  pop.style.left=Math.round(r.left-p.left+r.width/2-pop.offsetWidth/2)+'px';
+  pop.style.right='auto'}
+function closePop(){popFor=null;$('pop').dataset.open=''}
+['speed','quality','vol'].forEach(id=>$(id).onclick=e=>{e.stopPropagation();openPop(id)});
+addEventListener('pointerdown',e=>{if(popFor&&!e.target.closest('#pop')&&!e.target.closest('.cap'))closePop()},true);
+$('fullbar').onclick=()=>{const on=!!APP.dataset.full;
+  if(on)APP.removeAttribute('data-full');else APP.dataset.full='1';
+  document.querySelectorAll('.td-screen').forEach((e,k)=>e.dataset.full=(!on&&k===picked))};
 let timer;function toast(t,d){$('notice-t').textContent=t;$('notice-d').textContent=d;
   const n=$('notice');n.dataset.show='true';clearTimeout(timer);timer=setTimeout(()=>n.dataset.show='false',3200)}
 
