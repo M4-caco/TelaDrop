@@ -21,8 +21,7 @@
 .steps li[data-done=true]{color:var(--td-text);border-color:rgb(var(--td-accent-rgb)/.45)}
 .steps li[data-done=true] b{background:var(--td-accent);color:var(--td-accent-ink)}
 .td-sub{display:block;color:var(--td-muted);font-size:12px;margin:-4px 0 2px}
-.td-screen{width:min(100%,620px)}
-.screens-3 .td-screen{width:min(100%,400px)}
+.td-screen{max-width:100%}
 .art{position:absolute;inset:0}
 .art-1{background:radial-gradient(60% 80% at 20% 25%,#6f5bff,transparent 60%),radial-gradient(70% 70% at 80% 30%,#17c3c7,transparent 60%),linear-gradient(160deg,#07243f,#141b4a 60%,#07323a)}
 .art-2{background:radial-gradient(50% 70% at 70% 30%,#20d6a8,transparent 60%),radial-gradient(60% 60% at 25% 70%,#2b6cff,transparent 65%),linear-gradient(200deg,#042430,#071234)}
@@ -46,9 +45,9 @@
 .badge-live i{width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .td-screen-frame{transition:transform .42s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s}
-.td-screen[aria-current=true] .td-screen-frame{transform:scale(1.035);box-shadow:0 28px 64px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.16)}
+.td-screen[aria-current=true] .td-screen-frame{transform:scale(1.035);box-shadow:0 28px 64px rgb(0 0 0/.5)}
 /* Each region is its own drop target. */
-.cell{position:absolute;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);
+.cell{position:absolute;overflow:hidden;border-radius:14px;
   transition:box-shadow .18s,background .18s}
 .cell-full{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;
   display:grid;place-items:center;cursor:pointer;color:#fff;background:rgb(2 12 18/.5);
@@ -229,7 +228,41 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 /* Four separate bubbles over the water: each is its own piece of glass, so each bends the
    light on its own, which is what the material is about. Inside a solid panel there is
    nothing to bend, so this control lives on the stage. */
-.divide{display:flex;gap:8px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-width:0;padding:7px 4px;border-radius:12px;border:1px solid var(--td-line);
+  background:var(--td-surface-2);color:inherit;font:inherit;font-size:11.5px;cursor:pointer}
+.seg.big button{display:grid;gap:5px;justify-items:center;padding:10px 4px}
+.seg button:hover{background:rgb(var(--aq-cyan-rgb)/.12)}
+.seg button[aria-pressed=true]{background:rgb(var(--td-accent-rgb)/.18);border-color:rgb(var(--td-accent-rgb)/.6)}
+.fld{display:grid;gap:5px;flex:1;min-width:0;font-size:11.5px;color:var(--td-muted)}
+.fld select{width:100%;padding:8px 9px;border-radius:12px;border:1px solid var(--td-line);
+  background:var(--td-surface-2);color:var(--td-text);font:inherit;font-size:12.5px}
+.mon-row{display:flex;gap:10px}
+/* Monitor map: drag to reposition, same as the shipped preferences. */
+.map{position:relative;height:122px;border-radius:16px;border:1px solid var(--td-line);
+  background:var(--td-surface-2);overflow:hidden}
+.mon{position:absolute;border-radius:9px;border:1px solid rgb(var(--aq-cyan-rgb)/.45);
+  background:rgb(var(--aq-cyan-rgb)/.14);display:grid;place-items:center;gap:0;cursor:grab;
+  font-size:11px;line-height:1.25;text-align:center;color:var(--td-text);user-select:none}
+.mon[aria-current=true]{background:rgb(var(--td-accent-rgb)/.3);border-color:var(--td-accent)}
+.mon small{display:block;color:var(--td-muted);font-size:10px}
+.map[data-bad=true]{border-color:rgb(255 120 120/.7)}
+.disp-head{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.disp-head small{color:var(--td-muted);font-size:11px;margin-left:auto}
+.disp-head button{width:28px;height:26px;border-radius:9px;border:1px solid var(--td-line);
+  background:var(--td-surface-2);color:inherit;font:inherit;cursor:pointer}
+.disp-head button:disabled{opacity:.4;cursor:default}
+/* Diagonal: a ruler you drag sideways. */
+.ruler{display:flex;align-items:center;justify-content:center;gap:22px;height:52px;border-radius:14px;
+  border:1px solid var(--td-line);background:var(--td-surface-2);cursor:ew-resize;touch-action:none;
+  overflow:hidden;user-select:none}
+.ruler b{font-size:19px;font-weight:700;border-bottom:2px solid var(--td-accent);padding-bottom:2px}
+.ruler span{color:var(--td-faint);font-size:13px}
+button.wide{width:100%;padding:11px;border-radius:14px;border:1px solid var(--td-line);
+  background:var(--td-surface-2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+button.wide:hover{background:rgb(var(--aq-cyan-rgb)/.14)}
+button.wide.danger:hover{background:rgb(255 90 90/.16)}
+.divide{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .divbub{flex:1;min-width:0;display:grid;gap:7px;justify-items:center;padding:10px 4px 8px;
   border:1px solid var(--td-line);background:var(--td-surface-2);color:inherit;font:inherit;
   font-size:10.5px;cursor:pointer;border-radius:18px;transition:background .18s,border-color .18s}
@@ -335,18 +368,35 @@ svg{display:block}
         </div>
         <div class="sheet-body">
           <div class="group">
-            <span class="td-eyebrow">Telas</span>
-            <nav class="lg-tabs" id="count" aria-label="Quantidade de telas" style="background:rgb(120 120 128/.24)">
-              <div class="lg-tabs-list" role="tablist">
-                <button role="tab"><span>1 tela</span></button>
-                <button role="tab" aria-selected="true"><span>2 telas</span></button>
-                <button role="tab"><span>3 telas</span></button>
-              </div>
-            </nav>
+            <span class="td-eyebrow">Quantidade de telas</span>
+            <div class="seg big" id="count" role="group" aria-label="Quantidade de telas"></div>
             <nav class="lg-tabs" id="which" aria-label="Tela a configurar" style="background:rgb(120 120 128/.24)">
               <div class="lg-tabs-list" role="tablist"><button role="tab" aria-selected="true"><span>Tela 1</span></button><button role="tab"><span>Tela 2</span></button></div>
             </nav>
-            <small class="td-sub">Divisão · cada região recebe o seu próprio vídeo.</small>
+            <div class="map" id="map" aria-label="Disposição dos monitores"></div>
+            <small class="td-sub" id="map-note">Arraste as telas para reposicionar. Não sobreponha os monitores.</small>
+            <div class="mon-row">
+              <label class="fld"><span>Disposição</span>
+                <select id="mode-sel">
+                  <option value="auto">Detectada no Windows</option>
+                  <option value="h">Lado a lado</option>
+                  <option value="v">Empilhados</option>
+                  <option value="custom">Posição livre</option>
+                </select></label>
+              <label class="fld"><span>Alinhamento</span><select id="align-sel"></select></label>
+            </div>
+            <div class="disp-head"><strong id="mon-name">Tela 1</strong><small id="mon-res">2560 × 1440</small>
+              <button id="mon-prev" aria-label="Antecipar monitor">←</button>
+              <button id="mon-next" aria-label="Mover monitor adiante">→</button></div>
+            <span class="td-eyebrow">Diagonal em polegadas</span>
+            <div class="ruler" id="ruler" role="slider" aria-label="Diagonal da tela em polegadas" aria-orientation="horizontal" tabindex="0"></div>
+            <div class="seg big" id="orient" role="group" aria-label="Posição da tela"></div>
+            <small class="td-sub">Arraste a barra de polegadas para os lados para ajustar a diagonal.</small>
+            <button class="wide" id="save-disp">Salvar disposição</button>
+          </div>
+          <div class="group">
+            <span class="td-eyebrow">Divisão de cada tela</span>
+            <small class="td-sub" id="div-head">Tela 1 · 16:9</small>
             <div class="divide" id="divide" role="group" aria-label="Divisão"></div>
           </div>
           <div class="group">
@@ -358,6 +408,13 @@ svg{display:block}
             <label class="opt" style="display:grid;gap:8px;justify-items:stretch"><span>Intensidade da água</span>
               <div class="lg-slider"><input type="range" min="0" max="100" value="55" id="inten" aria-label="Intensidade da água"></div>
             </label>
+          </div>
+          <div class="group">
+            <span class="td-eyebrow">Comportamento</span>
+            <label class="opt"><span>Assumir vídeos automaticamente</span><label class="lg-switch"><input type="checkbox" id="auto-take" checked aria-label="Assumir vídeos automaticamente"></label></label>
+            <label class="opt"><span>Iniciar com o Windows</span><label class="lg-switch"><input type="checkbox" id="startup" aria-label="Iniciar com o Windows"></label></label>
+            <small class="td-sub">A bolha reconhece o vídeo sozinha quando o app informa o endereço. Em apps com botão Transmitir, solte a bolha numa região e ela escolhe o TelaDrop por você. Somente vídeos, sem espelhamento de tela.</small>
+            <button class="wide danger" id="close-all">Encerrar todos os vídeos</button>
           </div>
           <div class="group">
             <span class="td-eyebrow">Aqua Sound</span>
@@ -394,7 +451,10 @@ const LIB=[
  {id:'v9',t:'Chuva na varanda',m:'Arquivo local · 2:04:00',a:'art-1'},
  {id:'v10',t:'Partida de ontem',m:'DLNA · TV da sala',a:'art-3'}];
 const GRIDS=[{k:'full',n:'Tela inteira',c:1,r:1},{k:'2c',n:'2 colunas',c:2,r:1},{k:'3c',n:'3 colunas',c:3,r:1},{k:'4',n:'4 regiões',c:2,r:2}];
-let screens=[{r:['v1'],g:'full'},{r:['v2'],g:'full'}], picked=0, cell=0, which=0;
+const mk=(r,sz)=>({r,g:'full',o:'h',sz,res:[2560,1440],x:0,y:0});
+let screens=[mk(['v1'],27),mk(['v2'],32)], picked=0, cell=0, which=0;
+// Display profile, same shape as the one the shipped app saves.
+let dp={mode:'h',align:'top',order:[0,1]};
 
 const SW=54,SH=32;
 function cells(g){const out=[];for(let y=0;y<g.r;y++)for(let x=0;x<g.c;x++)out.push({x:x/g.c,y:y/g.r,w:1/g.c,h:1/g.r});return out}
@@ -424,7 +484,8 @@ function paintScreens(){
     const g=GRIDS.find(x=>x.k===s.g)||GRIDS[0], cs=cells(g);
     const d=document.createElement('div');
     d.className='td-screen'; d.setAttribute('aria-current',i===picked);
-    d.innerHTML=`<div class="td-screen-frame${cs.length>1?' split':''}">`+cs.map((c,j)=>
+    d.style.flex='0 1 '+Math.round((s.o==='v'?200:540)*(s.sz/27))+'px';
+    d.innerHTML=`<div class="td-screen-frame${cs.length>1?' split':''}" style="aspect-ratio:${s.o==='v'?'9/16':'16/9'}">`+cs.map((c,j)=>
         `<div class="cell${s.r[j]?'':' empty'}" data-i="${i}" data-j="${j}" style="left:calc(${c.x*100}% + 7px);top:calc(${c.y*100}% + 7px);width:calc(${c.w*100}% - 14px);height:calc(${c.h*100}% - 14px)">${cellArt(s.r[j])}${cs.length>1?`<span class="cell-n">${j+1}</span>`:''}${s.r[j]?'<button class="cell-full" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>':''}</div>`).join('')
       +dropsHtml(g)+'</div>'
       +`<div class="td-screen-label"><span class="td-dot"></span>Tela ${i+1}${label(s)}</div>`;
@@ -480,9 +541,97 @@ function makeTabs(id,cls,label,items,sel,onChange){
   LiquidGlass.components.tabs(nav);
   nav.addEventListener('lg:change',e=>onChange(e.detail.index));
   return nav}
+const MON_ICON=n=>`<svg viewBox="0 0 ${n*16+4} 16" width="${n*14+4}" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">`+
+  Array.from({length:n},(_,i)=>`<rect x="${i*16+2}" y="2.5" width="13" height="9" rx="1.6"/><path d="M${i*16+6} 13.5h5"/>`).join('')+'</svg>';
+function paintCount(){
+  $('count').innerHTML=[1,2,3].map(n=>
+    `<button data-n="${n}" aria-pressed="${screens.length===n}">${MON_ICON(n)}<span>${n} tela${n>1?'s':''}</span></button>`).join('');
+  $('count').querySelectorAll('button').forEach(b=>b.onclick=()=>setCount(+b.dataset.n))}
+
+// --- monitor map: drag to reposition, like the shipped preferences ----------
+const inches=s=>s.o==='v'?{w:s.sz*0.4903,h:s.sz*0.8716}:{w:s.sz*0.8716,h:s.sz*0.4903};
+function layout(){
+  const boxes=dp.order.map(i=>({i,...inches(screens[i])}));
+  if(dp.mode==='custom'){boxes.forEach(b=>{b.x=screens[b.i].x;b.y=screens[b.i].y});return boxes}
+  const vert=dp.mode==='v',span=Math.max(...boxes.map(b=>vert?b.w:b.h));
+  let run=0;
+  boxes.forEach(b=>{
+    const own=vert?b.w:b.h,off=dp.align==='center'?(span-own)/2:dp.align==='bottom'?span-own:0;
+    if(vert){b.x=off;b.y=run;run+=b.h+1}else{b.x=run;b.y=off;run+=b.w+1}});
+  boxes.forEach(b=>{screens[b.i].x=b.x;screens[b.i].y=b.y});
+  return boxes}
+function overlap(bs){return bs.some((a,i)=>bs.some((b,j)=>j>i&&
+  a.x<b.x+b.w-.01&&b.x<a.x+a.w-.01&&a.y<b.y+b.h-.01&&b.y<a.y+a.h-.01))}
+let mapScale=1;
+function paintMap(){
+  const el=$('map'),bs=layout(),pad=10;
+  const minX=Math.min(...bs.map(b=>b.x)),minY=Math.min(...bs.map(b=>b.y));
+  const w=Math.max(...bs.map(b=>b.x+b.w))-minX,h=Math.max(...bs.map(b=>b.y+b.h))-minY;
+  const box=el.getBoundingClientRect();
+  mapScale=Math.min((box.width-pad*2)/w,(box.height-pad*2)/h);
+  const ox=(box.width-w*mapScale)/2-minX*mapScale,oy=(box.height-h*mapScale)/2-minY*mapScale;
+  el.innerHTML=bs.map(b=>`<div class="mon" data-i="${b.i}" aria-current="${b.i===which}"
+      style="left:${b.x*mapScale+ox}px;top:${b.y*mapScale+oy}px;width:${b.w*mapScale}px;height:${b.h*mapScale}px">
+      <span>${dp.order.indexOf(b.i)+1}<small>${String(screens[b.i].sz).replace('.',',')}"</small></span></div>`).join('');
+  const bad=overlap(bs);el.dataset.bad=bad;
+  $('map-note').textContent=bad?'Os monitores estão sobrepostos. Separe-os antes de salvar.'
+    :'Arraste as telas para reposicionar. Não sobreponha os monitores.';
+  el.querySelectorAll('.mon').forEach(m=>{
+    const i=+m.dataset.i;
+    m.onpointerdown=e=>{
+      which=i;dp.mode='custom';paintWhich();
+      const st={x:e.clientX,y:e.clientY,ox:screens[i].x,oy:screens[i].y};
+      const mv=ev=>{screens[i].x=st.ox+(ev.clientX-st.x)/mapScale;
+                    screens[i].y=st.oy+(ev.clientY-st.y)/mapScale;paintMap()};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up)}})}
+
 function paintWhich(){
-  makeTabs('which','','Tela a configurar',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintDivide()});
-  paintDivide()}
+  makeTabs('which','','Tela a configurar',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintPrefs()});
+  paintPrefs()}
+const ALIGN=m=>[['top',m==='v'?'Esquerda':'Topo'],['center','Centro'],['bottom',m==='v'?'Direita':'Base']];
+function paintPrefs(){
+  const sc=screens[which];if(!sc)return;
+  $('mode-sel').value=dp.mode;
+  $('align-sel').innerHTML=ALIGN(dp.mode).map(([v,t])=>
+    `<option value="${v}"${dp.align===v?' selected':''}>${t}</option>`).join('');
+  const pos=dp.order.indexOf(which);
+  $('mon-name').textContent='Tela '+(pos+1)+' · Tela '+(which+1);
+  $('mon-res').textContent=sc.o==='v'?sc.res[1]+' × '+sc.res[0]:sc.res[0]+' × '+sc.res[1];
+  $('mon-prev').disabled=pos<=0;$('mon-next').disabled=pos>=dp.order.length-1;
+  const n=v=>v.toFixed(1).replace('.',',');
+  $('ruler').innerHTML=`<span>${n(sc.sz-0.1)}</span><b>${String(sc.sz).replace('.',',')}</b><span>${n(sc.sz+0.1)}</span>`;
+  $('ruler').setAttribute('aria-valuenow',sc.sz);
+  $('orient').innerHTML=[['h','Horizontal',MON_ICON(1)],
+      ['v','Vertical','<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.6"/></svg>']]
+    .map(([o,t,ic])=>`<button data-o="${o}" aria-pressed="${sc.o===o}">${ic}<span>${t}</span></button>`).join('');
+  $('orient').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    sc.o=b.dataset.o;paintPrefs();paintScreens();paintDrawer()});
+  $('div-head').textContent='Tela '+(which+1)+' · '+(sc.o==='v'?'9:16':'16:9');
+  paintMap();paintDivide()}
+$('mode-sel').onchange=e=>{dp.mode=e.target.value==='auto'?'h':e.target.value;paintPrefs()};
+$('align-sel').onchange=e=>{dp.align=e.target.value;
+  if(dp.mode==='auto'||dp.mode==='custom')dp.mode='h';paintPrefs()};
+function moveMon(d){const i=dp.order.indexOf(which),j=i+d;
+  if(j<0||j>=dp.order.length)return;
+  [dp.order[i],dp.order[j]]=[dp.order[j],dp.order[i]];
+  if(dp.mode==='auto')dp.mode='h';paintPrefs()}
+$('mon-prev').onclick=()=>moveMon(-1);$('mon-next').onclick=()=>moveMon(1);
+$('ruler').onpointerdown=e=>{
+  const sc=screens[which];if(!sc)return;
+  const st={x:e.clientX,v:sc.sz};
+  const mv=ev=>{sc.sz=Math.min(85,Math.max(13,Math.round((st.v+(ev.clientX-st.x)/9)*10)/10));
+    paintPrefs();paintScreens()};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+$('ruler').onkeydown=e=>{const sc=screens[which];if(!sc)return;
+  const d=e.key==='ArrowRight'?0.1:e.key==='ArrowLeft'?-0.1:0;if(!d)return;e.preventDefault();
+  sc.sz=Math.min(85,Math.max(13,Math.round((sc.sz+d)*10)/10));paintPrefs();paintScreens()};
+$('save-disp').onclick=()=>{const bad=overlap(layout());
+  toast(bad?'Monitores sobrepostos':'Disposição salva',
+        bad?'Separe as telas antes de salvar':screens.length+(screens.length>1?' telas':' tela'))};
+$('close-all').onclick=()=>{screens.forEach(s=>s.r=[]);sel=null;
+  paintScreens();paintRail();paintNow();paintSteps();paintDrawer();toast('Vídeos encerrados','')};
 function paintDivide(){
   const box=$('divide'),cur=(screens[which]||{}).g||'full';box.innerHTML='';
   GRIDS.forEach(g=>{
@@ -592,10 +741,11 @@ $('fullbar').onclick=()=>{const on=!!APP.dataset.full;
 let timer;function toast(t,d){$('notice-t').textContent=t;$('notice-d').textContent=d;
   const n=$('notice');n.dataset.show='true';clearTimeout(timer);timer=setTimeout(()=>n.dataset.show='false',3200)}
 
-$('count').addEventListener('lg:change',e=>{const n=e.detail.index+1;
-  while(screens.length<n)screens.push({r:[],g:'full'});
+function setCount(n){
+  while(screens.length<n)screens.push(mk([],27));
   screens=screens.slice(0,n);picked=Math.min(picked,n-1);which=Math.min(which,n-1);
-  paintScreens();paintRail();paintNow();paintWhich();paintSteps();paintDrawer()});
+  dp.order=screens.map((_,i)=>i);
+  paintCount();paintScreens();paintRail();paintNow();paintWhich();paintSteps();paintDrawer()}
 $('play').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-label')==='Pausar';
   b.setAttribute('aria-label',on?'Continuar':'Pausar');
   b.querySelector('svg').innerHTML=on?'<path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/>'
@@ -618,7 +768,7 @@ $('gear').onclick=()=>{which=picked;paintWhich();$('sheetw').dataset.open='true'
 $('close-sheet').onclick=()=>{$('sheetw').dataset.open='false';APP.dataset.sheet='';
   document.querySelectorAll('.drops').forEach(d=>d.dataset.split='')};
 $('qr').onclick=()=>toast('Pareamento','Leia o QR Code com o celular');
-paintScreens();paintRail();paintNow();paintWhich();paintSteps();paintDrawer();
+paintCount();paintScreens();paintRail();paintNow();paintWhich();paintSteps();paintDrawer();
 setTimeout(()=>toast('Celular conectado','Agora é só arrastar a bolha'),900);
 </script>
 </body>
