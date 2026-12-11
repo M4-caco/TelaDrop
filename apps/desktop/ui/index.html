@@ -10,8 +10,8 @@
 .app{position:fixed;inset:0;overflow:hidden}
 .layer{position:absolute;inset:0;pointer-events:none}
 .layer>*{pointer-events:auto}
-.stage{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;padding:14px 22px 104px}
-.screens-wrap{display:grid;place-items:center;min-width:0;padding:76px 0 0}
+.stage{position:absolute;inset:0;padding:14px 360px 104px 22px}
+.screens-wrap{height:100%;display:grid;place-items:center;min-width:0;padding:76px 0 0}
 .td-screen{width:min(100%,620px)}
 .screens-3 .td-screen{width:min(100%,400px)}
 .art{position:absolute;inset:0}
@@ -36,18 +36,26 @@
 .badge-live{position:absolute;top:10px;left:10px;display:flex;gap:6px;align-items:center;padding:4px 9px;border-radius:var(--td-r-pill);background:rgb(2 12 18/.55);font-size:11px;font-weight:600;color:#fff}
 .badge-live i{width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.td-screen[aria-current=true] .td-screen-frame{box-shadow:0 0 0 2px var(--td-accent),var(--td-shadow)}
+.td-screen-frame{transition:transform .42s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s}
+.td-screen[aria-current=true] .td-screen-frame{transform:scale(1.035);box-shadow:0 28px 64px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.16)}
+/* Each region is its own drop target. */
+.cell{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1);transition:box-shadow .18s,background .18s}
+.cell.over{box-shadow:inset 0 0 0 2px var(--td-accent);background:rgb(var(--td-accent-rgb)/.16)}
+body[data-dragging=true] .drops{opacity:1}
+body[data-dragging=true] .zone{transform:none;opacity:1}
+body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:none}
+.td-row[draggable=true]{cursor:grab}
 .empty-hint{display:grid;gap:8px;justify-items:center;color:var(--td-faint);font-size:13px}
 
-.rail{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.rail-head{padding:78px 18px 10px}
+.rail{position:absolute;top:18px;right:22px;bottom:104px;width:316px;display:flex;flex-direction:column;min-height:0;overflow:hidden;border-radius:26px}
+.rail-head{padding:16px 18px 10px}
 .rail-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;padding:0 14px 16px;scrollbar-width:thin}
 .thumb{width:62px;height:40px;border-radius:9px;flex:none;position:relative;overflow:hidden}
 .row-text{min-width:0;flex:1}
 .row-title{font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .row-meta{font-size:11.5px;color:var(--td-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.topbar{position:absolute;top:18px;left:22px;right:22px;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:var(--td-r-pill)}
+.topbar{position:absolute;top:18px;left:22px;right:360px;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:var(--td-r-pill)}
 .brand{display:flex;align-items:center;gap:9px;font-size:16px;letter-spacing:-.03em;margin-right:2px}
 .brand b{font-weight:700}.brand svg{width:21px;height:21px;color:var(--td-accent)}
 .spacer{flex:1}
@@ -57,13 +65,16 @@
 .playerbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(880px,calc(100% - 44px));display:grid;gap:8px;padding:12px 16px 10px;border-radius:26px}
 .pb-top{display:flex;align-items:center;gap:12px}
 .pb-time{font-size:11.5px;color:var(--lg-fg-2);font-variant-numeric:tabular-nums;min-width:42px;text-align:center}
-.pb-row{display:flex;align-items:center;gap:8px}
+.pb-row{display:flex;align-items:center;gap:6px}
+.pb-right{display:flex;align-items:center;gap:4px;margin-left:auto;padding-left:8px;
+  border-left:1px solid rgb(255 255 255/.14)}
+.pb-right .lg-menu>button{min-width:44px}
 .pb-title{min-width:0;flex:1;font-size:13px;color:var(--lg-fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg-slider{flex:1}
 
 /* Vertical volume: a plain control inside the glass popover (no glass on glass). */
 .vol{position:relative}
-.vol-pop{position:absolute;bottom:50px;left:50%;transform:translateX(-50%) scale(.9);transform-origin:bottom center;
+.vol-pop{position:absolute;bottom:46px;left:50%;transform:translateX(-50%) scale(.86);transform-origin:bottom center;
   display:grid;justify-items:center;gap:10px;padding:14px 12px;border-radius:20px;visibility:hidden;
   transition:transform .26s cubic-bezier(.2,.9,.3,1.3),visibility .26s}
 .vol[data-open=true] .vol-pop{visibility:visible;transform:translateX(-50%) scale(1)}
@@ -82,7 +93,7 @@
 .hint{position:absolute;left:28px;bottom:124px;font-size:11px;color:var(--td-faint)}
 
 /* Settings sheet */
-.scrim{position:absolute;inset:0;background:rgb(2 10 16/.45);opacity:0;visibility:hidden;transition:.25s}
+.scrim{position:absolute;inset:0;opacity:0;visibility:hidden;transition:.25s}
 .sheet-wrap[data-open=true] .scrim{opacity:1;visibility:visible}
 .sheet{position:absolute;top:50%;left:50%;width:min(660px,calc(100% - 48px));max-height:min(80vh,680px);
   transform:translate(-50%,-50%) scale(.94);visibility:hidden;display:grid;grid-template-rows:auto 1fr;
@@ -103,14 +114,14 @@
   transition:x .5s cubic-bezier(.22,1.1,.3,1),y .5s cubic-bezier(.22,1.1,.3,1),width .5s cubic-bezier(.22,1.1,.3,1),height .5s cubic-bezier(.22,1.1,.3,1),rx .5s cubic-bezier(.22,1.1,.3,1),fill .3s}
 .divide [aria-selected=true] .z{fill:rgb(var(--td-accent-rgb)/.62);stroke:#fff}
 svg{display:block}
-.playerbar .pb-row>button,.playerbar .lg-menu>button,.sheet-head>button{appearance:none;border:0;background:transparent;color:var(--lg-fg);
+.playerbar button:not(.lg-menu-panel button),.sheet-head>button{appearance:none;border:0;background:transparent;color:var(--lg-fg);
   font:inherit;font-size:13px;display:grid;place-items:center;height:34px;min-width:34px;padding:0 9px;border-radius:var(--td-r-pill);cursor:pointer;transition:background .15s}
-.playerbar .pb-row>button:hover,.playerbar .lg-menu>button:hover,.sheet-head>button:hover{background:var(--lg-highlight)}
-.playerbar .pb-row>button[aria-label],.sheet-head>button{width:34px;padding:0;border-radius:50%}
-.playerbar .pb-row>button:focus-visible,.sheet-head>button:focus-visible{outline:2px solid var(--lg-accent);outline-offset:2px}
-.playerbar .pb-row>button.primary{background:var(--td-accent);color:var(--td-accent-ink);width:38px;height:38px;min-width:38px;padding:0;
+.playerbar button:not(.lg-menu-panel button):hover,.sheet-head>button:hover{background:var(--lg-highlight)}
+.playerbar button[aria-label],.sheet-head>button{width:34px;padding:0;border-radius:50%}
+.playerbar button:focus-visible,.sheet-head>button:focus-visible{outline:2px solid var(--lg-accent);outline-offset:2px}
+.playerbar button.primary{background:var(--td-accent);color:var(--td-accent-ink);width:38px;height:38px;min-width:38px;padding:0;
   box-shadow:0 6px 18px rgb(var(--td-accent-rgb)/.42)}
-.playerbar .pb-row>button.primary:hover{filter:brightness(1.08)}
+.playerbar button.primary:hover{filter:brightness(1.08)}
 .sheet .lg-tabs{width:max-content;max-width:100%}
 .sheet .lg-tabs-list{grid-auto-columns:minmax(78px,auto)}
 .opt>span{flex:1;min-width:0}
@@ -125,15 +136,15 @@ svg{display:block}
     <canvas class="aqua-bg" id="water" aria-hidden="true"></canvas>
     <div class="stage">
       <div class="screens-wrap"><div class="td-screens" id="screens"></div></div>
-      <section class="td-panel rail">
-        <div class="rail-head"><span class="td-eyebrow">Disponíveis</span></div>
-        <div class="rail-list" id="rail"></div>
-      </section>
     </div>
   </div>
 
   <!-- FUNCTIONAL: glass only -->
   <div class="layer">
+    <aside class="glass rail" aria-label="Vídeos disponíveis" data-glass-refraction="16">
+      <div class="rail-head"><span class="td-eyebrow">Disponíveis</span></div>
+      <div class="rail-list" id="rail"></div>
+    </aside>
     <header class="glass lg-toolbar topbar" data-glass="clear" data-glass-dim data-glass-dispersion="0.06" role="toolbar" aria-label="Principal">
       <span class="brand">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg>
@@ -165,6 +176,7 @@ svg{display:block}
         <button aria-label="Voltar 10 segundos" id="back"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6 6 10.5 11 15"/><path d="M6 10.5h7.5A4.5 4.5 0 0 1 18 15a4.5 4.5 0 0 1-4.5 4.5H9"/></svg></button>
         <button aria-label="Avançar 10 segundos" id="fwd"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l5 4.5L13 15"/><path d="M18 10.5h-7.5A4.5 4.5 0 0 0 6 15a4.5 4.5 0 0 0 4.5 4.5H15"/></svg></button>
         <span class="pb-title" id="now">Tela 1</span>
+        <div class="pb-right">
         <div class="lg-menu" data-placement="top" id="speed">
           <button aria-haspopup="menu"><span>1×</span></button>
           <div class="glass lg-menu-panel" role="menu" aria-label="Velocidade"><button role="menuitem" data-value="0,5">0,5×</button><button role="menuitem" data-value="1">1×</button><button role="menuitem" data-value="1,5">1,5×</button><button role="menuitem" data-value="2">2×</button></div>
@@ -181,6 +193,7 @@ svg{display:block}
           </div>
         </div>
         <button aria-label="Tela cheia" id="full"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
+        </div>
       </div>
     </div>
 
@@ -196,7 +209,7 @@ svg{display:block}
 
     <div class="sheet-wrap" id="sheetw" data-open="false" style="position:absolute;inset:0;pointer-events:none">
       <div class="scrim" id="scrim" style="pointer-events:auto"></div>
-      <section class="glass sheet" role="dialog" aria-modal="true" aria-label="Configurações" data-glass-refraction="18" style="pointer-events:auto">
+      <section class="glass sheet" role="dialog" aria-modal="true" aria-label="Configurações" data-glass="clear" data-glass-refraction="26" data-glass-bezel="26" style="pointer-events:auto">
         <div class="sheet-head">
           <h2>Configurações</h2><span class="spacer"></span>
           <button id="close-sheet" aria-label="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -255,7 +268,7 @@ const LIB=[
  {id:'v9',t:'Chuva na varanda',m:'Arquivo local · 2:04:00',a:'art-1'},
  {id:'v10',t:'Partida de ontem',m:'DLNA · TV da sala',a:'art-3'}];
 const GRIDS=[{k:'full',n:'Tela inteira',c:1,r:1},{k:'2c',n:'2 colunas',c:2,r:1},{k:'3c',n:'3 colunas',c:3,r:1},{k:'4',n:'4 regiões',c:2,r:2}];
-let screens=[{v:'v1',g:'full'},{v:'v2',g:'full'}], picked=0, which=0;
+let screens=[{r:['v1'],g:'full'},{r:['v2'],g:'full'}], picked=0, cell=0, which=0;
 
 const SW=54,SH=32;
 function cells(g){const out=[];for(let y=0;y<g.r;y++)for(let x=0;x<g.c;x++)out.push({x:x/g.c,y:y/g.r,w:1/g.c,h:1/g.r});return out}
@@ -283,22 +296,44 @@ function paintScreens(){
   const el=$('screens'); el.innerHTML='';
   el.parentElement.classList.toggle('screens-3',screens.length>2);
   screens.forEach((s,i)=>{
-    const v=LIB.find(x=>x.id===s.v), g=GRIDS.find(x=>x.k===s.g)||GRIDS[0];
-    const ov=dropsHtml(g);
+    const g=GRIDS.find(x=>x.k===s.g)||GRIDS[0], cs=cells(g);
     const d=document.createElement('div');
-    d.className='td-screen'; d.dataset.state=v?'playing':'empty'; d.setAttribute('aria-current',i===picked);
-    d.innerHTML=`<div class="td-screen-frame">${v?`<div class="art ${v.a}"></div><div class="scan"></div>${ov}${v.live?'<span class="badge-live"><i></i>AO VIVO</span>':''}`
-      :`<div class="empty-hint"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg><span>Solte um vídeo aqui</span></div>`}</div>
-      <div class="td-screen-label"><span class="td-dot"></span>Tela ${i+1}${v?' · '+v.t:''}</div>`;
-    d.onclick=()=>{picked=i;paintScreens();paintNow()};
+    d.className='td-screen'; d.setAttribute('aria-current',i===picked);
+    d.innerHTML='<div class="td-screen-frame">'+cs.map((c,j)=>
+        `<div class="cell" data-i="${i}" data-j="${j}" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%">${cellArt(s.r[j])}</div>`).join('')
+      +dropsHtml(g)+'</div>'
+      +`<div class="td-screen-label"><span class="td-dot"></span>Tela ${i+1}${label(s)}</div>`;
     el.append(d);
   });
+  el.querySelectorAll('.cell').forEach(c=>{
+    const i=+c.dataset.i,j=+c.dataset.j;
+    c.onclick=()=>{picked=i;cell=j;paintScreens();paintNow()};
+    c.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';c.classList.add('over')};
+    c.ondragleave=()=>c.classList.remove('over');
+    c.ondrop=e=>{e.preventDefault();c.classList.remove('over');
+      const id=e.dataTransfer.getData('text/plain');if(!LIB.some(v=>v.id===id))return;
+      screens[i].r[j]=id;picked=i;cell=j;
+      const n=cells(GRIDS.find(x=>x.k===screens[i].g)||GRIDS[0]).length;
+      paintScreens();paintRail();paintNow();
+      toast('Vídeo solto','Tela '+(i+1)+(n>1?' · região '+(j+1):''))};
+  });
 }
+function cellArt(id){const v=LIB.find(x=>x.id===id);
+  return v?`<div class="art ${v.a}"></div><div class="scan"></div>${v.live?'<span class="badge-live"><i></i>AO VIVO</span>':''}`
+   :'<div class="empty-hint"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg><span>Solte um vídeo aqui</span></div>'}
+function label(s){const ids=s.r.filter(Boolean);
+  if(!ids.length)return '';
+  if(ids.length===1)return ' · '+LIB.find(v=>v.id===ids[0]).t;
+  return ' · '+ids.length+' vídeos'}
 function paintRail(){const el=$('rail');el.innerHTML='';
   LIB.forEach(v=>{const b=document.createElement('button');
-    b.className='td-row';b.setAttribute('aria-current',screens.some(s=>s.v===v.id));
+    b.className='td-row';b.draggable=true;b.setAttribute('aria-current',screens.some(s=>s.r.includes(v.id)));
     b.innerHTML=`<span class="thumb"><span class="art ${v.a}"></span></span><span class="row-text"><span class="row-title">${v.t}</span><span class="row-meta">${v.m}</span></span>`;
-    b.onclick=()=>{screens[picked]={v:v.id,g:screens[picked].g};paintScreens();paintRail();paintNow();toast('Vídeo enviado','Tela '+(picked+1))};
+    b.ondragstart=e=>{e.dataTransfer.setData('text/plain',v.id);e.dataTransfer.effectAllowed='copy';
+      document.body.dataset.dragging='true'};
+    b.ondragend=()=>document.body.dataset.dragging='';
+    b.onclick=()=>{screens[picked].r[cell]=v.id;paintScreens();paintRail();paintNow();
+      toast('Vídeo enviado','Tela '+(picked+1))};
     el.append(b)})}
 function makeTabs(id,cls,label,items,sel,onChange){
   const nav=document.createElement('nav');
@@ -314,21 +349,21 @@ function paintDivide(){
   const cur=GRIDS.findIndex(g=>g.k===((screens[which]||{}).g||'full'));
   const nav=makeTabs('divide','divide','Divisão',GRIDS.map(g=>gridSvg(g)+'<span>'+g.n+'</span>'),cur,i=>{
     if(!screens[which])return;
-    screens[which].g=GRIDS[i].k;
+    screens[which].g=GRIDS[i].k;cell=0;
     nav.querySelectorAll('[role=tab]').forEach((t,j)=>morph(t.querySelector('svg'),GRIDS[j],j===i));
     paintScreens();showDrops(which)});
   nav.querySelectorAll('[role=tab]').forEach((t,j)=>morph(t.querySelector('svg'),GRIDS[j],j===cur))}
 function paintWhich(){
   makeTabs('which','','Tela',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintDivide()});
   paintDivide()}
-function paintNow(){const v=LIB.find(x=>x.id===(screens[picked]||{}).v);
+function paintNow(){const v=LIB.find(x=>x.id===((screens[picked]||{r:[]}).r[cell]));
   $('now').textContent='Tela '+(picked+1)+(v?' · '+v.t:' · vazia');
   $('t-dur').textContent=v&&v.live?'ao vivo':'3:57'}
 let timer;function toast(t,d){$('notice-t').textContent=t;$('notice-d').textContent=d;
   const n=$('notice');n.dataset.show='true';clearTimeout(timer);timer=setTimeout(()=>n.dataset.show='false',3200)}
 
 $('count').addEventListener('lg:change',e=>{const n=e.detail.index+1;
-  while(screens.length<n)screens.push({v:null,g:'full'});
+  while(screens.length<n)screens.push({r:[],g:'full'});
   screens=screens.slice(0,n);picked=Math.min(picked,n-1);which=Math.min(which,n-1);
   paintScreens();paintRail();paintNow();paintWhich()});
 $('play').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-label')==='Pausar';
