@@ -20,7 +20,9 @@ def version_key(value):
 
 
 def fetch(url, opener, timeout):
-    with opener(url, timeout=timeout) as response:
+    # Cloudflare answers 403 to Python's default "Python-urllib" agent, so name the app.
+    request = urllib.request.Request(url, headers={'User-Agent': 'TelaDrop-Updater/1.0 (Windows)'})
+    with opener(request, timeout=timeout) as response:
         return response.read()
 
 

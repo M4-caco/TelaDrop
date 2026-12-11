@@ -4,8 +4,10 @@ import updater as u
 
 class Updater(unittest.TestCase):
     def serve(self,files):
-        def opener(url,timeout):
-            return io.BytesIO(files[url.rsplit('/',1)[-1]])
+        def opener(request,timeout):
+            # Cloudflare blocks Python's default agent; every request must name the app.
+            assert request.get_header('User-agent','').startswith('TelaDrop'),request.headers
+            return io.BytesIO(files[request.full_url.rsplit('/',1)[-1]])
         return opener
     def manifest(self,data,version='0.7.0-beta.9',sha=None):
         return json.dumps({'version':version,'installer':{'name':'TelaDrop-Setup.exe','size':len(data),'sha256':sha or hashlib.sha256(data).hexdigest(),'parts':['p1','p2']}}).encode()
