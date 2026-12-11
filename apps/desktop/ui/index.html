@@ -11,7 +11,7 @@
 .layer{position:absolute;inset:0;pointer-events:none}
 .layer>*{pointer-events:auto}
 .stage{position:absolute;inset:0;padding:14px 360px 104px 22px}
-.screens-wrap{height:100%;display:grid;place-items:center;align-content:center;gap:22px;min-width:0;padding:76px 0 0}
+.screens-wrap{height:100%;display:grid;place-items:center;align-content:center;gap:20px;min-width:0;padding:168px 0 0}
 /* Orientation: what to do, and what is already done. */
 .steps{display:flex;gap:8px;list-style:none;flex-wrap:wrap;justify-content:center}
 .steps li{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;
@@ -48,7 +48,11 @@
 .td-screen-frame{transition:transform .42s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s}
 .td-screen[aria-current=true] .td-screen-frame{transform:scale(1.035);box-shadow:0 28px 64px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.16)}
 /* Each region is its own drop target. */
-.cell{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1);transition:box-shadow .18s,background .18s}
+.cell{position:absolute;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);
+  transition:box-shadow .18s,background .18s}
+.cell-n{position:absolute;top:7px;left:8px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  display:grid;place-items:center;font-size:11px;font-weight:700;color:#06222b;
+  background:rgb(var(--aq-cyan-rgb)/.9);box-shadow:0 2px 8px rgb(0 0 0/.3)}
 /* An empty region reads as still water, never as a grey slab. */
 .cell.empty{display:grid;place-items:center;background:
   radial-gradient(80% 100% at 50% 0%,rgb(var(--aq-cyan-rgb)/.22),transparent 72%),
@@ -108,34 +112,37 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .notice-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgb(var(--td-accent-rgb)/.22);color:var(--td-accent)}
 .notice b{display:block;font-size:13.5px}.notice small{color:var(--lg-fg-2);font-size:12px}
 
-.droplet{position:absolute;left:30px;bottom:150px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--lg-fg)}
+.droplet{position:absolute;left:26px;bottom:52px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--lg-fg)}
 .droplet svg{width:25px;height:25px}
-.hint{position:absolute;left:28px;bottom:124px;font-size:11px;color:var(--td-faint)}
+.hint{position:absolute;left:24px;bottom:26px;font-size:11px;color:var(--td-faint)}
 
 /* Settings: a solid panel docked at the left. Solid on purpose — it carries text, and a plain
    background (no backdrop-filter) is what lets the glass bubbles inside refract the water. */
-.sheet{--td-sheet:rgb(6 23 32/.95);position:absolute;left:22px;top:86px;bottom:104px;width:372px;
+.sheet{position:absolute;left:22px;top:86px;width:372px;max-height:calc(100% - 210px);
   display:grid;grid-template-rows:auto 1fr;border-radius:26px;overflow:hidden;
-  background:var(--td-sheet);border:1px solid var(--td-line);box-shadow:0 30px 80px rgb(0 0 0/.5);
   transform:translateX(calc(-100% - 30px));visibility:hidden;
   transition:transform .44s cubic-bezier(.2,.9,.3,1.05),visibility .44s}
-:root[data-theme=light] .sheet{--td-sheet:rgb(244 251 255/.96)}
 .sheet-wrap[data-open=true] .sheet{visibility:visible;transform:none}
 .stage,.droplet,.hint{transition:padding .44s cubic-bezier(.2,.9,.3,1.05),left .44s cubic-bezier(.2,.9,.3,1.05)}
 .app[data-sheet=true] .stage{padding-left:416px}
+.sheet .lg-tabs-list{grid-auto-columns:minmax(0,1fr)}
 .app[data-sheet=true] .droplet{left:428px}
 .app[data-sheet=true] .hint{left:426px}
 .sheet-head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px}
 .sheet-head h2{font-size:17px}
-.sheet-body{overflow:auto;padding:4px 18px 20px;display:grid;gap:20px}
+.sheet-body{overflow:auto;padding:4px 18px 20px;display:grid;gap:18px;align-content:start}
 .group{display:grid;gap:10px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;font-size:14px}
 .opt small{display:block;color:var(--lg-fg-2);font-size:12px;margin-top:2px}
-/* Four separate bubbles: each is its own piece of glass, so each bends the water on its own. */
-.divide{display:flex;gap:10px}
-.divbub{flex:1;min-width:0;display:grid;gap:7px;justify-items:center;padding:11px 4px 9px;
-  border:0;background:none;color:inherit;font:inherit;font-size:11px;cursor:pointer;border-radius:22px}
-.divbub svg{width:50px;height:30px;overflow:visible}
+/* Four separate bubbles over the water: each is its own piece of glass, so each bends the
+   light on its own, which is what the material is about. Inside a solid panel there is
+   nothing to bend, so this control lives on the stage. */
+.divbar{position:absolute;left:22px;right:356px;top:90px;display:flex;gap:14px;justify-content:center;
+  transition:left .44s cubic-bezier(.2,.9,.3,1.05)}
+.app[data-sheet=true] .divbar{left:416px}
+.divbub{width:104px;display:grid;gap:8px;justify-items:center;padding:14px 8px 11px;
+  border:0;background:none;color:inherit;font:inherit;font-size:11.5px;cursor:pointer;border-radius:26px}
+.divbub svg{width:56px;height:34px;overflow:visible}
 .divbub span{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .divbub[aria-pressed=true] span{opacity:1;font-weight:600}
 /* Each bubble starts as drops and opens into the real shape when chosen. */
@@ -173,6 +180,7 @@ svg{display:block}
 
   <!-- FUNCTIONAL: glass only -->
   <div class="layer">
+    <div class="divbar" id="divide" role="group" aria-label="Divisão da tela escolhida"></div>
     <aside class="glass rail" aria-label="Vídeos disponíveis" data-glass-refraction="16">
       <div class="rail-head"><span class="td-eyebrow">Disponíveis</span></div>
       <div class="rail-list" id="rail"></div>
@@ -238,20 +246,12 @@ svg{display:block}
     <span class="hint">arraste a bolha →</span>
 
     <div class="sheet-wrap" id="sheetw" data-open="false" style="position:absolute;inset:0;pointer-events:none">
-      <section class="sheet" role="dialog" aria-label="Configurações" style="pointer-events:auto">
+      <section class="glass sheet" role="dialog" aria-label="Configurações" data-glass-refraction="22" data-glass-bezel="28" style="pointer-events:auto">
         <div class="sheet-head">
           <h2>Configurações</h2><span class="spacer"></span>
           <button id="close-sheet" aria-label="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="sheet-body">
-          <div class="group">
-            <span class="td-eyebrow">Divisão de cada tela</span>
-            <nav class="lg-tabs" id="which" aria-label="Tela" style="background:rgb(120 120 128/.24)">
-              <div class="lg-tabs-list" role="tablist"><button role="tab" aria-selected="true"><span>Tela 1</span></button><button role="tab"><span>Tela 2</span></button></div>
-            </nav>
-            <small class="td-sub">Cada região recebe o seu próprio vídeo.</small>
-            <div class="divide" id="divide" role="group" aria-label="Divisão"></div>
-          </div>
           <div class="group">
             <span class="td-eyebrow">Aparência</span>
             <nav class="lg-tabs" id="mode" aria-label="Modo" style="background:rgb(120 120 128/.24)">
@@ -312,15 +312,14 @@ function morph(svg,g,open){
     e.style.x=b.x+'px';e.style.y=b.y+'px';e.style.width=b.w+'px';e.style.height=b.h+'px';e.style.rx=b.r+'px'})}
 function dropsHtml(g){if(g.k==='full')return '';
   const cs=cells(g);
-  return '<div class="drops">'+cs.map(c=>`<div class="zone" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%"></div>`).join('')
-    +cs.map((c,i)=>`<div class="bead" style="--bx:calc(${(c.x+c.w/2)*100}% - 22px);--by:calc(${(c.y+c.h/2)*100}% - 22px)">${i+1}</div>`).join('')+'</div>'}
+  return '<div class="drops">'+cs.map((c,i)=>`<div class="bead" style="--bx:calc(${(c.x+c.w/2)*100}% - 22px);--by:calc(${(c.y+c.h/2)*100}% - 22px)">${i+1}</div>`).join('')+'</div>'}
 let dropTimer;
 function showDrops(i){
   const el=$('screens').children[i];if(!el)return;
   const d=el.querySelector('.drops');if(!d)return;
   d.dataset.split='';requestAnimationFrame(()=>d.dataset.split='true');
   clearTimeout(dropTimer);
-  if($('sheetw').dataset.open!=='true')dropTimer=setTimeout(()=>{d.dataset.split=''},2600)}
+  if(true)dropTimer=setTimeout(()=>{d.dataset.split=''},2600)}
 function paintScreens(){
   const el=$('screens'); el.innerHTML='';
   el.parentElement.classList.toggle('screens-3',screens.length>2);
@@ -329,14 +328,14 @@ function paintScreens(){
     const d=document.createElement('div');
     d.className='td-screen'; d.setAttribute('aria-current',i===picked);
     d.innerHTML='<div class="td-screen-frame">'+cs.map((c,j)=>
-        `<div class="cell${s.r[j]?'':' empty'}" data-i="${i}" data-j="${j}" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%">${cellArt(s.r[j])}</div>`).join('')
+        `<div class="cell${s.r[j]?'':' empty'}" data-i="${i}" data-j="${j}" style="left:calc(${c.x*100}% + 7px);top:calc(${c.y*100}% + 7px);width:calc(${c.w*100}% - 14px);height:calc(${c.h*100}% - 14px)">${cellArt(s.r[j])}${cs.length>1?`<span class="cell-n">${j+1}</span>`:''}</div>`).join('')
       +dropsHtml(g)+'</div>'
       +`<div class="td-screen-label"><span class="td-dot"></span>Tela ${i+1}${label(s)}</div>`;
     el.append(d);
   });
   el.querySelectorAll('.cell').forEach(c=>{
     const i=+c.dataset.i,j=+c.dataset.j;
-    c.onclick=()=>{picked=i;cell=j;paintScreens();paintNow()};
+    c.onclick=()=>{picked=i;cell=j;paintScreens();paintNow();paintDivide()};
     c.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';c.classList.add('over')};
     c.ondragleave=()=>c.classList.remove('over');
     c.ondrop=e=>{e.preventDefault();c.classList.remove('over');
@@ -375,20 +374,20 @@ function makeTabs(id,cls,label,items,sel,onChange){
   nav.addEventListener('lg:change',e=>onChange(e.detail.index));
   return nav}
 function paintDivide(){
-  const box=$('divide'),cur=(screens[which]||{}).g||'full';box.innerHTML='';
+  const box=$('divide'),cur=(screens[picked]||{}).g||'full';box.innerHTML='';
   GRIDS.forEach(g=>{
     const b=document.createElement('button');
     b.type='button';b.className='glass divbub';b.setAttribute('aria-pressed',g.k===cur);
-    b.setAttribute('data-glass-interactive','');b.setAttribute('data-glass-bezel','24');
-    b.setAttribute('data-glass-refraction','20');
+    b.setAttribute('data-glass','clear');b.setAttribute('data-glass-dim','');
+    b.setAttribute('data-glass-interactive','');b.setAttribute('data-glass-bezel','34');
+    b.setAttribute('data-glass-refraction','30');b.setAttribute('data-glass-dispersion','0.1');
+    b.setAttribute('data-glass-magnify','1.12');
     b.innerHTML=gridSvg(g)+'<span>'+g.n+'</span>';
-    b.onclick=()=>{if(!screens[which])return;
-      screens[which].g=g.k;cell=0;paintDivide();paintScreens();paintSteps();showDrops(which)};
+    b.onclick=()=>{if(!screens[picked])return;
+      screens[picked].g=g.k;cell=0;paintDivide();paintScreens();paintSteps();showDrops(picked)};
     box.append(b);LiquidGlass.apply(b);
     morph(b.querySelector('svg'),g,g.k===cur)})}
-function paintWhich(){
-  makeTabs('which','','Tela',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintDivide()});
-  paintDivide()}
+
 const STEPS=[['Parear o celular',()=>true],
   ['Arrastar um vídeo para a tela',()=>screens.some(s=>s.r.some(Boolean))],
   ['Dividir a tela em regiões',()=>screens.some(s=>s.g!=='full')]];
@@ -403,7 +402,7 @@ let timer;function toast(t,d){$('notice-t').textContent=t;$('notice-d').textCont
 $('count').addEventListener('lg:change',e=>{const n=e.detail.index+1;
   while(screens.length<n)screens.push({r:[],g:'full'});
   screens=screens.slice(0,n);picked=Math.min(picked,n-1);which=Math.min(which,n-1);
-  paintScreens();paintRail();paintNow();paintWhich();paintSteps()});
+  paintScreens();paintRail();paintNow();paintDivide();paintSteps()});
 $('play').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-label')==='Pausar';
   b.setAttribute('aria-label',on?'Continuar':'Pausar');
   b.querySelector('svg').innerHTML=on?'<path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/>'
@@ -429,7 +428,7 @@ $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?
 $('mode').addEventListener('lg:change',e=>setTheme(e.detail.index===0?'light':'dark'));
 $('motion').onchange=e=>water&&water.setMotion(e.target.checked);
 $('inten').oninput=e=>water&&water.setIntensity(e.target.value/100);
-$('gear').onclick=()=>{paintWhich();$('sheetw').dataset.open='true';APP.dataset.sheet='true'};
+$('gear').onclick=()=>{$('sheetw').dataset.open='true';APP.dataset.sheet='true'};
 $('close-sheet').onclick=()=>{$('sheetw').dataset.open='false';APP.dataset.sheet='';
   document.querySelectorAll('.drops').forEach(d=>d.dataset.split='')};
 $('qr').onclick=()=>toast('Pareamento','Leia o QR Code com o celular');
