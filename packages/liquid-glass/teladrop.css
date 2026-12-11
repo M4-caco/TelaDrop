@@ -1,0 +1,58 @@
+/* TelaDrop design tokens and non-glass surfaces.
+   Load after vendor/liquid-glass.css. The glass material itself comes from the library;
+   this file only defines the brand, the content layer and spacing. */
+:root{
+  /* Brand */
+  --td-brand:#FF5C4D; --td-brand-rgb:255 92 77; --td-brand-soft:#FFA69D;
+  /* Content layer (never glass) */
+  --td-ink:#0B0D12; --td-surface:#14171E; --td-surface-2:#1A1E26; --td-line:rgb(255 255 255/.10);
+  --td-text:#F4F1EE; --td-muted:rgb(244 241 238/.60); --td-faint:rgb(244 241 238/.38);
+  /* Shape: concentric radii */
+  --td-r-lg:26px; --td-r-md:18px; --td-r-sm:12px; --td-r-pill:999px;
+  --td-gap:14px;
+  --td-font:"Segoe UI Variable Text","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--td-font);color:var(--td-text);background:var(--td-ink);overflow:hidden}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em}
+.td-eyebrow{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--td-faint)}
+.td-muted{color:var(--td-muted)}
+
+/* Ambient: slow brand light so the glass has something to bend. */
+.td-ambient{position:absolute;inset:-18%;pointer-events:none;
+  background:
+    radial-gradient(40vmax 34vmax at 12% 8%,rgb(var(--td-brand-rgb)/.85),transparent 66%),
+    radial-gradient(34vmax 28vmax at 88% 16%,rgb(255 150 61/.62),transparent 68%),
+    radial-gradient(42vmax 34vmax at 66% 98%,rgb(242 61 92/.70),transparent 68%),
+    radial-gradient(32vmax 26vmax at 4% 92%,rgb(96 86 255/.45),transparent 70%);
+  filter:blur(26px);animation:td-drift 32s ease-in-out infinite alternate}
+@keyframes td-drift{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(2.5vmax,-2vmax,0) scale(1.05)}
+  100%{transform:translate3d(-2vmax,1.5vmax,0) scale(1.02)}}
+
+/* Content surfaces: plain fills, never glass (Apple HIG: glass is the functional layer). */
+.td-panel{background:var(--td-surface);border:1px solid var(--td-line);border-radius:var(--td-r-lg)}
+.td-row{background:rgb(255 255 255/.05);border:1px solid transparent;border-radius:var(--td-r-md);
+  display:flex;gap:12px;align-items:center;padding:10px;width:100%;text-align:left;color:inherit;
+  font:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.td-row:hover{background:rgb(255 255 255/.09)}
+.td-row[aria-current=true]{background:rgb(var(--td-brand-rgb)/.16);border-color:rgb(var(--td-brand-rgb)/.55)}
+.td-row:focus-visible,.td-focus:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Screens: a playback session each; bases stay aligned whatever the video size. */
+.td-screens{display:flex;gap:26px;align-items:flex-end;justify-content:center;width:100%}
+.td-screen{display:flex;flex-direction:column;gap:10px;min-width:0}
+.td-screen-frame{position:relative;overflow:hidden;border-radius:var(--td-r-md);
+  background:#05070B;border:1px solid var(--td-line);aspect-ratio:16/9}
+.td-screen[data-state=empty] .td-screen-frame{border-style:dashed;border-color:rgb(255 255 255/.18);
+  display:grid;place-items:center;background:rgb(255 255 255/.02)}
+.td-screen-label{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--td-muted)}
+.td-dot{width:7px;height:7px;border-radius:50%;background:var(--td-faint)}
+.td-screen[data-state=playing] .td-dot{background:var(--td-brand);box-shadow:0 0 10px rgb(var(--td-brand-rgb)/.9)}
+
+/* Reduced transparency / motion: the library handles the glass; this covers our own layers. */
+@media (prefers-reduced-motion:reduce){.td-ambient{animation:none}}
+@media (prefers-reduced-transparency:reduce){.td-ambient{filter:none;opacity:.5}}
