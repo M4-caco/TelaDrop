@@ -19,8 +19,20 @@
 .art-2{background:radial-gradient(50% 70% at 70% 30%,#20d6a8,transparent 60%),radial-gradient(60% 60% at 25% 70%,#2b6cff,transparent 65%),linear-gradient(200deg,#042430,#071234)}
 .art-3{background:radial-gradient(60% 70% at 35% 35%,#ffb15e,transparent 62%),linear-gradient(145deg,#0d2535,#2a2448 60%,#3b2436)}
 .scan{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgb(255 255 255/.05) 0 2px,transparent 2px 9px)}
-.grid-ov{position:absolute;inset:0;display:grid;pointer-events:none}
-.grid-ov span{border:1px dashed rgb(255 255 255/.22)}
+/* Regions are shown as drops that split out of one, then settle into their shape. */
+/* One drop splits into as many drops as the division has, then each opens into its region. */
+.drops{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.drops[data-split=true]{opacity:1}
+.zone{position:absolute;border-radius:var(--td-r-sm);border:1.5px solid rgb(255 255 255/.55);
+  background:rgb(255 255 255/.06);box-shadow:inset 0 0 26px rgb(var(--aq-cyan-rgb)/.2);
+  transform:scale(.16);opacity:0;transition:transform .66s cubic-bezier(.22,1.12,.3,1),opacity .35s .12s}
+.drops[data-split=true] .zone{transform:none;opacity:1}
+.bead{position:absolute;width:44px;height:44px;left:calc(50% - 22px);top:calc(50% - 22px);
+  border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#06222b;
+  background:radial-gradient(120% 120% at 32% 24%,#fff,rgb(var(--aq-cyan-rgb)/.95) 55%,rgb(var(--aq-cyan-rgb)/.78));
+  box-shadow:inset 0 1px 2px #fff,0 10px 26px rgb(var(--aq-cyan-rgb)/.5);
+  transition:left .66s cubic-bezier(.22,1.12,.3,1),top .66s cubic-bezier(.22,1.12,.3,1)}
+.drops[data-split=true] .bead{left:var(--bx);top:var(--by)}
 .badge-live{position:absolute;top:10px;left:10px;display:flex;gap:6px;align-items:center;padding:4px 9px;border-radius:var(--td-r-pill);background:rgb(2 12 18/.55);font-size:11px;font-weight:600;color:#fff}
 .badge-live i{width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -82,17 +94,19 @@
 .group{display:grid;gap:10px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;font-size:14px}
 .opt small{display:block;color:var(--lg-fg-2);font-size:12px;margin-top:2px}
-.divide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.divide button{display:grid;gap:7px;justify-items:center;padding:11px 6px;border-radius:16px;border:1px solid transparent;
-  background:rgb(120 120 128/.22);color:var(--lg-fg-2);font:inherit;font-size:11.5px;cursor:pointer}
-.divide button[aria-pressed=true]{background:rgb(var(--td-accent-rgb)/.24);border-color:var(--td-accent);color:var(--lg-fg)}
-.divide svg{width:46px;height:28px}
-.divide .z{fill:rgb(255 255 255/.16);stroke:rgb(255 255 255/.34)}
-.divide button[aria-pressed=true] .z{fill:rgb(var(--td-accent-rgb)/.55);stroke:#fff}
+.sheet nav.divide{width:100%}
+.divide .lg-tabs-list{grid-auto-columns:minmax(0,1fr)}
+.divide [role=tab]{display:grid;gap:6px;justify-items:center;padding:9px 4px;font-size:11.5px}
+.divide svg{width:54px;height:32px;overflow:visible}
+/* Each slot starts as drops and opens into the real shape when chosen. */
+.divide .z{fill:rgb(255 255 255/.30);stroke:rgb(255 255 255/.42);stroke-width:1;
+  transition:x .5s cubic-bezier(.22,1.1,.3,1),y .5s cubic-bezier(.22,1.1,.3,1),width .5s cubic-bezier(.22,1.1,.3,1),height .5s cubic-bezier(.22,1.1,.3,1),rx .5s cubic-bezier(.22,1.1,.3,1),fill .3s}
+.divide [aria-selected=true] .z{fill:rgb(var(--td-accent-rgb)/.62);stroke:#fff}
 svg{display:block}
 .playerbar .pb-row>button,.playerbar .lg-menu>button,.sheet-head>button{appearance:none;border:0;background:transparent;color:var(--lg-fg);
   font:inherit;font-size:13px;display:grid;place-items:center;height:34px;min-width:34px;padding:0 9px;border-radius:var(--td-r-pill);cursor:pointer;transition:background .15s}
 .playerbar .pb-row>button:hover,.playerbar .lg-menu>button:hover,.sheet-head>button:hover{background:var(--lg-highlight)}
+.playerbar .pb-row>button[aria-label],.sheet-head>button{width:34px;padding:0;border-radius:50%}
 .playerbar .pb-row>button:focus-visible,.sheet-head>button:focus-visible{outline:2px solid var(--lg-accent);outline-offset:2px}
 .playerbar .pb-row>button.primary{background:var(--td-accent);color:var(--td-accent-ink);width:38px;height:38px;min-width:38px;padding:0;
   box-shadow:0 6px 18px rgb(var(--td-accent-rgb)/.42)}
@@ -193,7 +207,9 @@ svg{display:block}
             <nav class="lg-tabs" id="which" aria-label="Tela" style="background:rgb(120 120 128/.24)">
               <div class="lg-tabs-list" role="tablist"><button role="tab" aria-selected="true"><span>Tela 1</span></button><button role="tab"><span>Tela 2</span></button></div>
             </nav>
-            <div class="divide" id="divide"></div>
+            <nav class="lg-tabs divide" id="divide" aria-label="Divisão" style="background:rgb(120 120 128/.24)">
+              <div class="lg-tabs-list" role="tablist"></div>
+            </nav>
           </div>
           <div class="group">
             <span class="td-eyebrow">Aparência</span>
@@ -241,15 +257,34 @@ const LIB=[
 const GRIDS=[{k:'full',n:'Tela inteira',c:1,r:1},{k:'2c',n:'2 colunas',c:2,r:1},{k:'3c',n:'3 colunas',c:3,r:1},{k:'4',n:'4 regiões',c:2,r:2}];
 let screens=[{v:'v1',g:'full'},{v:'v2',g:'full'}], picked=0, which=0;
 
-function gridSvg(g){let s='';const w=46/g.c,h=28/g.r;
-  for(let y=0;y<g.r;y++)for(let x=0;x<g.c;x++)s+=`<rect class="z" x="${x*w+1}" y="${y*h+1}" width="${w-2}" height="${h-2}" rx="2.5" stroke-width="1"/>`;
-  return `<svg viewBox="0 0 46 28" aria-hidden="true">${s}</svg>`}
+const SW=54,SH=32;
+function cells(g){const out=[];for(let y=0;y<g.r;y++)for(let x=0;x<g.c;x++)out.push({x:x/g.c,y:y/g.r,w:1/g.c,h:1/g.r});return out}
+function gridSvg(g){return `<svg viewBox="0 0 ${SW} ${SH}" aria-hidden="true">`+
+  cells(g).map(()=>'<rect class="z"/>').join('')+'</svg>'}
+// Closed: a drop per region. Open: each drop stretches into the shape it stands for.
+function morph(svg,g,open){
+  const rs=svg.querySelectorAll('.z');
+  cells(g).forEach((c,i)=>{const e=rs[i];if(!e)return;
+    const b=open?{x:c.x*SW+1.6,y:c.y*SH+1.6,w:c.w*SW-3.2,h:c.h*SH-3.2,r:3}
+                :{x:(c.x+c.w/2)*SW-5.8,y:(c.y+c.h/2)*SH-5.8,w:11.6,h:11.6,r:5.8};
+    e.style.x=b.x+'px';e.style.y=b.y+'px';e.style.width=b.w+'px';e.style.height=b.h+'px';e.style.rx=b.r+'px'})}
+function dropsHtml(g){if(g.k==='full')return '';
+  const cs=cells(g);
+  return '<div class="drops">'+cs.map(c=>`<div class="zone" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%"></div>`).join('')
+    +cs.map((c,i)=>`<div class="bead" style="--bx:calc(${(c.x+c.w/2)*100}% - 22px);--by:calc(${(c.y+c.h/2)*100}% - 22px)">${i+1}</div>`).join('')+'</div>'}
+let dropTimer;
+function showDrops(i){
+  const el=$('screens').children[i];if(!el)return;
+  const d=el.querySelector('.drops');if(!d)return;
+  d.dataset.split='';requestAnimationFrame(()=>d.dataset.split='true');
+  clearTimeout(dropTimer);
+  if($('sheetw').dataset.open!=='true')dropTimer=setTimeout(()=>{d.dataset.split=''},2600)}
 function paintScreens(){
   const el=$('screens'); el.innerHTML='';
   el.parentElement.classList.toggle('screens-3',screens.length>2);
   screens.forEach((s,i)=>{
     const v=LIB.find(x=>x.id===s.v), g=GRIDS.find(x=>x.k===s.g)||GRIDS[0];
-    const ov=g.k==='full'?'':`<div class="grid-ov" style="grid-template-columns:repeat(${g.c},1fr);grid-template-rows:repeat(${g.r},1fr)">${'<span></span>'.repeat(g.c*g.r)}</div>`;
+    const ov=dropsHtml(g);
     const d=document.createElement('div');
     d.className='td-screen'; d.dataset.state=v?'playing':'empty'; d.setAttribute('aria-current',i===picked);
     d.innerHTML=`<div class="td-screen-frame">${v?`<div class="art ${v.a}"></div><div class="scan"></div>${ov}${v.live?'<span class="badge-live"><i></i>AO VIVO</span>':''}`
@@ -265,15 +300,26 @@ function paintRail(){const el=$('rail');el.innerHTML='';
     b.innerHTML=`<span class="thumb"><span class="art ${v.a}"></span></span><span class="row-text"><span class="row-title">${v.t}</span><span class="row-meta">${v.m}</span></span>`;
     b.onclick=()=>{screens[picked]={v:v.id,g:screens[picked].g};paintScreens();paintRail();paintNow();toast('Vídeo enviado','Tela '+(picked+1))};
     el.append(b)})}
-function paintDivide(){const el=$('divide');el.innerHTML='';
-  GRIDS.forEach(g=>{const b=document.createElement('button');
-    b.type='button';b.setAttribute('aria-pressed',(screens[which]||{}).g===g.k);
-    b.innerHTML=gridSvg(g)+'<span>'+g.n+'</span>';
-    b.onclick=()=>{if(screens[which]){screens[which].g=g.k;paintDivide();paintScreens()}};
-    el.append(b)})}
-function paintWhich(){const list=$('which').querySelector('.lg-tabs-list');
-  if(list.children.length!==screens.length){list.innerHTML=screens.map((s,i)=>`<button role="tab"${i===which?' aria-selected="true"':''}><span>Tela ${i+1}</span></button>`).join('');
-    LiquidGlass.components.tabs($('which'))}
+function makeTabs(id,cls,label,items,sel,onChange){
+  const nav=document.createElement('nav');
+  nav.id=id;nav.className='lg-tabs '+cls;nav.setAttribute('aria-label',label);
+  nav.style.background='rgb(120 120 128/.24)';
+  nav.innerHTML='<div class="lg-tabs-list" role="tablist">'+items.map((h,i)=>
+    `<button role="tab"${i===sel?' aria-selected="true"':''}>${h}</button>`).join('')+'</div>';
+  $(id).replaceWith(nav);
+  LiquidGlass.components.tabs(nav);
+  nav.addEventListener('lg:change',e=>onChange(e.detail.index));
+  return nav}
+function paintDivide(){
+  const cur=GRIDS.findIndex(g=>g.k===((screens[which]||{}).g||'full'));
+  const nav=makeTabs('divide','divide','Divisão',GRIDS.map(g=>gridSvg(g)+'<span>'+g.n+'</span>'),cur,i=>{
+    if(!screens[which])return;
+    screens[which].g=GRIDS[i].k;
+    nav.querySelectorAll('[role=tab]').forEach((t,j)=>morph(t.querySelector('svg'),GRIDS[j],j===i));
+    paintScreens();showDrops(which)});
+  nav.querySelectorAll('[role=tab]').forEach((t,j)=>morph(t.querySelector('svg'),GRIDS[j],j===cur))}
+function paintWhich(){
+  makeTabs('which','','Tela',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintDivide()});
   paintDivide()}
 function paintNow(){const v=LIB.find(x=>x.id===(screens[picked]||{}).v);
   $('now').textContent='Tela '+(picked+1)+(v?' · '+v.t:' · vazia');
@@ -310,9 +356,9 @@ $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?
 $('mode').addEventListener('lg:change',e=>setTheme(e.detail.index===0?'light':'dark'));
 $('motion').onchange=e=>water&&water.setMotion(e.target.checked);
 $('inten').oninput=e=>water&&water.setIntensity(e.target.value/100);
-$('which').addEventListener('lg:change',e=>{which=e.detail.index;paintDivide()});
 $('gear').onclick=()=>{paintWhich();$('sheetw').dataset.open='true'};
-$('close-sheet').onclick=$('scrim').onclick=()=>$('sheetw').dataset.open='false';
+$('close-sheet').onclick=$('scrim').onclick=()=>{$('sheetw').dataset.open='false';
+  document.querySelectorAll('.drops').forEach(d=>d.dataset.split='')};
 $('qr').onclick=()=>toast('Pareamento','Leia o QR Code com o celular');
 $('full').onclick=()=>toast('Tela cheia','F11 alterna o modo');
 paintScreens();paintRail();paintNow();paintDivide();
