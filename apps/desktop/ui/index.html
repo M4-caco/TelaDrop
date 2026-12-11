@@ -375,16 +375,8 @@ svg{display:block}
             </nav>
             <div class="map" id="map" aria-label="Disposição dos monitores"></div>
             <small class="td-sub" id="map-note">Arraste as telas para reposicionar. Não sobreponha os monitores.</small>
-            <div class="mon-row">
-              <label class="fld"><span>Disposição</span>
-                <select id="mode-sel">
-                  <option value="auto">Detectada no Windows</option>
-                  <option value="h">Lado a lado</option>
-                  <option value="v">Empilhados</option>
-                  <option value="custom">Posição livre</option>
-                </select></label>
-              <label class="fld"><span>Alinhamento</span><select id="align-sel"></select></label>
-            </div>
+            <div class="fld"><span>Disposição</span><div class="seg" id="mode-seg" role="group" aria-label="Disposição"></div></div>
+            <div class="fld"><span>Alinhamento</span><div class="seg" id="align-seg" role="group" aria-label="Alinhamento"></div></div>
             <div class="disp-head"><strong id="mon-name">Tela 1</strong><small id="mon-res">2560 × 1440</small>
               <button id="mon-prev" aria-label="Antecipar monitor">←</button>
               <button id="mon-next" aria-label="Mover monitor adiante">→</button></div>
@@ -553,6 +545,7 @@ const inches=s=>s.o==='v'?{w:s.sz*0.4903,h:s.sz*0.8716}:{w:s.sz*0.8716,h:s.sz*0.
 function layout(){
   const boxes=dp.order.map(i=>({i,...inches(screens[i])}));
   if(dp.mode==='custom'){boxes.forEach(b=>{b.x=screens[b.i].x;b.y=screens[b.i].y});return boxes}
+  // shortcut: 'auto' shows side by side here; the real app reads the Windows layout
   const vert=dp.mode==='v',span=Math.max(...boxes.map(b=>vert?b.w:b.h));
   let run=0;
   boxes.forEach(b=>{
@@ -589,12 +582,12 @@ function paintMap(){
 function paintWhich(){
   makeTabs('which','','Tela a configurar',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintPrefs()});
   paintPrefs()}
+const MODES=[['auto','Automática'],['h','Lado a lado'],['v','Empilhados'],['custom','Livre']];
 const ALIGN=m=>[['top',m==='v'?'Esquerda':'Topo'],['center','Centro'],['bottom',m==='v'?'Direita':'Base']];
 function paintPrefs(){
   const sc=screens[which];if(!sc)return;
-  $('mode-sel').value=dp.mode;
-  $('align-sel').innerHTML=ALIGN(dp.mode).map(([v,t])=>
-    `<option value="${v}"${dp.align===v?' selected':''}>${t}</option>`).join('');
+  seg('mode-seg',MODES,dp.mode,v=>{dp.mode=v;paintPrefs()});
+  seg('align-seg',ALIGN(dp.mode),dp.align,v=>{dp.align=v;if(dp.mode==='auto'||dp.mode==='custom')dp.mode='h';paintPrefs()});
   const pos=dp.order.indexOf(which);
   $('mon-name').textContent='Tela '+(pos+1)+' · Tela '+(which+1);
   $('mon-res').textContent=sc.o==='v'?sc.res[1]+' × '+sc.res[0]:sc.res[0]+' × '+sc.res[1];
@@ -609,9 +602,9 @@ function paintPrefs(){
     sc.o=b.dataset.o;paintPrefs();paintScreens();paintDrawer()});
   $('div-head').textContent='Tela '+(which+1)+' · '+(sc.o==='v'?'9:16':'16:9');
   paintMap();paintDivide()}
-$('mode-sel').onchange=e=>{dp.mode=e.target.value==='auto'?'h':e.target.value;paintPrefs()};
-$('align-sel').onchange=e=>{dp.align=e.target.value;
-  if(dp.mode==='auto'||dp.mode==='custom')dp.mode='h';paintPrefs()};
+function seg(id,opts,cur,on){const el=$(id);
+  el.innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.v))}
 function moveMon(d){const i=dp.order.indexOf(which),j=i+d;
   if(j<0||j>=dp.order.length)return;
   [dp.order[i],dp.order[j]]=[dp.order[j],dp.order[i]];
