@@ -197,9 +197,7 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .dock[data-level=ready] .dock-stalk{height:66px}
 .dock[data-level=ready] .dock-drop{top:56px;width:60px;height:60px;margin-left:-30px}
 .dock:is([data-level=preparing],[data-level=ready],[data-level=drag]) .dock-drop{box-shadow:0 0 14px rgb(var(--td-accent-rgb)/.35)}
-.dock-drop::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:radial-gradient(34% 26% at 32% 24%,rgb(255 255 255/.55),transparent 70%),
-             radial-gradient(60% 40% at 60% 92%,rgb(255 255 255/.16),transparent 70%)}
+
 .dock[data-level=drag]{z-index:6}
 .dock[data-level=drag] .dock-drop{width:60px;height:60px;margin-left:-30px;margin-top:-30px;
   transition:width .2s,height .2s,margin .2s,box-shadow .3s;cursor:grabbing}
@@ -447,11 +445,11 @@ svg{display:block}
     <div class="glass vmenu" id="vmenu" data-glass-refraction="20" role="menu" aria-label="Ajustes do vídeo"></div>
     <!-- Edge handle, as in beta 9: a seam on the screen edge; a drop swells out of it when a video
          arrives; pull the drop off the edge and the liquid neck stretches and snaps. -->
-    <div class="dock" id="dock" data-level="rest" data-glass-group data-glass-merge="12">
-      <div class="glass dock-seam" aria-hidden="true" data-glass-bezel="6" data-glass-refraction="70"></div>
-      <div class="glass dock-stalk" aria-hidden="true" data-glass-bezel="4" data-glass-refraction="60"></div>
+    <div class="dock" id="dock" data-level="rest" data-glass-group data-glass-merge="12" data-glass="clear" data-glass-refraction="110" data-glass-magnify="1.55" data-glass-dispersion="0.06">
+      <div class="glass dock-seam" aria-hidden="true" data-glass="clear" data-glass-bezel="4" data-glass-refraction="90"></div>
+      <div class="glass dock-stalk" aria-hidden="true" data-glass="clear" data-glass-bezel="3" data-glass-refraction="90"></div>
       <div class="glass dock-drop" id="drop" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste o vídeo para uma tela; puxe e segure para o menu"
-           data-glass-bezel="16" data-glass-refraction="80" data-glass-magnify="1.25" data-glass-dispersion="0.08">
+           data-glass="clear" data-glass-bezel="26" data-glass-refraction="110" data-glass-magnify="1.55" data-glass-dispersion="0.06">
         <span class="drop-mark" id="dropmark" aria-hidden="true"></span>
       </div>
     </div>
@@ -1010,11 +1008,12 @@ $('play').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-label')===
   b.querySelector('svg').innerHTML=on?'<path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/>'
     :'<rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/>'};
 document.querySelectorAll('.glass').forEach(el=>el.dataset.base=el.getAttribute('data-glass')||'regular');
+const KEEP_CLEAR=el=>!!el.closest('#dock');
 function setTheme(t){document.documentElement.dataset.theme=t;
   document.documentElement.setAttribute('data-glass-appearance',t);
   // Dark scene: each piece keeps its variant. Light scene: regular everywhere, so text holds.
   document.querySelectorAll('.glass').forEach(el=>{
-    const v=t==='light'?'regular':(el.dataset.base||'regular');
+    const v=KEEP_CLEAR(el)?'clear':t==='light'?'regular':(el.dataset.base||'regular');
     if(v==='regular')el.removeAttribute('data-glass');else el.setAttribute('data-glass',v);
     LiquidGlass.apply(el)});
   water&&water.setTheme(t);LiquidGlass.refresh()}
