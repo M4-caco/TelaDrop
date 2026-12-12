@@ -1,0 +1,18 @@
+/* TelaDrop phone panel in the Aqua Glass identity. Loaded after the panel's own styles, so it
+   only recolours and re-materials: layout, markup and behaviour stay those of beta 9. */
+:root{color-scheme:dark;--text:#EAF6FA;--muted:#9DB8C4;--edge:rgb(255 255 255/.14);
+  --glass:linear-gradient(150deg,rgb(18 54 70/.52),rgb(6 26 36/.62));--accent:#36CFE0}
+body{background:linear-gradient(170deg,#04101A,#071C27 55%,#0A2733)!important}
+.aqua-water{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+.shell{position:relative}
+.glass,#controls,.player-card,dialog{
+  background:var(--glass)!important;border:1px solid var(--edge)!important;
+  backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+  box-shadow:0 24px 70px rgb(0 8 14/.45),inset 0 1px 0 rgb(255 255 255/.16),inset 0 0 0 .5px rgb(255 255 255/.06)!important}
+button,.button-link{background:rgb(255 255 255/.07);border-color:var(--edge);color:var(--text)}
+button:hover,.button-link:hover{background:rgb(54 207 224/.14)}
+.eyebrow{color:#7FD6E2}
+.status:before{background:var(--accent);box-shadow:0 0 14px rgb(54 207 224/.7)}
+small,.muted,.intro p{color:var(--muted)}
+#controls .end-button:hover,#preferences > button:last-child{color:var(--text)!important;border-color:var(--edge)!important}
+input[type=range]{accent-color:var(--accent)}
