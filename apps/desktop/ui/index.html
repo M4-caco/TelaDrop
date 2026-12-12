@@ -79,6 +79,7 @@
 .cell.empty .empty-hint{visibility:hidden}
 .td-screen-frame:not(:has(.cell:not(.empty))){background:none;border-color:transparent;box-shadow:none}
 .panes{position:absolute;inset:0;pointer-events:none}
+.pane-group{position:absolute}
 .pane{position:absolute;border-radius:14px;display:grid;place-items:center;pointer-events:none;color:var(--lg-fg-2)}
 .pane .empty-hint{visibility:visible;color:var(--lg-fg-2)}
 .pane.over{box-shadow:0 0 0 2px var(--td-accent),0 0 26px rgb(var(--td-accent-rgb)/.45)}
@@ -170,6 +171,15 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 /* Edge handle. Levels: rest (a seam on the edge), peek (hover), ready (a video is waiting: the
    drop swells out of the edge), drag (pulled off: the neck stretches, then snaps). */
 .dock{position:absolute;inset:0;pointer-events:none;z-index:3}
+/* resting seam lit in the theme colour, as in bubble_render._seam() */
+.dock::after{content:"";position:absolute;left:1px;top:42%;width:3px;height:44px;margin-top:-22px;border-radius:2px;
+  background:rgb(255 255 255/.85);box-shadow:0 0 10px 2px var(--td-accent),0 0 22px var(--td-accent);
+  transition:opacity .3s}
+.dock:not([data-level=rest]):not([data-level=peek])::after{opacity:0}
+/* the halo around the active drop */
+.dock::before{content:"";position:absolute;left:-10px;top:42%;width:110px;height:110px;margin-top:-55px;border-radius:50%;
+  background:radial-gradient(closest-side,rgb(var(--td-accent-rgb)/.45),transparent);opacity:0;transition:opacity .35s}
+.dock[data-level=ready]::before{opacity:1}
 .dock-seam{position:absolute;left:-6px;top:42%;width:13px;height:70px;margin-top:-35px;border-radius:7px;pointer-events:auto}
 .dock-drop{position:absolute;left:20px;top:42%;width:50px;height:50px;margin-top:-25px;border-radius:50%;
   pointer-events:auto;cursor:grab;display:grid;place-items:center;color:#fff;touch-action:none;
@@ -188,16 +198,31 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .drop-mark .dots i:nth-child(2){animation-delay:.12s}.drop-mark .dots i:nth-child(3){animation-delay:.24s}
 @keyframes dotw{50%{transform:translateY(-4px)}}
 /* The drawer opens from the edge, next to the drop, like the shipped one. */
-.drawer{position:absolute;left:14px;top:42%;width:286px;padding:12px;display:grid;gap:10px;
-  border-radius:24px;transform-origin:0 50%;transform:translate(-20px,-50%) scale(.9);
-  opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1.25),opacity .22s,visibility .32s;z-index:4}
-.drawer[data-open=true]{opacity:1;visibility:visible;transform:translate(0,-50%)}
-.dw-row{display:flex;gap:9px;align-items:center;padding:8px 9px;border-radius:14px;width:100%;
-  border:1px solid transparent;background:rgb(255 255 255/.07);cursor:pointer;color:inherit;font:inherit;text-align:left}
-.dw-row[aria-current=true]{background:rgb(var(--td-accent-rgb)/.2);border-color:rgb(var(--td-accent-rgb)/.6)}
-.dw-row b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dw-row small{color:var(--lg-fg-2);font-size:11px}
-.dw-row .thumb{width:36px;height:24px;border-radius:7px}
+.drawer{position:absolute;left:-24px;top:42%;width:354px;padding:16px 16px 16px 40px;display:grid;gap:12px;
+  border-radius:24px;transform:translate(-100%,-50%);
+  visibility:hidden;transition:transform .36s cubic-bezier(.2,1.15,.35,1),visibility .36s;z-index:4}
+.drawer[data-open=true]{visibility:visible;transform:translate(0,-50%)}
+.dock[data-drawer=true] .dock-drop,.dock[data-drawer=true] .dock-seam{opacity:0;transition:opacity .15s}
+.dw-head{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lg-fg-2)}
+.dw-rows{position:relative;display:grid}
+.dw-lens{position:absolute;left:-6px;right:-2px;top:0;height:42px;border-radius:16px;pointer-events:none;
+  background:rgb(var(--td-accent-rgb)/.22);box-shadow:inset 0 0 0 1px rgb(255 255 255/.35);
+  transition:transform .38s cubic-bezier(.2,1.3,.4,1)}
+.dw-row{position:relative;height:46px;display:flex;gap:12px;align-items:center;padding:0 4px 4px;border:0;background:none;
+  cursor:pointer;color:inherit;font:inherit;text-align:left;border-radius:16px}
+.dw-row:hover:not([aria-current=true]){background:rgb(255 255 255/.06)}
+.dw-row span{min-width:0}
+.dw-row b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dw-row small{display:block;color:var(--lg-fg-2);font-size:12px}
+.dw-dot{width:8px;height:8px;border-radius:50%;flex:none;background:rgb(150 150 158)}
+.dw-dot[data-on=true]{background:var(--td-accent);box-shadow:0 0 8px var(--td-accent)}
+.dw-ctrl{display:flex;justify-content:space-between}
+.dw-ctrl button{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  background:rgb(255 255 255/.1);color:inherit;font:inherit;font-size:12px}
+.dw-ctrl button:first-child{background:var(--td-accent);color:var(--td-accent-ink)}
+.dw-ctrl button:hover{filter:brightness(1.15)}
+.dw-ctrl button:disabled{opacity:.35;cursor:default}
+.dw-ctrl svg{width:18px;height:18px}
 .dw-act{display:flex;gap:8px}
 .dw-act button{flex:1;padding:7px;border-radius:12px;border:1px solid var(--td-line);
   background:rgb(255 255 255/.06);color:inherit;font:inherit;font-size:12px;cursor:pointer}
@@ -209,6 +234,7 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
   display:grid;place-items:center;font-size:9px;color:var(--lg-fg-2);transition:background .15s}
 .dw-cell:hover{background:rgb(var(--td-accent-rgb)/.55);color:var(--td-accent-ink)}
 .dw-cell[data-busy=true]{background:rgb(var(--aq-cyan-rgb)/.3)}
+.dw-cell[data-sel=true]{background:rgb(var(--td-accent-rgb)/.7);box-shadow:0 0 0 1px #fff}
 .dw-empty{font-size:12px;color:var(--lg-fg-2);padding:4px 2px}
 /* Speed, quality and volume belong to the video, not to the app: right click on its region. */
 .vmenu{position:absolute;width:232px;padding:12px;border-radius:22px;display:grid;gap:12px;
@@ -548,31 +574,67 @@ function paintScreens(){
       paintScreens();paintRail();paintNow();paintSteps();paintDrawer();
       toast('Vídeo solto','Tela '+(i+1)+(n>1?' · região '+(j+1):''))};
   });
-  requestAnimationFrame(paintPanes);
+  requestAnimationFrame(()=>paintPanes());
 }
 // Empty regions are panes of liquid glass. The glass has to live outside the content layer to
 // refract it, so each pane is laid over its region and follows it. Panes ignore the pointer:
 // clicks and drops still land on the region underneath.
-function paintPanes(){
+let meiosisUntil=0;
+function paintPanes(split){
+  if(typeof split!=='number')split=null;
   const box=$('panes'),lr=box.getBoundingClientRect();
-  const empty=[...document.querySelectorAll('.cell.empty')];
-  const keys=empty.map(c=>c.dataset.i+':'+c.dataset.j).join(',');
-  if(box.dataset.keys!==keys){
+  const frames=[...document.querySelectorAll('.td-screen-frame')];
+  // normally only empty regions are glass; while a screen divides, all of its regions are
+  const want=frames.map((f,i)=>[...f.querySelectorAll('.cell')].filter(c=>c.classList.contains('empty')||i===split));
+  const keys=want.map(cs=>cs.map(c=>c.dataset.i+':'+c.dataset.j).join('|')).join(',');
+  const animating=performance.now()<meiosisUntil;
+  if(split!==null||(!animating&&box.dataset.keys!==keys)){
     box.dataset.keys=keys;box.innerHTML='';
-    empty.forEach(c=>{const p=document.createElement('div');
-      p.className='glass pane';p.dataset.k=c.dataset.i+':'+c.dataset.j;
-      p.setAttribute('data-glass-bezel','22');p.setAttribute('data-glass-refraction','75');
-      p.setAttribute('data-glass-magnify','1.08');p.setAttribute('data-glass-dispersion','0.06');
-      p.innerHTML=c.querySelector('.empty-hint').outerHTML;box.append(p);LiquidGlass.apply(p)})}
-  empty.forEach((c,n)=>{const rc=c.getBoundingClientRect(),p=box.children[n];
-    if(!p)return;
-    p.style.left=(rc.left-lr.left)+'px';p.style.top=(rc.top-lr.top)+'px';
-    p.style.width=rc.width+'px';p.style.height=rc.height+'px';
-    p.classList.toggle('over',c.classList.contains('over'))})}
-addEventListener('resize',()=>requestAnimationFrame(paintPanes));
-document.querySelector('.stage').addEventListener('transitionend',()=>requestAnimationFrame(paintPanes));
+    want.forEach((cs,i)=>{
+      // one liquid group per screen: regions that come close melt together, like a dividing cell
+      const g=document.createElement('div');g.className='pane-group';
+      g.setAttribute('data-glass-group','');g.setAttribute('data-glass-merge','10');
+      box.append(g);
+      cs.forEach(c=>{const p=document.createElement('div');p.className='glass pane';
+        p.dataset.k=c.dataset.i+':'+c.dataset.j;
+        p.setAttribute('data-glass-bezel','22');p.setAttribute('data-glass-refraction','75');
+        p.setAttribute('data-glass-magnify','1.08');p.setAttribute('data-glass-dispersion','0.06');
+        if(c.classList.contains('empty'))p.innerHTML=c.querySelector('.empty-hint').outerHTML;
+        g.append(p)});
+      if(cs.length)LiquidGlass.group(g)})}
+  if(animating&&split===null)return;
+  [...box.querySelectorAll(':scope>.pane-group')].forEach((g,i)=>{
+    const f=frames[i];if(!f)return;const fr=f.getBoundingClientRect();
+    g.style.left=(fr.left-lr.left)+'px';g.style.top=(fr.top-lr.top)+'px';
+    g.style.width=fr.width+'px';g.style.height=fr.height+'px';
+    [...g.querySelectorAll(':scope>.pane')].forEach(p=>{const [si,sj]=p.dataset.k.split(':');
+      const c=f.querySelector(`.cell[data-j="${sj}"]`);if(!c)return;const rc=c.getBoundingClientRect();
+      p.style.left=(rc.left-fr.left)+'px';p.style.top=(rc.top-fr.top)+'px';
+      p.style.width=rc.width+'px';p.style.height=rc.height+'px';
+      p.classList.toggle('over',c.classList.contains('over'))})});
+  if(split!==null)meiosis(box.querySelectorAll(':scope>.pane-group')[split],frames[split])}
+// Division as meiosis: the regions start as one drop in the middle of the screen and pull apart,
+// the glass necks between them stretching until they snap.
+function meiosis(g,f){
+  if(!g||!f)return;
+  meiosisUntil=performance.now()+1500;
+  const ps=[...g.querySelectorAll(':scope>.pane')],W=g.offsetWidth,H=g.offsetHeight;
+  // the group engine reads layout, not transforms, so the split animates the boxes themselves
+  const end=ps.map(p=>[p.style.left,p.style.top,p.style.width,p.style.height]);
+  ps.forEach(p=>{const w=parseFloat(p.style.width)*.5,h=parseFloat(p.style.height)*.5;
+    p.style.transition='none';
+    p.style.left=(W/2-w/2)+'px';p.style.top=(H/2-h/2)+'px';p.style.width=w+'px';p.style.height=h+'px'});
+  g.getBoundingClientRect();
+  requestAnimationFrame(()=>ps.forEach((p,n)=>{
+    const ease='1.25s cubic-bezier(.62,0,.22,1.12)';
+    p.style.transition=`left ${ease},top ${ease},width ${ease},height ${ease}`;
+    [p.style.left,p.style.top,p.style.width,p.style.height]=end[n]}));
+  // once apart, regions with a video go back to showing the video itself
+  setTimeout(()=>{meiosisUntil=0;ps.forEach(p=>p.style.transition='');requestAnimationFrame(()=>paintPanes())},1550)}
+addEventListener('resize',()=>requestAnimationFrame(()=>paintPanes()));
+document.querySelector('.stage').addEventListener('transitionend',()=>requestAnimationFrame(()=>paintPanes()));
 // keep the drop highlight visible through the glass
-new MutationObserver(()=>requestAnimationFrame(paintPanes)).observe($('screens'),{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>requestAnimationFrame(()=>paintPanes())).observe($('screens'),{subtree:true,attributes:true,attributeFilter:['class']});
 function cellArt(id){const v=LIB.find(x=>x.id===id);
   return v?`<div class="art ${v.a}"></div><div class="scan"></div>${v.live?'<span class="badge-live"><i></i>AO VIVO</span>':''}`
    :'<div class="empty-hint"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg><span>Solte um vídeo aqui</span></div>'}
@@ -702,7 +764,8 @@ function paintDivide(){
     b.type='button';b.className='divbub';b.setAttribute('aria-pressed',g.k===cur);
     b.innerHTML=gridSvg(g,v)+'<span>'+g.n+'</span>';
     b.onclick=()=>{if(!screens[which])return;
-      screens[which].g=g.k;cell=0;paintDivide();paintScreens();paintSteps();paintDrawer();showDrops(which)};
+      screens[which].g=g.k;cell=0;paintDivide();paintScreens();paintSteps();paintDrawer();
+      const at=which;requestAnimationFrame(()=>requestAnimationFrame(()=>paintPanes(at)))};
     box.append(b);
     morph(b.querySelector('svg'),g,g.k===cur)})}
 
@@ -742,32 +805,50 @@ addEventListener('pointerdown',e=>{if(menuFor&&!e.target.closest('#vmenu'))close
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();APP.removeAttribute('data-full')}});
 let sel=null,dwTimer;
 function playing(){const out=[];screens.forEach((s,i)=>s.r.forEach((id,j)=>{if(id)out.push({i,j,id})}));return out}
+// Same layout as drawer_render.py: "TOCANDO AGORA", up to 4 rows with a selection lens that
+// glides to the chosen one, six controls for that video, and the monitor map to move it.
+const CONTROLS=[['toggle','Pausar/continuar'],['back','−10 s'],['ahead','+10 s'],['quieter','Baixar som'],['louder','Aumentar som'],['close','Fechar']];
+const CICON={
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg>',
+  back:'<b>−10</b>',ahead:'<b>+10</b>',
+  quieter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 12h4.5"/></svg>',
+  louder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 12h4.5M17.75 9.75v4.5"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>'};
 function paintDrawer(){
-  const list=playing(),d=$('drawer');
+  const list=playing().slice(0,4),d=$('drawer');
   if(!list.some(x=>sel&&x.i===sel.i&&x.j===sel.j))sel=list[0]||null;
-  if(!list.length){d.innerHTML='<div class="dw-empty">Nada tocando. Arraste um vídeo da lista para uma tela.</div>';return}
-  const where=x=>'Tela '+(x.i+1)+(screens[x.i].r.length>1||screens[x.i].g!=='full'?' · região '+(x.j+1):'');
-  d.innerHTML=list.map(x=>{const v=LIB.find(y=>y.id===x.id);
+  const where=x=>'Tela '+(x.i+1)+(screens[x.i].g!=='full'?' · região '+(x.j+1):'');
+  const chosen=sel&&vstate(sel.i,sel.j),idx=list.findIndex(x=>sel&&x.i===sel.i&&x.j===sel.j);
+  d.innerHTML='<span class="dw-head">Tocando agora</span>'
+    +'<div class="dw-rows">'+(list.length?`<span class="dw-lens" style="transform:translateY(${Math.max(0,idx)*46}px)"></span>`:'')
+    +(list.length?list.map(x=>{const v=LIB.find(y=>y.id===x.id),st=vstate(x.i,x.j);
       return `<button class="dw-row" data-i="${x.i}" data-j="${x.j}" aria-current="${!!sel&&sel.i===x.i&&sel.j===x.j}">
-        <span class="thumb"><span class="art ${v.a}"></span></span>
-        <span style="min-width:0"><b>${v.t}</b><small>${where(x)}</small></span></button>`}).join('')
-    +'<div class="dw-act"><button data-do="pause">Pausar tudo</button><button data-do="clear">Tirar da tela</button></div>'
+        <i class="dw-dot" data-on="${st.playing!==false}"></i><span><b>${v.t}</b><small>${where(x)}</small></span></button>`}).join('')
+      :'<p class="dw-empty">Nenhum vídeo tocando.</p>')+'</div>'
+    +'<div class="dw-ctrl">'+CONTROLS.map(([k,t])=>
+      `<button data-do="${k}" title="${t}" aria-label="${t}"${list.length?'':' disabled'}>${k==='toggle'?(chosen&&chosen.playing===false?CICON.play:CICON.pause):CICON[k]}</button>`).join('')+'</div>'
     +'<div class="dw-map">'+screens.map((s,i)=>{
         const cs=cells(GRIDS.find(g=>g.k===s.g)||GRIDS[0]);
         return `<div class="dw-mon" style="aspect-ratio:${s.o==='v'?'9/16':'16/9'};flex:${s.o==='v'?'0 0 22%':'1'}">`+cs.map((c,j)=>
-          `<div class="dw-cell" data-i="${i}" data-j="${j}" data-busy="${!!s.r[j]}" title="Tela ${i+1} · região ${j+1}"
-            style="left:calc(${c.x*100}% + 2px);top:calc(${c.y*100}% + 2px);width:calc(${c.w*100}% - 4px);height:calc(${c.h*100}% - 4px)">${cs.length>1?j+1:''}</div>`).join('')+'</div>'}).join('')
+          `<div class="dw-cell" data-i="${i}" data-j="${j}" data-busy="${!!s.r[j]}" data-sel="${!!sel&&sel.i===i&&sel.j===j}" title="Tela ${i+1}${cs.length>1?' · região '+(j+1):''}"
+            style="left:calc(${c.x*100}% + 2px);top:calc(${c.y*100}% + 2px);width:calc(${c.w*100}% - 4px);height:calc(${c.h*100}% - 4px)"></div>`).join('')+'</div>'}).join('')
     +'</div>';
   d.querySelectorAll('.dw-row').forEach(b=>b.onclick=()=>{sel={i:+b.dataset.i,j:+b.dataset.j};paintDrawer()});
-  d.querySelectorAll('.dw-act button').forEach(b=>b.onclick=()=>{
-    if(b.dataset.do==='pause'){$('play').click();toast('Pausado','Todas as telas')}
-    else if(sel){screens[sel.i].r[sel.j]=null;sel=null;
-      paintScreens();paintRail();paintNow();paintSteps();paintDrawer();toast('Vídeo tirado','')}});
+  d.querySelectorAll('.dw-ctrl button').forEach(b=>b.onclick=()=>{
+    if(!sel)return;const st=vstate(sel.i,sel.j),k=b.dataset.do;
+    if(k==='toggle')st.playing=st.playing===false;
+    else if(k==='back'||k==='ahead')toast(k==='back'?'Voltou 10 s':'Avançou 10 s','Tela '+(sel.i+1));
+    else if(k==='quieter'||k==='louder'){st.vol=Math.max(0,Math.min(100,st.vol+(k==='louder'?10:-10)));toast('Volume '+st.vol,'Tela '+(sel.i+1))}
+    else if(k==='close'){screens[sel.i].r[sel.j]=null;sel=null;paintScreens();paintRail();paintNow();paintSteps()}
+    paintDrawer()});
   d.querySelectorAll('.dw-cell').forEach(c=>c.onclick=()=>{
-    if(!sel)return;const i=+c.dataset.i,j=+c.dataset.j,id=screens[sel.i].r[sel.j];
-    screens[sel.i].r[sel.j]=null;screens[i].r[j]=id;sel={i,j};
-    paintScreens();paintRail();paintNow();paintSteps();paintDrawer();showDrops(i);
-    toast('Vídeo movido','Tela '+(i+1)+' · região '+(j+1))})}
+    if(!sel)return;const i=+c.dataset.i,j=+c.dataset.j;
+    if(screens[i].r[j]){toast('Região ocupada','Escolha uma livre');return}
+    const id=screens[sel.i].r[sel.j];screens[sel.i].r[sel.j]=null;screens[i].r[j]=id;
+    VS.set(i+':'+j,vstate(sel.i,sel.j));sel={i,j};
+    paintScreens();paintRail();paintNow();paintSteps();paintDrawer();
+    toast('Vídeo movido','Tela '+(i+1)+(screens[i].g!=='full'?' · região '+(j+1):''))})}
 // --- edge handle ---------------------------------------------------------------
 // The video the phone just sent waits in the drop until it is dropped on a region.
 let pending='v4',dragging=false;
@@ -780,10 +861,15 @@ const ICONS={
 function setLevel(l){dock.dataset.level=l}
 function restLevel(){setLevel(pending?'ready':'rest');mark.innerHTML=ICONS.idle}
 function openDrawer(on){clearTimeout(dwTimer);
-  dwTimer=setTimeout(()=>{if(on&&dragging)return;if(on)paintDrawer();drawer.dataset.open=on},on?220:260)}
+  dwTimer=setTimeout(()=>{
+    if(on&&(dragging||pending||!playing().length))return;
+    if(on)paintDrawer();drawer.dataset.open=on;dock.dataset.drawer=on},on?250:600)}
 [drop,drawer,dock.querySelector('.dock-seam')].forEach(el=>{
-  el.addEventListener('mouseenter',()=>{if(dragging)return;if(!pending)setLevel('peek');openDrawer(true)});
-  el.addEventListener('mouseleave',()=>{if(dragging)return;openDrawer(false);setTimeout(()=>{if(!dragging&&drawer.dataset.open!=='true')restLevel()},300)})});
+  el.addEventListener('mouseenter',()=>{if(dragging)return;clearTimeout(dwTimer);
+    if(pending)return;          // something to drop: hovering does not open the drawer
+    setLevel('peek');openDrawer(true)});
+  el.addEventListener('mouseleave',()=>{if(dragging)return;openDrawer(false);
+    setTimeout(()=>{if(!dragging&&drawer.dataset.open!=='true')restLevel()},650)})});
 function cellAt(x,y){return document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains('cell'))}
 drop.onpointerdown=e=>{
   if(!pending)return;
@@ -792,7 +878,7 @@ drop.onpointerdown=e=>{
   const mv=ev=>{
     const dx=ev.clientX-sx,dy=ev.clientY-sy;
     if(!dragging&&Math.hypot(dx,dy)<6)return;
-    if(!dragging){dragging=true;drawer.dataset.open='false';setLevel('drag')}
+    if(!dragging){dragging=true;drawer.dataset.open='false';dock.dataset.drawer='false';setLevel('drag')}
     // the drop follows the pointer; the group keeps a neck to the seam until it is far enough to snap
     drop.style.left=(ev.clientX-d0.left-25)+'px';drop.style.top=(ev.clientY-d0.top)+'px';
     if(over)over.classList.remove('over');
