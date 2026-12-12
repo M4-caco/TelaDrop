@@ -222,6 +222,13 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .sheet-head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px}
 .sheet-head h2{font-size:17px}
 .sheet-body{overflow:auto;padding:4px 18px 20px;display:grid;gap:18px;align-content:start}
+/* Thin translucent scrollbars, no arrows, so they read as part of the glass. */
+.sheet-body,.rail-list{scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.22) transparent}
+:root[data-theme=light] .sheet-body,:root[data-theme=light] .rail-list{scrollbar-color:rgb(11 36 48/.25) transparent}
+.sheet-body::-webkit-scrollbar,.rail-list::-webkit-scrollbar{width:6px}
+.sheet-body::-webkit-scrollbar-track,.rail-list::-webkit-scrollbar-track{background:transparent}
+.sheet-body::-webkit-scrollbar-thumb,.rail-list::-webkit-scrollbar-thumb{background:rgb(255 255 255/.22);border-radius:99px}
+.sheet-body::-webkit-scrollbar-button,.rail-list::-webkit-scrollbar-button{display:none}
 .group{display:grid;gap:10px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;font-size:14px}
 .opt small{display:block;color:var(--lg-fg-2);font-size:12px;margin-top:2px}
@@ -370,11 +377,8 @@ svg{display:block}
           <div class="group">
             <span class="td-eyebrow">Quantidade de telas</span>
             <div class="seg big" id="count" role="group" aria-label="Quantidade de telas"></div>
-            <nav class="lg-tabs" id="which" aria-label="Tela a configurar" style="background:rgb(120 120 128/.24)">
-              <div class="lg-tabs-list" role="tablist"><button role="tab" aria-selected="true"><span>Tela 1</span></button><button role="tab"><span>Tela 2</span></button></div>
-            </nav>
             <div class="map" id="map" aria-label="Disposição dos monitores"></div>
-            <small class="td-sub" id="map-note">Arraste as telas para reposicionar. Não sobreponha os monitores.</small>
+            <small class="td-sub" id="map-note">Clique numa tela para ajustá-la. Arraste para reposicionar, sem sobrepor.</small>
             <div class="fld"><span>Disposição</span><div class="seg" id="mode-seg" role="group" aria-label="Disposição"></div></div>
             <div class="fld"><span>Alinhamento</span><div class="seg" id="align-seg" role="group" aria-label="Alinhamento"></div></div>
             <div class="disp-head"><strong id="mon-name">Tela 1</strong><small id="mon-res">2560 × 1440</small>
@@ -472,11 +476,14 @@ function showDrops(i){
 function paintScreens(){
   const el=$('screens'); el.innerHTML='';
   el.parentElement.classList.toggle('screens-3',screens.length>2);
+  el.style.alignItems={top:'flex-start',center:'center',bottom:'flex-end'}[dp.align]||'flex-start';
   screens.forEach((s,i)=>{
     const g=GRIDS.find(x=>x.k===s.g)||GRIDS[0], cs=cells(g);
     const d=document.createElement('div');
     d.className='td-screen'; d.setAttribute('aria-current',i===picked);
-    d.style.flex='0 1 '+Math.round((s.o==='v'?200:540)*(s.sz/27))+'px';
+    // same physical scale as the map, so a vertical 24" really is taller than a 32" lying down
+    d.style.flex='0 1 '+Math.round(inches(s).w*20)+'px';
+    d.style.order=dp.order.indexOf(i);
     d.innerHTML=`<div class="td-screen-frame${cs.length>1?' split':''}" style="aspect-ratio:${s.o==='v'?'9/16':'16/9'}">`+cs.map((c,j)=>
         `<div class="cell${s.r[j]?'':' empty'}" data-i="${i}" data-j="${j}" style="left:calc(${c.x*100}% + 7px);top:calc(${c.y*100}% + 7px);width:calc(${c.w*100}% - 14px);height:calc(${c.h*100}% - 14px)">${cellArt(s.r[j])}${cs.length>1?`<span class="cell-n">${j+1}</span>`:''}${s.r[j]?'<button class="cell-full" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>':''}</div>`).join('')
       +dropsHtml(g)+'</div>'
@@ -568,20 +575,21 @@ function paintMap(){
       <span>${dp.order.indexOf(b.i)+1}<small>${String(screens[b.i].sz).replace('.',',')}"</small></span></div>`).join('');
   const bad=overlap(bs);el.dataset.bad=bad;
   $('map-note').textContent=bad?'Os monitores estão sobrepostos. Separe-os antes de salvar.'
-    :'Arraste as telas para reposicionar. Não sobreponha os monitores.';
+    :'Clique numa tela para ajustá-la. Arraste para reposicionar, sem sobrepor.';
   el.querySelectorAll('.mon').forEach(m=>{
     const i=+m.dataset.i;
     m.onpointerdown=e=>{
-      which=i;dp.mode='custom';paintWhich();
+      which=i;paintPrefs();
       const st={x:e.clientX,y:e.clientY,ox:screens[i].x,oy:screens[i].y};
-      const mv=ev=>{screens[i].x=st.ox+(ev.clientX-st.x)/mapScale;
-                    screens[i].y=st.oy+(ev.clientY-st.y)/mapScale;paintMap()};
+      let moved=false;
+      const mv=ev=>{const dx=ev.clientX-st.x,dy=ev.clientY-st.y;
+        if(!moved&&Math.hypot(dx,dy)<4)return;
+        if(!moved){moved=true;dp.mode='custom';paintPrefs()}
+        screens[i].x=st.ox+dx/mapScale;screens[i].y=st.oy+dy/mapScale;paintMap()};
       const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
       addEventListener('pointermove',mv);addEventListener('pointerup',up)}})}
 
-function paintWhich(){
-  makeTabs('which','','Tela a configurar',screens.map((s,i)=>'<span>Tela '+(i+1)+'</span>'),which,i=>{which=i;paintPrefs()});
-  paintPrefs()}
+function paintWhich(){paintPrefs()}
 const MODES=[['auto','Automática'],['h','Lado a lado'],['v','Empilhados'],['custom','Livre']];
 const ALIGN=m=>[['top',m==='v'?'Esquerda':'Topo'],['center','Centro'],['bottom',m==='v'?'Direita':'Base']];
 function paintPrefs(){
@@ -601,7 +609,7 @@ function paintPrefs(){
   $('orient').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     sc.o=b.dataset.o;paintPrefs();paintScreens();paintDrawer()});
   $('div-head').textContent='Tela '+(which+1)+' · '+(sc.o==='v'?'9:16':'16:9');
-  paintMap();paintDivide()}
+  paintMap();paintDivide();paintScreens()}
 function seg(id,opts,cur,on){const el=$(id);
   el.innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.v))}
