@@ -4,7 +4,7 @@ import android.graphics.Color;
 import org.json.JSONObject;
 
 final class AppTheme {
- static final String BRAND="#FF5C4D";
+ static final String BRAND="#36CFE0";
  static int cached(android.content.Context context){
   return Color.parseColor(context.getSharedPreferences("ui",0).getString("theme",AppTheme.BRAND));
  }
@@ -15,7 +15,7 @@ final class AppTheme {
  }
  static int accent(JSONObject state) {
   try {return Color.parseColor(state.getString("preview_color"));}
-  catch(Exception ignored) {return 0xffFF5C4D;}
+  catch(Exception ignored) {return 0xff36CFE0;}
  }
  static int tint(int accent,int base,float amount) {
   return Color.rgb(Math.round(Color.red(base)*(1-amount)+Color.red(accent)*amount),

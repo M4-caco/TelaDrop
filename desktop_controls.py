@@ -280,5 +280,5 @@ class VlcControls:
         self.win.after(120, self.update)
 
 
-def vlc_bar(win, state, command, theme=lambda:'#FF5C4D', destinations=lambda: [], everyone=lambda action: None):
+def vlc_bar(win, state, command, theme=lambda:'#36CFE0', destinations=lambda: [], everyone=lambda action: None):
     return VlcControls(win, state, command, theme, destinations, everyone)

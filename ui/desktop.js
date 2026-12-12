@@ -287,10 +287,10 @@ $('inten').oninput=e=>{water&&water.setIntensity(e.target.value/100);local('tela
 if(local('teladrop-theme')==='light')setTheme('light');
 if(local('teladrop-motion')==='0'){$('motion').checked=false;water&&water.setMotion(false)}
 if(local('teladrop-water')){$('inten').value=local('teladrop-water');water&&water.setIntensity(+local('teladrop-water')/100)}
-const SWATCHES=['#FF5C4D','#36CFE0','#7C6CFF','#2ED47A','#FFB020','#FF4FA3'];
+const SWATCHES=['#36CFE0','#4FA8FF','#7C6CFF','#2ED47A','#E8EEF2','#FFB020'];
 function paintSwatches(){const cur=(S.preview_color||'').toUpperCase();
   $('swatches').innerHTML=SWATCHES.map(c=>`<button style="--c:${c}" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${cur===c}"></button>`).join('')+
-    `<label title="Outra cor"><input type="color" id="color-any" value="${S.preview_color||'#FF5C4D'}" aria-label="Escolher outra cor"></label>`;
+    `<label title="Outra cor"><input type="color" id="color-any" value="${S.preview_color||'#36CFE0'}" aria-label="Escolher outra cor"></label>`;
   $('swatches').querySelectorAll('button').forEach(b=>b.onclick=()=>act({action:'preview_color',value:b.dataset.c}));
   $('color-any').onchange=e=>act({action:'preview_color',value:e.target.value})}
 

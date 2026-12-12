@@ -50,7 +50,7 @@ def _shape(phase, dragging, cx, cy):
 _cache = {}
 
 
-def frame(color='#FF5C4D', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=False):
+def frame(color='#36CFE0', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=False):
     key = (color, round(phase * 20), mark, round(progress * 10), round(t * 12) % 12 if mark == 'dots' else 0, dragging)
     if key not in _cache:
         if len(_cache) > 600:_cache.clear()
@@ -58,7 +58,7 @@ def frame(color='#FF5C4D', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=F
     return _cache[key]
 
 
-def render(color='#FF5C4D', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=False, center=None):
+def render(color='#36CFE0', phase=0.0, mark=None, progress=1.0, t=0.0, dragging=False, center=None):
     """Phone look: a light seam on the edge at rest; a dark glass drop with a glowing rim when active."""
     w, h = SIZE[0] * SS, SIZE[1] * SS
     cx, cy = center or (w // 2, h // 2)

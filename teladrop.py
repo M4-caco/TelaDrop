@@ -29,7 +29,8 @@ if getattr(sys,'frozen',False):
         os.environ.setdefault('PYTHON_VLC_LIB_PATH',str(_vlc/'libvlc.dll'));os.environ.setdefault('PYTHON_VLC_MODULE_PATH',str(_vlc/'plugins'));os.environ.setdefault('VLC_PLUGIN_PATH',str(_vlc/'plugins'))
         if hasattr(os,'add_dll_directory'):_vlc_dll=os.add_dll_directory(str(_vlc))
         BUNDLED_VLC=True
-BRAND_COLOR='#FF5C4D'
+BRAND_COLOR='#36CFE0'
+OLD_BRAND_COLOR='#ff5c4d'
 DEFAULT_VOLUME=20
 OSD_SECONDS=2.0
 AUTO_TAKEOVER_DELAY=1.0
@@ -87,7 +88,7 @@ if not isinstance(cfg.get('token'),str) or not cfg['token'].isascii() or not cfg
 if not isinstance(cfg.get('screens'),dict):cfg['screens']={}
 for setting in ('exclusive','auto_takeover'):
     if not isinstance(cfg.get(setting),bool):cfg[setting]=True
-if not valid_color(cfg.get('preview_color')): cfg['preview_color']=BRAND_COLOR
+if not valid_color(cfg.get('preview_color')) or str(cfg.get('preview_color')).lower()==OLD_BRAND_COLOR: cfg['preview_color']=BRAND_COLOR
 def save():
     import shutil
     if CONFIG.exists(): shutil.copy2(CONFIG,CONFIG.with_suffix('.json.bak'))
