@@ -87,7 +87,15 @@ class HTTP(unittest.TestCase):
         self.assertEqual(c.exception.code,403);self.assertFalse(self.a.pairing.snapshot()['paired'])
         self.assertTrue(json.load(self.request('/api/pair',payload))['paired']);self.assertTrue(self.a.pairing.snapshot()['phone_online'])
     def test_desktop_first_run_page(self):
-        page=self.request('/desktop').read().decode();self.assertIn('id="onboarding"',page);self.assertIn('pair-qr',page);self.assertIn('Baixar APK Android',page)
+        page=self.request('/desktop').read().decode();self.assertIn('id="screens"',page);self.assertIn('pair-qr',page);self.assertIn('Baixar o app Android',page)
+        phone=self.request('/control-ui').read().decode();self.assertIn('id="onboarding"',phone)
+    def test_desktop_files_are_protected_and_confined(self):
+        self.assertIn('LiquidGlass',self.request('/ui/liquid-glass.js').read().decode())
+        for bad in ('/ui/desktop.html','/ui/..%2Fteladrop.py','/ui/missing.js'):
+            with self.assertRaises(urllib.error.HTTPError) as c:self.request(bad)
+            self.assertEqual(c.exception.code,404)
+        with self.assertRaises(urllib.error.HTTPError) as c:self.request('/ui/desktop.js',token=False)
+        self.assertEqual(c.exception.code,403)
     def test_qr_is_protected_and_contains_png(self):
         with self.assertRaises(urllib.error.HTTPError):self.request('/api/pair/qr',token=False)
         with patch('teladrop.dlna.ip_for',return_value='192.168.1.10'):

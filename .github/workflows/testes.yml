@@ -99,7 +99,7 @@ jobs:
       - name: Empacotar o app (PyInstaller)
         run: >
           pyinstaller --noconfirm --windowed --name TelaDrop --icon brand/teladrop.ico
-          --add-data "control.html;." --add-data "desktop-ui.css;." --add-data "desktop-ui.js;."
+          --add-data "control.html;." --add-data "desktop-ui.css;." --add-data "desktop-ui.js;." --add-data "ui;ui"
           --add-data "web_player.html;." --add-data "browser_address.ps1;."
           --add-data "runtime_assets/TelaDrop-Android.apk;runtime_assets"
           --collect-submodules yt_dlp

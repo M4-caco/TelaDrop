@@ -19,9 +19,9 @@ from player_state import seek_player, is_live, controls_state
 from desktop_keys import DesktopKeys
 import uploads
 
-VERSION='0.7.0-beta.10'
+VERSION='0.8.0-beta.1'
 BUNDLED_VLC=False
-ANDROID_VERSION_CODE=708
+ANDROID_VERSION_CODE=801
 if getattr(sys,'frozen',False):
     # The installer ships VLC next to TelaDrop.exe; python-vlc reads these before loading libvlc.
     _vlc=Path(sys.executable).with_name('vlc')
@@ -1062,6 +1062,14 @@ class Handler(dlna.Handler):
                 return self.reply(200,json.dumps(app.jobs.get(jid)),'application/json')
             except SourceError as e:return self.reply(404,json.dumps({'error':str(e)}),'application/json')
         if path=='/capture-ui':return self.reply(410,'Espelhamento removido.','text/plain')
+        if path.startswith('/ui/'):
+            # The desktop window's own files (new interface). Only what ships in ui/ is served.
+            if not self.authorized(allow_cookie=True):return self.reply(403,'','text/plain')
+            name=path[4:]
+            kinds={'.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8'}
+            target=Path(__file__).with_name('ui')/name
+            if '/' in name or '\\' in name or Path(name).suffix not in kinds or not target.is_file():return self.reply(404,'','text/plain')
+            return self.reply(200,target.read_text(encoding='utf-8'),kinds[Path(name).suffix])
         if path in ('/desktop-ui.css','/desktop-ui.js'):
             return self.reply(200,Path(__file__).with_name(path[1:]).read_text(encoding='utf-8'),'text/css; charset=utf-8' if path.endswith('.css') else 'application/javascript; charset=utf-8')
         if path in ('/control-ui','/desktop','/api/state'):
@@ -1070,6 +1078,8 @@ class Handler(dlna.Handler):
             if not self.authorized(allow_cookie=document): return self.reply(403,'Não autorizado','text/plain')
             self._control_cookie=document
             try:
+                if path=='/desktop' and (Path(__file__).with_name('ui')/'desktop.html').is_file():
+                    return self.reply(200,(Path(__file__).with_name('ui')/'desktop.html').read_text(encoding='utf-8'),'text/html; charset=utf-8')
                 if path in ('/control-ui','/desktop'): return self.reply(200,Path(__file__).with_name('control.html').read_text(encoding='utf-8'),'text/html; charset=utf-8')
                 state=app.call(app.snapshot)
                 if self.client_address[0] in ('127.0.0.1','::1') and parse_qs(urlsplit(self.path).query).get('desktop')==['1']:
