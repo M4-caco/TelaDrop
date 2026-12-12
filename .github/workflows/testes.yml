@@ -179,3 +179,19 @@ jobs:
           git add -A
           git commit -qm "Build $env:GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" builds
+      - name: Guardar o teste no ramo teste-builds
+        if: github.ref != 'refs/heads/main'
+        shell: pwsh
+        run: |
+          # Sem manifesto de atualização: este ramo nunca atualiza o PC sozinho.
+          New-Item -ItemType Directory -Force teste | Out-Null
+          Copy-Item dist\TelaDrop-Setup-*.exe teste\
+          Copy-Item runtime_assets\TelaDrop-Android.apk teste\
+          Copy-Item build\*.png teste\ -ErrorAction SilentlyContinue
+          cd teste
+          git init -q -b teste-builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Teste $env:GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" teste-builds
