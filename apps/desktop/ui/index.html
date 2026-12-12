@@ -168,41 +168,48 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .notice-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgb(var(--td-accent-rgb)/.22);color:var(--td-accent)}
 .notice b{display:block;font-size:13.5px}.notice small{color:var(--lg-fg-2);font-size:12px}
 
-/* Edge handle. Levels: rest (a seam on the edge), peek (hover), ready (a video is waiting: the
-   drop swells out of the edge), drag (pulled off: the neck stretches, then snaps). */
+/* Edge handle, after the phone's EdgeHandle and the desktop bubble of beta 9.
+   rest      a lit seam on the screen edge
+   peek      hover: the drop shows a little, to say it can be pulled
+   preparing a video arrived: a drop swells out of the edge and breathes, three dots rolling inside
+   ready     the video is ready: the drop grows and a check draws itself
+   drag      pulled off the edge: a free drop that squashes and stretches as it moves
+   Pulling the drop off and holding it still opens the menu. */
 .dock{position:absolute;inset:0;pointer-events:none;z-index:3}
-/* resting seam lit in the theme colour, as in bubble_render._seam() */
 .dock::after{content:"";position:absolute;left:1px;top:42%;width:3px;height:44px;margin-top:-22px;border-radius:2px;
-  background:rgb(255 255 255/.85);box-shadow:0 0 10px 2px var(--td-accent),0 0 22px var(--td-accent);
-  transition:opacity .3s}
+  background:rgb(255 255 255/.85);box-shadow:0 0 10px 2px var(--td-accent),0 0 22px var(--td-accent);transition:opacity .3s}
 .dock:not([data-level=rest]):not([data-level=peek])::after{opacity:0}
-/* the halo around the active drop */
-.dock::before{content:"";position:absolute;left:-10px;top:42%;width:110px;height:110px;margin-top:-55px;border-radius:50%;
-  background:radial-gradient(closest-side,rgb(var(--td-accent-rgb)/.45),transparent);opacity:0;transition:opacity .35s}
-.dock[data-level=ready]::before{opacity:1}
-.dock-seam{position:absolute;left:-6px;top:42%;width:13px;height:70px;margin-top:-35px;border-radius:7px;pointer-events:auto}
-.dock-drop{position:absolute;left:20px;top:42%;width:50px;height:50px;margin-top:-25px;border-radius:50%;
+.dock::before{content:"";position:absolute;left:-14px;top:42%;width:120px;height:120px;margin-top:-60px;border-radius:50%;
+  background:radial-gradient(closest-side,rgb(var(--td-accent-rgb)/.5),transparent);opacity:0;transition:opacity .4s}
+.dock[data-level=preparing]::before{opacity:.6}.dock[data-level=ready]::before{opacity:1}
+.dock-seam{position:absolute;left:-6px;top:42%;width:13px;height:70px;margin-top:-35px;border-radius:7px;pointer-events:auto;cursor:grab;touch-action:none}
+.dock-drop{position:absolute;left:20px;top:42%;width:54px;height:54px;margin-top:-27px;border-radius:50%;
   pointer-events:auto;cursor:grab;display:grid;place-items:center;color:#fff;touch-action:none;
-  translate:-34px 0;scale:.3;transition:translate .5s cubic-bezier(.2,1.35,.4,1),scale .45s cubic-bezier(.2,1.35,.4,1),
+  translate:-36px 0;scale:.3;transition:translate .5s cubic-bezier(.2,1.35,.4,1),scale .45s cubic-bezier(.2,1.35,.4,1),
     left .55s cubic-bezier(.2,1.3,.4,1),top .55s cubic-bezier(.2,1.3,.4,1)}
-.dock[data-level=peek] .dock-drop{translate:-14px 0;scale:.62}
-.dock[data-level=ready] .dock-drop{translate:0 0;scale:1}
-.dock[data-level=drag] .dock-drop{transition:scale .3s cubic-bezier(.2,1.35,.4,1);scale:1.12;cursor:grabbing}
-.dock-drop:hover{scale:1.06}
-.dock[data-level=rest] .dock-drop:hover{scale:.3}
-.dock[data-level=drag] .dock-seam{transition:none}
-.drop-mark{width:20px;height:20px;display:grid;place-items:center;opacity:0;transition:opacity .2s}
-.dock[data-level=ready] .drop-mark,.dock[data-level=drag] .drop-mark{opacity:1}
-.drop-mark svg{width:20px;height:20px}
-.drop-mark .dots i{display:inline-block;width:5px;height:5px;margin:0 1.5px;border-radius:50%;background:#fff;animation:dotw .8s ease-in-out infinite}
+.dock[data-level=peek] .dock-drop{translate:-16px 0;scale:.6}
+.dock[data-level=preparing] .dock-drop{translate:-4px 0;scale:.84;animation:breathe 2.16s ease-in-out infinite}
+.dock[data-level=ready] .dock-drop{translate:0 0;scale:1.06}
+.dock[data-level=drag] .dock-drop{transition:scale .12s linear;cursor:grabbing}
+@keyframes breathe{0%,100%{scale:.84 .84}50%{scale:.87 .82}}
+.drop-mark{position:relative;width:26px;height:22px;display:grid;place-items:center}
+.drop-mark svg{width:24px;height:24px;overflow:visible}
+.drop-mark .ck{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .12s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.drop-mark .dots{display:flex;gap:3px;align-items:center}
+.drop-mark .dots i{width:5px;height:5px;border-radius:50%;background:#fff;animation:roll 1.08s ease-in-out infinite}
 .drop-mark .dots i:nth-child(2){animation-delay:.12s}.drop-mark .dots i:nth-child(3){animation-delay:.24s}
-@keyframes dotw{50%{transform:translateY(-4px)}}
-/* The drawer opens from the edge, next to the drop, like the shipped one. */
-.drawer{position:absolute;left:-24px;top:42%;width:354px;padding:16px 16px 16px 40px;display:grid;gap:12px;
-  border-radius:24px;transform:translate(-100%,-50%);
-  visibility:hidden;transition:transform .36s cubic-bezier(.2,1.15,.35,1),visibility .36s;z-index:4}
-.drawer[data-open=true]{visibility:visible;transform:translate(0,-50%)}
-.dock[data-drawer=true] .dock-drop,.dock[data-drawer=true] .dock-seam{opacity:0;transition:opacity .15s}
+@keyframes roll{50%{transform:translateY(-4px) scale(1.12)}}
+/* a slow drift of reflected light inside the drop while it prepares */
+.drop-mark .glint{position:absolute;inset:-12px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(40% 30% at 50% 80%,rgb(255 255 255/.28),transparent);animation:drift 2.16s ease-in-out infinite}
+@keyframes drift{50%{transform:translateX(5px)}}
+/* The menu pops out of the held drop. */
+.drawer{position:absolute;left:var(--mx,90px);top:var(--my,42%);width:330px;padding:16px;display:grid;gap:12px;
+  border-radius:24px;transform:translateY(-50%) scale(.82);transform-origin:0 50%;opacity:0;
+  visibility:hidden;transition:transform .34s cubic-bezier(.2,1.3,.35,1),opacity .2s,visibility .34s;z-index:4}
+.drawer[data-open=true]{visibility:visible;opacity:1;transform:translateY(-50%) scale(1)}
 .dw-head{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lg-fg-2)}
 .dw-rows{position:relative;display:grid}
 .dw-lens{position:absolute;left:-6px;right:-2px;top:0;height:42px;border-radius:16px;pointer-events:none;
@@ -417,7 +424,7 @@ svg{display:block}
          arrives; pull the drop off the edge and the liquid neck stretches and snaps. -->
     <div class="dock" id="dock" data-level="rest" data-glass-group data-glass-merge="30">
       <div class="glass dock-seam" aria-hidden="true" data-glass-bezel="6" data-glass-refraction="70"></div>
-      <div class="glass dock-drop" id="drop" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste o vídeo para uma tela"
+      <div class="glass dock-drop" id="drop" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste o vídeo para uma tela; puxe e segure para o menu" data-glass-tint="#1a8b9b"
            data-glass-bezel="16" data-glass-refraction="80" data-glass-magnify="1.25" data-glass-dispersion="0.08">
         <span class="drop-mark" id="dropmark" aria-hidden="true"></span>
       </div>
@@ -851,60 +858,73 @@ function paintDrawer(){
     toast('Vídeo movido','Tela '+(i+1)+(screens[i].g!=='full'?' · região '+(j+1):''))})}
 // --- edge handle ---------------------------------------------------------------
 // The video the phone just sent waits in the drop until it is dropped on a region.
-let pending='v4',dragging=false;
+let pending=null,dragging=false,stage='rest',holdTimer;
 const dock=$('dock'),drop=$('drop'),mark=$('dropmark'),drawer=$('drawer');
-const ICONS={
-  idle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M7 11l5 5 5-5"/></svg>',
-  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
-  busy:'<span class="dots"><i></i><i></i><i></i></span>'};
-function setLevel(l){dock.dataset.level=l}
-function restLevel(){setLevel(pending?'ready':'rest');mark.innerHTML=ICONS.idle}
-function openDrawer(on){clearTimeout(dwTimer);
-  dwTimer=setTimeout(()=>{
-    if(on&&(dragging||pending||!playing().length))return;
-    if(on)paintDrawer();drawer.dataset.open=on;dock.dataset.drawer=on},on?250:600)}
-[drop,drawer,dock.querySelector('.dock-seam')].forEach(el=>{
-  el.addEventListener('mouseenter',()=>{if(dragging)return;clearTimeout(dwTimer);
-    if(pending)return;          // something to drop: hovering does not open the drawer
-    setLevel('peek');openDrawer(true)});
-  el.addEventListener('mouseleave',()=>{if(dragging)return;openDrawer(false);
-    setTimeout(()=>{if(!dragging&&drawer.dataset.open!=='true')restLevel()},650)})});
+const MARK={
+  idle:'',
+  dots:'<span class="glint"></span><span class="dots"><i></i><i></i><i></i></span>',
+  ok:'<svg viewBox="0 0 24 24"><path class="ck" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  no:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>'};
+function setStage(l,m){stage=l;dock.dataset.level=l;if(m!==undefined)mark.innerHTML=MARK[m]}
+function settle(){pending?setStage('ready','ok'):setStage('rest','idle')}
+// a video arrives from the phone: preparing (dots, breathing), then ready (check)
+function arrive(id){pending=id;setStage('preparing','dots');
+  setTimeout(()=>{if(pending===id&&!dragging)setStage('ready','ok')},1700)}
+[drop,dock.querySelector('.dock-seam')].forEach(el=>{
+  el.addEventListener('mouseenter',()=>{if(!dragging&&stage==='rest')setStage('peek')});
+  el.addEventListener('mouseleave',()=>{if(!dragging&&stage==='peek')setStage('rest')})});
+function closeMenu(){drawer.dataset.open='false'}
+addEventListener('pointerdown',e=>{if(drawer.dataset.open==='true'&&!e.target.closest('#drawer')&&!e.target.closest('#dock'))closeMenu()},true);
+function openMenuAt(x,y){
+  paintDrawer();
+  const mx=Math.min(innerWidth-350,x+38),my=Math.max(180,Math.min(innerHeight-180,y));
+  drawer.style.setProperty('--mx',mx+'px');drawer.style.setProperty('--my',my+'px');drawer.dataset.open='true'}
 function cellAt(x,y){return document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains('cell'))}
-drop.onpointerdown=e=>{
-  if(!pending)return;
+function grab(e){
+  e.preventDefault();closeMenu();
   const d0=dock.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
-  let over=null;
+  let over=null,last={x:sx,y:sy,t:performance.now()},held=false;
+  const hold=()=>{clearTimeout(holdTimer);holdTimer=setTimeout(()=>{
+    // pulled off the edge and held still: the menu pops out of the drop
+    if(dragging&&Math.hypot(last.x-sx,last.y-sy)>40&&!(over&&pending)){held=true;openMenuAt(last.x,last.y);mark.innerHTML=MARK.menu}},480)};
   const mv=ev=>{
     const dx=ev.clientX-sx,dy=ev.clientY-sy;
     if(!dragging&&Math.hypot(dx,dy)<6)return;
-    if(!dragging){dragging=true;drawer.dataset.open='false';dock.dataset.drawer='false';setLevel('drag')}
-    // the drop follows the pointer; the group keeps a neck to the seam until it is far enough to snap
-    drop.style.left=(ev.clientX-d0.left-25)+'px';drop.style.top=(ev.clientY-d0.top)+'px';
+    if(!dragging){dragging=true;setStage('drag',pending?'ok':'menu')}
+    drop.style.left=(ev.clientX-d0.left-27)+'px';drop.style.top=(ev.clientY-d0.top)+'px';
+    // squash and stretch along the motion, like the phone's token
+    const t=performance.now(),vx=(ev.clientX-last.x)/Math.max(8,t-last.t),vy=(ev.clientY-last.y)/Math.max(8,t-last.t);
+    const k=Math.min(.22,Math.hypot(vx,vy)*.09),hor=Math.abs(vx)>=Math.abs(vy);
+    drop.style.scale=hor?`${1.08+k} ${1.08-k*.65}`:`${1.08-k*.65} ${1.08+k}`;
+    last={x:ev.clientX,y:ev.clientY,t};
+    if(Math.hypot(vx,vy)>.05){if(held){held=false;closeMenu()}hold()}
     if(over)over.classList.remove('over');
-    over=cellAt(ev.clientX,ev.clientY);
+    over=pending?cellAt(ev.clientX,ev.clientY):null;
     const busy=over&&screens[+over.dataset.i].r[+over.dataset.j];
     if(over&&!busy)over.classList.add('over');
-    mark.innerHTML=!over?ICONS.idle:busy?ICONS.no:ICONS.ok};
+    if(!held)mark.innerHTML=!pending?MARK.menu:busy?MARK.no:MARK.ok};
   const up=()=>{
-    removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
+    removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clearTimeout(holdTimer);
     if(!dragging)return;
-    dragging=false;drop.style.left='';drop.style.top='';
+    dragging=false;drop.style.left='';drop.style.top='';drop.style.scale='';
     if(over)over.classList.remove('over');
-    const ok=over&&!screens[+over.dataset.i].r[+over.dataset.j];
-    if(!ok){restLevel();return}
-    const i=+over.dataset.i,j=+over.dataset.j,id=pending;
-    setLevel('ready');mark.innerHTML=ICONS.busy;
+    const ok=pending&&over&&!screens[+over.dataset.i].r[+over.dataset.j];
+    if(!ok){settle();return}
+    // released on a free region: back to the edge while the video is prepared there
+    const i=+over.dataset.i,j=+over.dataset.j,id=pending;pending=null;
+    setStage('preparing','dots');
     setTimeout(()=>{
-      screens[i].r[j]=id;pending=null;picked=i;cell=j;mark.innerHTML=ICONS.ok;
+      screens[i].r[j]=id;picked=i;cell=j;setStage('ready','ok');
       paintScreens();paintRail();paintNow();paintSteps();paintDrawer();
       toast('Vídeo na tela','Tela '+(i+1)+(screens[i].g!=='full'?' · região '+(j+1):''));
-      setTimeout(restLevel,700);
-      // in the prototype the phone sends another one a little later, so the levels can be tried again
-      setTimeout(()=>{pending=LIB.find(v=>!screens.some(s=>s.r.includes(v.id)))?.id||null;
-        if(pending){restLevel();toast('Novo vídeo do celular','Puxe a gota da lateral')}},4200)},650)};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up)};
-restLevel();
+      setTimeout(settle,900);
+      // the prototype's phone sends another video a little later, to try the stages again
+      setTimeout(()=>{const n=LIB.find(v=>!screens.some(s=>s.r.includes(v.id)));
+        if(n&&!pending){arrive(n.id);toast('Novo vídeo do celular','Puxe a gota da lateral')}},4500)},1100)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+drop.onpointerdown=grab;dock.querySelector('.dock-seam').onpointerdown=grab;
+setStage('rest','idle');setTimeout(()=>arrive('v4'),1200);
 function skip(c,label,by){c.dataset.skip=label;$('seek').value=Math.min(100,Math.max(0,+$('seek').value+by));
   setTimeout(()=>c.removeAttribute('data-skip'),700)}
 // Speed, quality and volume always act on the region that is selected, and each control
