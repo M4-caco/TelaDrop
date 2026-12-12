@@ -184,8 +184,8 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 /* The drop hangs from the top edge, in the middle of the stage, like a drop about to fall.
    The stalk is melted into the edge and into the drop by the glass group, so both joins flare. */
 .dock{--hx:calc(50% - 169px)}
-.dock-seam{position:absolute;top:-6px;left:var(--hx);width:44px;height:12px;margin-left:-22px;border-radius:7px;pointer-events:auto;cursor:grab;touch-action:none}
-.dock-stalk{position:absolute;top:-4px;left:var(--hx);width:8px;height:0;margin-left:-4px;border-radius:4px;pointer-events:none;
+.dock-seam{position:absolute;top:-4px;left:var(--hx);width:26px;height:8px;margin-left:-13px;border-radius:7px;pointer-events:auto;cursor:grab;touch-action:none}
+.dock-stalk{position:absolute;top:-4px;left:var(--hx);width:5px;height:0;margin-left:-2.5px;border-radius:3px;pointer-events:none;
   transition:height .5s cubic-bezier(.2,1.25,.4,1),width .3s,margin .3s}
 .dock-drop{position:absolute;top:-8px;left:var(--hx);width:16px;height:16px;margin-left:-8px;border-radius:50%;
   pointer-events:auto;cursor:grab;display:grid;place-items:center;color:#fff;touch-action:none;box-shadow:0 0 0 rgb(var(--td-accent-rgb)/0);
@@ -196,11 +196,16 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
 .dock[data-level=preparing] .dock-drop{top:56px;width:44px;height:44px;margin-left:-22px;animation:breathe 2.16s ease-in-out infinite;transform-origin:50% 0}
 .dock[data-level=ready] .dock-stalk{height:66px}
 .dock[data-level=ready] .dock-drop{top:56px;width:60px;height:60px;margin-left:-30px}
-.dock:is([data-level=preparing],[data-level=ready],[data-level=drag]) .dock-drop{box-shadow:0 0 22px rgb(var(--td-accent-rgb)/.55)}
+.dock:is([data-level=preparing],[data-level=ready],[data-level=drag]) .dock-drop{box-shadow:0 0 14px rgb(var(--td-accent-rgb)/.35)}
+.dock-drop::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(34% 26% at 32% 24%,rgb(255 255 255/.55),transparent 70%),
+             radial-gradient(60% 40% at 60% 92%,rgb(255 255 255/.16),transparent 70%)}
+.dock[data-level=drag]{z-index:6}
 .dock[data-level=drag] .dock-drop{width:60px;height:60px;margin-left:-30px;margin-top:-30px;
   transition:width .2s,height .2s,margin .2s,box-shadow .3s;cursor:grabbing}
-.dock[data-level=drag] .dock-stalk{transition:height .45s cubic-bezier(.2,1.25,.4,1),width .2s,margin .2s}
-.dock[data-level=drag][data-snapped=true] .dock-stalk{height:0;width:3px;margin-left:-1.5px}
+.dock[data-level=drag] .dock-stalk{transition:height .12s ease-out,width .12s,margin .12s}
+.dock[data-level=drag][data-snapped=true] .dock-stalk{height:0;width:0;margin-left:0}
+.dock[data-level=drag][data-snapped=true] .dock-seam{width:14px;height:5px;margin-left:-7px;top:-3px;transition:all .15s}
 @keyframes breathe{0%,100%{scale:1 1}50%{scale:.975 1.04}}
 /* torn off: the liquid goes back into the top edge and lights it up */
 .edge-glow{position:absolute;left:0;right:0;top:0;height:3px;pointer-events:none;opacity:0;z-index:3;
@@ -257,6 +262,7 @@ body[data-dragging=true] .bead,body[data-dragging=true] .empty-hint svg{display:
   display:grid;place-items:center;font-size:9px;color:var(--lg-fg-2);transition:background .15s}
 .dw-cell:hover{background:rgb(var(--td-accent-rgb)/.55);color:var(--td-accent-ink)}
 .dw-cell[data-busy=true]{background:rgb(var(--aq-cyan-rgb)/.3)}
+.dw-cell.over{background:rgb(var(--td-accent-rgb)/.75)!important;box-shadow:0 0 0 2px #fff,0 0 14px var(--td-accent)}
 .dw-cell[data-sel=true]{background:rgb(var(--td-accent-rgb)/.7);box-shadow:0 0 0 1px #fff}
 .dw-empty{font-size:12px;color:var(--lg-fg-2);padding:4px 2px}
 /* Speed, quality and volume belong to the video, not to the app: right click on its region. */
@@ -443,8 +449,8 @@ svg{display:block}
          arrives; pull the drop off the edge and the liquid neck stretches and snaps. -->
     <div class="dock" id="dock" data-level="rest" data-glass-group data-glass-merge="12">
       <div class="glass dock-seam" aria-hidden="true" data-glass-bezel="6" data-glass-refraction="70"></div>
-      <div class="glass dock-stalk" aria-hidden="true" data-glass-bezel="4" data-glass-refraction="60" data-glass-tint="#1a8b9b"></div>
-      <div class="glass dock-drop" id="drop" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste o vídeo para uma tela; puxe e segure para o menu" data-glass-tint="#1a8b9b"
+      <div class="glass dock-stalk" aria-hidden="true" data-glass-bezel="4" data-glass-refraction="60"></div>
+      <div class="glass dock-drop" id="drop" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste o vídeo para uma tela; puxe e segure para o menu"
            data-glass-bezel="16" data-glass-refraction="80" data-glass-magnify="1.25" data-glass-dispersion="0.08">
         <span class="drop-mark" id="dropmark" aria-hidden="true"></span>
       </div>
@@ -908,7 +914,7 @@ function grab(e){
   let over=null,last={x:sx,y:sy,t:performance.now()},held=false;
   const hold=()=>{clearTimeout(holdTimer);holdTimer=setTimeout(()=>{
     // pulled off the edge and held still: the menu pops out of the drop
-    if(dragging&&Math.hypot(last.x-sx,last.y-sy)>40&&!(over&&pending)){held=true;openMenuAt(last.x,last.y);mark.innerHTML=MARK.menu}},480)};
+    if(dragging&&Math.hypot(last.x-sx,last.y-sy)>40&&!over){held=true;openMenuAt(last.x,last.y)}},480)};
   const mv=ev=>{
     const dx=ev.clientX-sx,dy=ev.clientY-sy;
     if(!dragging&&Math.hypot(dx,dy)<6)return;
@@ -917,24 +923,30 @@ function grab(e){
     const ax=hx.left+hx.width/2-d0.left;
     drop.style.left=x+'px';drop.style.top=y+'px';
     // while it stays under the stalk it is still hanging; pulled aside or far down, it falls
-    if(dock.dataset.snapped!=='true'&&(Math.abs(x-ax)>28||y>190)){
+    if(dock.dataset.snapped!=='true'&&(Math.abs(x-ax)>10||y>110)){
       dock.dataset.snapped='true';
       const g=$('edgeglow');g.style.setProperty('--gx',(ax/d0.width*100)+'%');g.dataset.on='false';
       requestAnimationFrame(()=>g.dataset.on='true')}
-    if(dock.dataset.snapped!=='true')dock.querySelector('.dock-stalk').style.height=Math.max(0,y-24)+'px';
+
     // squash and stretch along the motion, like the phone's token
     const t=performance.now(),vx=(ev.clientX-last.x)/Math.max(8,t-last.t),vy=(ev.clientY-last.y)/Math.max(8,t-last.t);
     const k=Math.min(.22,Math.hypot(vx,vy)*.09),hor=Math.abs(vx)>=Math.abs(vy);
     drop.style.scale=hor?`${1.08+k} ${1.08-k*.65}`:`${1.08-k*.65} ${1.08+k}`;
     last={x:ev.clientX,y:ev.clientY,t};
-    if(Math.hypot(vx,vy)>.05){if(held){held=false;closeMenu()}hold()}
+    if(!held)hold();
     if(over)over.classList.remove('over');
-    over=pending?cellAt(ev.clientX,ev.clientY):null;
+    // a region of the stage, or a region in the menu's monitor map
+    const mapCell=document.elementsFromPoint(ev.clientX,ev.clientY).find(e=>e.classList&&e.classList.contains('dw-cell'));
+    over=pending?(mapCell?document.querySelector(`.cell[data-i="${mapCell.dataset.i}"][data-j="${mapCell.dataset.j}"]`):cellAt(ev.clientX,ev.clientY)):null;
+    document.querySelectorAll('.dw-cell.over').forEach(c=>c.classList.remove('over'));
+    if(mapCell&&pending)mapCell.classList.add('over');
     const busy=over&&screens[+over.dataset.i].r[+over.dataset.j];
     if(over&&!busy)over.classList.add('over');
-    if(!held)mark.innerHTML=!pending?MARK.menu:busy?MARK.no:MARK.ok};
+    mark.innerHTML=!pending?MARK.menu:busy?MARK.no:MARK.ok};
   const up=()=>{
     removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clearTimeout(holdTimer);
+    document.querySelectorAll('.dw-cell.over').forEach(c=>c.classList.remove('over'));
+    if(held&&pending)closeMenu();
     if(!dragging)return;
     dragging=false;drop.style.left='';drop.style.top='';drop.style.scale='';
     dock.querySelector('.dock-stalk').style.height='';dock.dataset.snapped='false';$('edgeglow').dataset.on='false';
