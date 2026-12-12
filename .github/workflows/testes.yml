@@ -144,6 +144,8 @@ jobs:
           if (-not (Test-Path "$dir\vlc\libvlc.dll")) { throw "VLC não instalado" }
           Start-Sleep 8
           if (-not (Get-Process TelaDrop -ErrorAction SilentlyContinue)) { throw "TelaDrop não reabriu após instalação silenciosa" }
+          # photo of the installed app as it really runs: the drop hanging from the top edge
+          python -c "from PIL import ImageGrab; ImageGrab.grab().save('build/instalado.png')"
           (Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -PassThru).WaitForExit()
           Start-Sleep 5
           Start-Sleep 3
@@ -152,6 +154,12 @@ jobs:
         with:
           name: TelaDrop-Setup
           path: dist/TelaDrop-Setup-*.exe
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: TelaDrop-Fotos
+          path: build/*.png
           retention-days: 14
       - name: Publicar no ramo builds
         if: github.ref == 'refs/heads/main'
