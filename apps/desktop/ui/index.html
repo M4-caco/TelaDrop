@@ -312,11 +312,11 @@ svg{display:block}
 
   <!-- FUNCTIONAL: glass only -->
   <div class="layer">
-    <aside class="glass rail" aria-label="Vídeos disponíveis" data-glass-refraction="16">
+    <aside class="glass rail" aria-label="Vídeos disponíveis" data-glass-bezel="24" data-glass-refraction="70" data-glass-dispersion="0.12">
       <div class="rail-head"><span class="td-eyebrow">Disponíveis</span></div>
       <div class="rail-list" id="rail"></div>
     </aside>
-    <header class="glass lg-toolbar topbar" data-glass="clear" data-glass-dim data-glass-dispersion="0.06" role="toolbar" aria-label="Principal">
+    <header class="glass lg-toolbar topbar" data-glass="clear" data-glass-bezel="18" data-glass-refraction="70" data-glass-dispersion="0.08" role="toolbar" aria-label="Principal">
       <span class="brand">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6H6.5A3.5 3.5 0 0 0 3 9.5v6A3.5 3.5 0 0 0 6.5 19h11a3.5 3.5 0 0 0 3.5-3.5v-6A3.5 3.5 0 0 0 17.5 6h-2.7"/><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M9.5 22h5"/></svg>
         <span>Tela<b>Drop</b></span>
@@ -330,38 +330,38 @@ svg{display:block}
 
     <!-- Separate pieces of glass that float together, not one slab. -->
     <div class="playerbar">
-      <button class="glass cap primary" id="play" title="Pausar" aria-label="Pausar" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button>
-      <div class="glass cap track" data-glass="clear" data-glass-dim data-glass-bezel="30" data-glass-refraction="24">
+      <button class="glass cap primary" id="play" title="Pausar" aria-label="Pausar" data-glass="clear" data-glass-interactive data-glass-bezel="12" data-glass-refraction="70" data-glass-magnify="1.1" data-glass-dispersion="0.07"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button>
+      <div class="glass cap track" data-glass="clear" data-glass-bezel="12" data-glass-refraction="70" data-glass-magnify="1.1" data-glass-dispersion="0.07">
         <span class="pb-time" id="t-cur">0:42</span>
         <div class="lg-slider"><input type="range" min="0" max="100" value="18" id="seek" aria-label="Posição do vídeo"></div>
         <span class="pb-time" id="t-dur">3:57</span>
       </div>
-<div class="vol-hold pick-hold"><div class="glass cap volcap" id="speed" title="Velocidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
+<div class="vol-hold pick-hold"><div class="glass cap volcap" id="speed" title="Velocidade" data-glass="clear" data-glass-interactive data-glass-bezel="12" data-glass-refraction="70" data-glass-magnify="1.1" data-glass-dispersion="0.07">
         <span class="vol-slot pick-list"></span>
         <button class="vol-btn" id="speedb" aria-expanded="false" aria-label="Velocidade"><span class="cap-v">1×</span></button>
       </div></div>
-      <div class="vol-hold pick-hold"><div class="glass cap volcap" id="quality" title="Qualidade" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
+      <div class="vol-hold pick-hold"><div class="glass cap volcap" id="quality" title="Qualidade" data-glass="clear" data-glass-interactive data-glass-bezel="12" data-glass-refraction="70" data-glass-magnify="1.1" data-glass-dispersion="0.07">
         <span class="vol-slot pick-list"></span>
         <button class="vol-btn" id="qualityb" aria-expanded="false" aria-label="Qualidade"><span class="cap-v">Auto</span></button>
       </div></div>
-      <div class="vol-hold"><div class="glass cap volcap" id="vol" title="Volume" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24">
+      <div class="vol-hold"><div class="glass cap volcap" id="vol" title="Volume" data-glass="clear" data-glass-interactive data-glass-bezel="12" data-glass-refraction="70" data-glass-magnify="1.1" data-glass-dispersion="0.07">
         <span class="vol-slot">
           <input class="vrange" type="range" min="0" max="100" value="65" id="volr" aria-label="Volume" style="--f:65%">
           <span class="vol-v" id="volv">65</span>
         </span>
         <button class="vol-btn" id="volb" aria-expanded="false" aria-label="Volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
       </div></div>
-      <button class="glass cap" id="fullbar" title="Tela cheia" aria-label="Tela cheia" data-glass="clear" data-glass-dim data-glass-interactive data-glass-bezel="30" data-glass-refraction="24"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
+      <button class="glass cap" id="fullbar" title="Tela cheia" aria-label="Tela cheia" data-glass="clear" data-glass-interactive data-glass-bezel="12" data-glass-refraction="70" data-glass-magnify="1.1" data-glass-dispersion="0.07"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg></button>
     </div>
 
-    <aside class="glass notice" id="notice" role="status" data-glass="clear" data-glass-dim>
+    <aside class="glass notice" id="notice" role="status" data-glass="clear" data-glass-bezel="16" data-glass-refraction="80" data-glass-dispersion="0.15">
       <span class="notice-icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
       <span><b id="notice-t">Vídeo enviado</b><small id="notice-d">Tela 2</small></span>
     </aside>
 
     <div class="glass vmenu" id="vmenu" data-glass-refraction="20" role="menu" aria-label="Ajustes do vídeo"></div>
     <div class="drop-wrap" id="dropwrap">
-    <div class="glass drawer" id="drawer" data-glass="clear" data-glass-dim data-glass-refraction="20" role="dialog" aria-label="Bolha do TelaDrop"></div>
+    <div class="glass drawer" id="drawer" data-glass-bezel="22" data-glass-refraction="70" data-glass-dispersion="0.15" role="dialog" aria-label="Bolha do TelaDrop"></div>
     <div class="glass droplet" data-glass="clear" data-glass-interactive data-glass-draggable data-glass-magnify="1.3" data-glass-bezel="30" data-glass-dispersion="0.12" tabindex="0" role="button" aria-label="Bolha do TelaDrop: arraste para uma tela">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2.6c0 0-3.1 4.1-3.1 6.9a3.1 3.1 0 0 0 6.2 0c0-2.8-3.1-6.9-3.1-6.9z" fill="currentColor" stroke="none"/><path d="M4 15.5h16"/></svg>
     </div>
@@ -369,7 +369,7 @@ svg{display:block}
     </div>
 
     <div class="sheet-wrap" id="sheetw" data-open="false" style="position:absolute;inset:0;pointer-events:none">
-      <section class="glass sheet" role="dialog" aria-label="Configurações" data-glass-refraction="22" data-glass-bezel="28" style="pointer-events:auto">
+      <section class="glass sheet" role="dialog" aria-label="Configurações" data-glass-bezel="24" data-glass-refraction="70" data-glass-dispersion="0.12" style="pointer-events:auto">
         <div class="sheet-head">
           <h2>Configurações</h2><span class="spacer"></span>
           <button id="close-sheet" aria-label="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -403,7 +403,7 @@ svg{display:block}
             </nav>
             <label class="opt"><span>Fundo animado<small>Movimento lento da água</small></span><label class="lg-switch"><input type="checkbox" id="motion" checked aria-label="Fundo animado"></label></label>
             <label class="opt" style="display:grid;gap:8px;justify-items:stretch"><span>Intensidade da água</span>
-              <div class="lg-slider"><input type="range" min="0" max="100" value="55" id="inten" aria-label="Intensidade da água"></div>
+              <div class="lg-slider"><input type="range" min="0" max="100" value="75" id="inten" aria-label="Intensidade da água"></div>
             </label>
           </div>
           <div class="group">
@@ -430,11 +430,12 @@ svg{display:block}
 const $=id=>document.getElementById(id);
 const APP=document.querySelector('.app');
 // Apple's material is defined by lensing, not frost: thin the milk so the water shows through.
-LiquidGlass.materials.regular.blur=5.2;
-LiquidGlass.materials.regular.dark.fillOpacity=0.40;
-LiquidGlass.materials.regular.light.fillOpacity=0.26;
+// Light frost only: the regular material blurs before it refracts, and bending a blur is invisible.
+LiquidGlass.materials.regular.blur=1.2;
+LiquidGlass.materials.regular.dark.fillOpacity=0.12;
+LiquidGlass.materials.regular.light.fillOpacity=0.10;
 LiquidGlass.init();
-const water=AquaBackground.mount($('water'),{theme:'dark'});
+const water=AquaBackground.mount($('water'),{theme:'dark',intensity:0.75});
 
 const LIB=[
  {id:'v1',t:'Aurora sobre a cidade',m:'YouTube · 3:57',a:'art-1'},
@@ -758,13 +759,13 @@ $('play').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-label')===
   b.setAttribute('aria-label',on?'Continuar':'Pausar');
   b.querySelector('svg').innerHTML=on?'<path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/>'
     :'<rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/>'};
-const BARS=['topbar','playerbar','notice'].map(c=>document.querySelector('.'+c));
+document.querySelectorAll('.glass').forEach(el=>el.dataset.base=el.getAttribute('data-glass')||'regular');
 function setTheme(t){document.documentElement.dataset.theme=t;
   document.documentElement.setAttribute('data-glass-appearance',t);
-  // Dark: clear glass dimmed over bright water. Light: frosted regular glass with dark text.
-  BARS.forEach(el=>{
-    if(t==='light'){el.removeAttribute('data-glass');el.removeAttribute('data-glass-dim')}
-    else{el.setAttribute('data-glass','clear');el.setAttribute('data-glass-dim','')}
+  // Dark scene: each piece keeps its variant. Light scene: regular everywhere, so text holds.
+  document.querySelectorAll('.glass').forEach(el=>{
+    const v=t==='light'?'regular':(el.dataset.base||'regular');
+    if(v==='regular')el.removeAttribute('data-glass');else el.setAttribute('data-glass',v);
     LiquidGlass.apply(el)});
   water&&water.setTheme(t);LiquidGlass.refresh()}
 $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
